@@ -22,6 +22,9 @@ const findOneAsync = (query) => new Promise((resolve, reject) => {
   db.findOne(query, (err, doc) => err ? reject(err) : resolve(doc));
 });
 
+// Treat user input as plain text, not as a regular expression
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // Helper to filter translations
 const filterTranslations = (couplet, translatorIds) => {
   if (!translatorIds || translatorIds.length === 0) return couplet;
@@ -31,10 +34,7 @@ const filterTranslations = (couplet, translatorIds) => {
   if (filtered.translations) {
     const filteredTranslations = {};
     Object.entries(filtered.translations).forEach(([lang, translations]) => {
-      const langFiltered = translations.filter(t => {
-        const authorId = t.author.toLowerCase().replace(/[^a-z0-9]/g, '');
-        return translatorIds.includes(authorId);
-      });
+      const langFiltered = translations.filter(t => translatorIds.includes(t.translator_id));
       if (langFiltered.length > 0) {
         filteredTranslations[lang] = langFiltered;
       }
@@ -43,10 +43,9 @@ const filterTranslations = (couplet, translatorIds) => {
   }
 
   if (filtered.tamil_interpretations) {
-    filtered.tamil_interpretations = filtered.tamil_interpretations.filter(interp => {
-      const authorId = interp.author.toLowerCase().replace(/[^a-z0-9]/g, '');
-      return translatorIds.includes(authorId);
-    });
+    filtered.tamil_interpretations = filtered.tamil_interpretations.filter(interp =>
+      translatorIds.includes(interp.translator_id)
+    );
   }
 
   return filtered;
@@ -90,42 +89,14 @@ router.get('/',
     }
   });
 
-// Get a specific couplet
-router.get('/:number',
-  validateCoupletNumber,
-  validateTranslators,
-  async (req, res, next) => {
-    const coupletNumber = parseInt(req.params.number);
-    const translators = req.query.translators ? req.query.translators.split(',').map(t => t.trim()) : [];
-
-    try {
-      let couplet = await findOneAsync({ number: coupletNumber });
-
-      if (!couplet) {
-        return res.status(404).json({
-          success: false,
-          error: 'Couplet not found'
-        });
-      }
-
-      if (translators.length > 0) {
-        couplet = filterTranslations(couplet, translators);
-      }
-
-      res.json({ success: true, ...couplet });
-    } catch (err) {
-      next(err);
-    }
-  });
-
-// Search couplets
+// Search couplets. Must stay above /:number, which would match it first
 router.get('/search',
   validateSearch,
   validatePagination,
   validateFilters,
   validateTranslators,
   async (req, res, next) => {
-    const searchTerm = req.query.q?.toLowerCase();
+    const searchTerm = req.query.q?.trim();
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
@@ -138,11 +109,12 @@ router.get('/search',
       let query = {};
 
       if (searchTerm) {
+        const pattern = new RegExp(escapeRegExp(searchTerm), 'i');
         query.$or = [
-          { tamil: new RegExp(searchTerm, 'i') },
-          { 'translations.en.text': new RegExp(searchTerm, 'i') },
-          { 'translations.en.explanation': new RegExp(searchTerm, 'i') },
-          { 'tamil_interpretations.text': new RegExp(searchTerm, 'i') }
+          { tamil: pattern },
+          { 'translations.en.text': pattern },
+          { 'translations.en.explanation': pattern },
+          { 'tamil_interpretations.text': pattern }
         ];
       }
 
@@ -186,5 +158,33 @@ router.get('/search',
     }
   }
 );
+
+// Get a specific couplet
+router.get('/:number',
+  validateCoupletNumber,
+  validateTranslators,
+  async (req, res, next) => {
+    const coupletNumber = parseInt(req.params.number);
+    const translators = req.query.translators ? req.query.translators.split(',').map(t => t.trim()) : [];
+
+    try {
+      let couplet = await findOneAsync({ number: coupletNumber });
+
+      if (!couplet) {
+        return res.status(404).json({
+          success: false,
+          error: 'Couplet not found'
+        });
+      }
+
+      if (translators.length > 0) {
+        couplet = filterTranslations(couplet, translators);
+      }
+
+      res.json({ success: true, ...couplet });
+    } catch (err) {
+      next(err);
+    }
+  });
 
 module.exports = router;

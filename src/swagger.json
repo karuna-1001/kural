@@ -22,7 +22,9 @@
   "paths": {
     "/api/couplets": {
       "get": {
-        "tags": ["Couplets"],
+        "tags": [
+          "Couplets"
+        ],
         "summary": "Get all couplets",
         "description": "Returns a paginated list of all couplets with their translations and metadata",
         "parameters": [
@@ -46,6 +48,16 @@
               "maximum": 100,
               "default": 10
             }
+          },
+          {
+            "name": "translators",
+            "in": "query",
+            "description": "Comma-separated translator ids (see /api/translators). Only their translations and commentaries are returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "gupope,parimelazhagar"
+            }
           }
         ],
         "responses": {
@@ -58,6 +70,102 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/couplets/search": {
+      "get": {
+        "tags": [
+          "Couplets"
+        ],
+        "summary": "Search couplets",
+        "description": "Finds couplets containing the search text in the Tamil text, English translations or Tamil commentaries. The text is matched literally, ignoring case. All filters are optional and combine.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Text to find",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "description": "Division (paal) number",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            }
+          },
+          {
+            "name": "section",
+            "in": "query",
+            "description": "Section (iyal) number",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9
+            }
+          },
+          {
+            "name": "chapter",
+            "in": "query",
+            "description": "Chapter (adhikaram) number",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 133
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number for pagination",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Number of items per page",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          },
+          {
+            "name": "translators",
+            "in": "query",
+            "description": "Comma-separated translator ids (see /api/translators). Only their translations and commentaries are returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "gupope,parimelazhagar"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching couplets, with pagination and the filters applied"
+          },
+          "400": {
+            "description": "Invalid parameters"
           }
         }
       }
@@ -77,6 +185,16 @@
               "minimum": 1,
               "maximum": 1330
             }
+          },
+          {
+            "name": "translators",
+            "in": "query",
+            "description": "Comma-separated translator ids (see /api/translators). Only their translations and commentaries are returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "gupope,parimelazhagar"
+            }
           }
         ],
         "responses": {
@@ -89,6 +207,39 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/translators": {
+      "get": {
+        "tags": [
+          "Translators"
+        ],
+        "summary": "List translators and commentators",
+        "description": "Returns translators grouped by language. Use an id with the translators parameter.",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "Return only this language",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "hi",
+                "ta"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Translators grouped by language"
+          },
+          "400": {
+            "description": "Invalid parameters"
           }
         }
       }
@@ -150,6 +301,10 @@
                         },
                         "year": {
                           "type": "integer"
+                        },
+                        "translator_id": {
+                          "type": "string",
+                          "description": "Translator id, as listed by /api/translators"
                         }
                       }
                     }

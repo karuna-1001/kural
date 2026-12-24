@@ -1,13 +1,6 @@
-const { execFileSync } = require('child_process');
 const path = require('path');
 const request = require('supertest');
-
-let app;
-
-beforeAll(() => {
-  execFileSync('node', [path.join(__dirname, '../scripts/build-db.js')]);
-  app = require('../src/server');
-});
+const app = require('../src/server');
 
 // Both routes read the same NeDB file; opening it twice crashed the server.
 test('couplets and translators routes load and serve together', async () => {

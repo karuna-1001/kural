@@ -26,7 +26,7 @@ router.get('/', validateLanguage, async (req, res, next) => {
         Object.entries(couplet.translations).forEach(([language, translations]) => {
           translations.forEach(translation => {
             if (translation.author) {
-              const id = translation.author.toLowerCase().replace(/[^a-z0-9]/g, '');
+              const id = translation.translator_id;
               if (!translatorsMap[language].has(id)) {
                 translatorsMap[language].set(id, {
                   id: id,
@@ -44,7 +44,7 @@ router.get('/', validateLanguage, async (req, res, next) => {
       if (couplet.tamil_interpretations) {
         couplet.tamil_interpretations.forEach(interpretation => {
           if (interpretation.author) {
-            const id = interpretation.author.toLowerCase().replace(/[^a-z0-9]/g, '');
+            const id = interpretation.translator_id;
             if (!translatorsMap.ta.has(id)) {
               translatorsMap.ta.set(id, {
                 id: id,

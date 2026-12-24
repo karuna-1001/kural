@@ -157,6 +157,7 @@ async function processCouplet(coupletNumber, coupletLines) {
 
         if (lang === 'ta') {
           tamilInterpretations.push({
+            translator_id: translatorId,
             text: coupletTranslation.text,
             author: translatorData.translator.name,
             year: translatorData.translator.year
@@ -167,6 +168,7 @@ async function processCouplet(coupletNumber, coupletLines) {
           }
 
           translations[lang].push({
+            translator_id: translatorId,
             text: coupletTranslation.text,
             explanation: coupletTranslation.explanation || '',
             author: translatorData.translator.name,

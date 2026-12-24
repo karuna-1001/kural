@@ -32,10 +32,10 @@ FE depends on these BE outputs. Agree their shape first (Phase 1 schemas); until
 
 ## BE Phase 0 — Fix current repo
 
-- [ ] Move `/search`, `/chapters`, `/sections` above `/:number` in `src/routes/couplets.js` (currently all return 400)
-- [ ] Escape user input before `new RegExp(...)` in `/search` (crash + ReDoS)
-- [ ] Apply the `division` filter in `/search` (parsed but ignored)
-- [ ] Validate `page` (≥1) and `limit` (1–100)
+- [x] Move `/search`, `/chapters`, `/sections` above `/:number` in `src/routes/couplets.js` (currently all return 400)
+- [x] Escape user input before `new RegExp(...)` in `/search` (crash + ReDoS)
+- [x] Apply the `division` filter in `/search` (parsed but ignored)
+- [x] Validate `page` (≥1) and `limit` (1–100)
 - [ ] Add a `/` route so Render's `healthCheckPath: /` passes
 - [ ] Fix hierarchy data: `sections.yml` / `divisions.yml` ranges and README "133 sections" (see iyal decision)
 - [ ] Clean README: single license (ISC vs MIT), drop stale `/api/kural/*` endpoints, fix escaped backticks and placeholder clone URL

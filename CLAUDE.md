@@ -19,7 +19,7 @@ npm run dev        # nodemon; runs build:db first via the predev hook
 npm start          # node src/server.js — does NOT rebuild the DB
 ```
 
-`npm test` (jest + supertest), `npm run lint` (eslint) and `npm run format` (prettier) are defined, but there are no test files and no eslint/prettier config yet. With no eslint config, ESLint 9 errors out. `src/server.js` exports `app` and skips `listen()` when `NODE_ENV=test`, so supertest can import it directly. Run a single test with `npx jest path/to/file.test.js -t "name"`.
+`npm test` (jest + supertest), `npm run lint` (eslint) and `npm run format` (prettier) are defined, but there is no eslint/prettier config yet. Tests live in `test/`; `jest.config.js` builds the DB once and uses one worker, because every test file opens the same NeDB file. With no eslint config, ESLint 9 errors out. `src/server.js` exports `app` and skips `listen()` when `NODE_ENV=test`, so supertest can import it directly. Run a single test with `npx jest path/to/file.test.js -t "name"`.
 
 ## Architecture
 
@@ -34,13 +34,12 @@ npm start          # node src/server.js — does NOT rebuild the DB
 ## Known gaps and pitfalls
 
 - **Iyal count:** the README's "133 sections" is wrong. Iyal grouping depends on the commentator (Parimelazhagar: 9). See `TODO.md`.
-- **Route order bug:** `GET /:number` is registered before `/chapters`, `/sections` and `/search`. Express matches `/:number` first, and its int validation then returns 400 for those paths. New literal routes must go *above* `/:number` (and the existing three need moving).
-- The `division` query param on `/search` is parsed and echoed back in `filters`, but it is never added to the query.
+- **Route order:** in `src/routes/couplets.js`, literal routes such as `/search` must stay *above* `/:number`, which would otherwise match them first and return 400.
 - `src/schemas/coupletSchema.js` (Joi) is not used anywhere. The build script does only minimal checks of the required fields. The schema expects the *enriched* shape (`division`/`section`/`chapter` objects), so it can't validate raw YAML as-is.
 - `express-rate-limit` and `dotenv` are installed but not wired in, so the "100 req/hour" limit in the README is not enforced.
 - `render.yaml` sets `healthCheckPath: /`, but no `/` route exists.
 - Only couplets 0001–0002 exist in `data/couplets/`, and the metadata YAMLs are partial (`# ... more`). The README describes the full 1330-couplet target.
-- `src/swagger.json` documents only `/api/couplets` and `/api/couplets/{number}`. Update it whenever you add or change endpoints.
+- `src/swagger.json` is written by hand. Update it whenever you add or change endpoints.
 
 ## Couplet YAML shape
 

@@ -1,0 +1,60 @@
+const request = require('supertest');
+const app = require('../src/server');
+
+const search = (params) => request(app).get('/api/couplets/search').query(params);
+const numbers = (res) => res.body.couplets.map(c => c.number);
+
+describe('search', () => {
+  test('finds couplets by English text, ignoring case', async () => {
+    const res = await search({ q: 'ANCIENT GOD' });
+    expect(res.status).toBe(200);
+    expect(numbers(res)).toEqual([1]);
+  });
+
+  test('finds couplets by Tamil text', async () => {
+    expect(numbers(await search({ q: 'கற்றதனால்' }))).toEqual([2]);
+  });
+
+  test('ignores spaces around the search text', async () => {
+    expect(numbers(await search({ q: '  ancient god  ' }))).toEqual([1]);
+  });
+
+  test.each(['((', '[a', 'a\\', '.*', '(a+)+$'])('treats %s as plain text', async (q) => {
+    const res = await search({ q });
+    expect(res.status).toBe(200);
+    expect(numbers(res)).toEqual([]);
+  });
+
+  test('applies the division filter', async () => {
+    expect(numbers(await search({ division: 1 }))).toEqual([1, 2]);
+    expect(numbers(await search({ division: 2 }))).toEqual([]);
+  });
+
+  test('rejects repeated q parameters', async () => {
+    const res = await request(app).get('/api/couplets/search?q=god&q=rain');
+    expect(res.status).toBe(400);
+  });
+
+  test('couplet numbers still work and other words are rejected', async () => {
+    expect((await request(app).get('/api/couplets/2')).body.number).toBe(2);
+    expect((await request(app).get('/api/couplets/abc')).status).toBe(400);
+  });
+});
+
+describe('translator ids', () => {
+  test('lists every translator with its id from the data files', async () => {
+    const { translators } = (await request(app).get('/api/translators')).body;
+    const ids = (lang) => translators[lang].map(t => t.id).sort();
+    expect(ids('en')).toEqual(['gupope', 'pssundaram']);
+    expect(ids('hi')).toEqual(['chakravarti']);
+    expect(ids('ta')).toEqual(['parimelazhagar', 'varadarasan']);
+  });
+
+  test('filters by Tamil and Hindi authors', async () => {
+    const { body } = await request(app)
+      .get('/api/couplets/1?translators=parimelazhagar,chakravarti');
+    expect(body.tamil_interpretations.map(t => t.translator_id)).toEqual(['parimelazhagar']);
+    expect(Object.keys(body.translations)).toEqual(['hi']);
+    expect(body.translations.hi[0].translator_id).toBe('chakravarti');
+  });
+});
