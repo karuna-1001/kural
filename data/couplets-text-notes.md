@@ -31,14 +31,13 @@ joining (for example அனைத்தறன் / அனைத்துஅற�
 ### Kept: wording that differs in other editions
 
 It was decided to stay with tk120404, so `couplets.yml` keeps its reading here. The 1997 book
-agrees with the other reading in 244, 387, 447, 917 and 1115.
+agrees with the other reading in 244, 387 and 917.
 
 #### Source reading looks doubtful
 
 | Kural | Our text (tk120404) | Other reading | Found in |
 |---|---|---|---|
 | 377 | தொகுத்தார்க்கு | தொகுத்தார்க்கும் | P |
-| 447 | யாள்வரை | யாள்வாரை | P |
 | 477 | அறவறிந்து | அளவறிந்து | P |
 | 502 | சுட்டே | கட்டே | P |
 | 617 | தாளுளான் | தாளுளாள் | P |
@@ -46,7 +45,6 @@ agrees with the other reading in 244, 387, 447, 917 and 1115.
 | 701 | நோக்கக் | நோக்கிக் | PM, WS, P |
 | 738 | நாட்டிவ் வைந்து | நாட்டிற்கிவ் வைந்து | P |
 | 943 | அறவறிந்து | அளவறிந்து | P |
-| 1115 | நுகப்பிற்கு | நுசுப்பிற்கு | P |
 | 1126 | பருகுவரா | பருவரார் | P |
 | 1202 | ஏல் | இல் | WS, P |
 | 1249 | லவரால் | லவராக | P |
@@ -78,7 +76,7 @@ agrees with the other reading in 244, 387, 447, 917 and 1115.
 | 1114 | கண்ணொவ்வேம் | கண்ணொவ்வோம் | P |
 | 1134 | உய்க்கும் | உய்க்குமே | P |
 
-### Typing errors corrected (58)
+### Typing errors corrected (60)
 
 The source form is damaged or not a word, and PM, WS, P or the 1997 book prints the corrected word.
 
@@ -109,6 +107,7 @@ The source form is damaged or not a word, and PM, WS, P or the 1997 book prints 
 | 412 | செவுக்குண | செவிக்குண |
 | 434 | த்ரூஉம் | தரூஉம் |
 | 445 | சூழ்வாரைக் | சூழ்வாரைச் |
+| 447 | யாள்வரை | யாள்வாரை |
 | 449 | முதலிலார்க | முதலிலார்க்கு |
 | 469 | தவுறுண்டு | தவறுண்டு |
 | 483 | அற[U+0BA7]ந்து | அறிந்து |
@@ -131,6 +130,7 @@ The source form is damaged or not a word, and PM, WS, P or the 1997 book prints 
 | 913 | ஏத[U+0BA7]ல் | ஏதில் |
 | 934 | சீரழக்கும் | சீரழிக்கும் |
 | 957 | மத[U+0BA7]க்கண் | மதிக்கண் |
+| 1115 | நுகப்பிற்கு | நுசுப்பிற்கு |
 | 1117 | அவிர்மதிக்குப் க்குப் | அவிர்மதிக்குப் |
 | 1118 | மத[U+0BA7] | மதி |
 | 1143 | கெளவை | கௌவை |

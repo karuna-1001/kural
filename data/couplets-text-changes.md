@@ -1,7 +1,7 @@
 # Changes to the Tamil text
 
 A line was changed only where a source prints the corrected wording or spacing. Everything else
-is exactly as its source has it: 80 lines differ in the simplified text and 74 in the
+is exactly as its source has it: 82 lines differ in the simplified text and 74 in the
 traditional text, out of 2660 each. Changed words are in **bold**. Removing the full stop at the
 end of each verse is not listed.
 
@@ -22,11 +22,11 @@ and `npm test`. The tests reject some source errors on purpose, such as broken c
 |---|---|
 | A1. Broken characters | 8 |
 | A2. கௌ typed as two letters | 4 |
-| A3. Dropped sign or letter | 11 |
+| A3. Dropped sign or letter | 12 |
 | A4. Extra or repeated letters | 4 |
 | A5. Short and long vowels mixed up | 4 |
 | A6. Wrong joining consonant | 3 |
-| A7. Wrong letter or sign | 23 |
+| A7. Wrong letter or sign | 24 |
 | A8. Spacing and joining | 23 |
 | B1. Wrong joining consonant | 8 |
 | B2. Vowel length | 16 |
@@ -65,11 +65,12 @@ The source had a character code that is not a Tamil letter.
 | 1148 | 1 | நெய்யால் எரிநுதுப்பேம் என்றற்றால் கெளவையால் | நெய்யால் எரிநுதுப்பேம் என்றற்றால் **கௌவையால்** | P |
 | 1150 | 2 | கெளவை எடுக்கும்இவ் வூர் | **கௌவை** எடுக்கும்இவ் வூர் | P |
 
-### A3. Dropped sign or letter (11)
+### A3. Dropped sign or letter (12)
 
 | Kural | Line | Before | After | Printed in |
 |---|---|---|---|---|
 | 434 | 2 | அற்றந் த்ரூஉம் பகை | அற்றந் **தரூஉம்** பகை | P |
+| 447 | 1 | இடிக்குந் துணையாரை யாள்வரை யாரே | இடிக்குந் துணையாரை **யாள்வாரை** யாரே | P, 1997 |
 | 449 | 1 | முதலிலார்க ஊதிய மில்லை மதலையாஞ் | **முதலிலார்க்கு** ஊதிய மில்லை மதலையாஞ் | P |
 | 639 | 1 | பழுதெண்ணும் மந்திரியின் பக்கததுள் தெவ்வோர் | பழுதெண்ணும் மந்திரியின் **பக்கத்துள்** தெவ்வோர் | P |
 | 651 | 1 | துணைநலம் ஆக்கம் த்ருஉம் வினைநலம் | துணைநலம் ஆக்கம் **தரூஉம்** வினைநலம் | WS, P |
@@ -107,7 +108,7 @@ The source had a character code that is not a Tamil letter.
 | 445 | 2 | சூழ்வாரைக் சூழ்ந்து கொளல் | **சூழ்வாரைச்** சூழ்ந்து கொளல் | P |
 | 529 | 1 | தமராகிக் தற்றுறந்தார் சுற்றம் அமராமைக் | **தமராகித்** தற்றுறந்தார் சுற்றம் அமராமைக் | P |
 
-### A7. Wrong letter or sign (23)
+### A7. Wrong letter or sign (24)
 
 | Kural | Line | Before | After | Printed in |
 |---|---|---|---|---|
@@ -132,6 +133,7 @@ The source had a character code that is not a Tamil letter.
 | 589 | 1 | ஒற்றெற் றுணராமை ஆள்க உடன்மூவர் | **ஒற்றொற்** றுணராமை ஆள்க உடன்மூவர் | P |
 | 719 | 2 | நன்குசலச் சொல்லு வார் | **நன்குசெலச்** சொல்லு வார் | WS, P |
 | 934 | 1 | சிறுமை பலசெய்து சீரழக்கும் சூதின் | சிறுமை பலசெய்து **சீரழிக்கும்** சூதின் | PM, WS, P |
+| 1115 | 1 | அனிச்சப்பூக் கால்களையாள் பெய்தாள் நுகப்பிற்கு | அனிச்சப்பூக் கால்களையாள் பெய்தாள் **நுசுப்பிற்கு** | P, 1997 |
 | 1217 | 1 | நனவினால் நல்காக் கொடியார் கனவனால் | நனவினால் நல்காக் கொடியார் **கனவினால்** | 1997 |
 | 1267 | 2 | கண்அன்ன கேளிர் விரன் | கண்அன்ன கேளிர் **வரின்** | P |
 
@@ -279,12 +281,11 @@ P prints only the split form of 131, and leaves words apart in the others.
 
 Another edition reads differently here. The simplified text keeps the wording of tk120404.
 
-### C1. Source wording looks doubtful (13)
+### C1. Source wording looks doubtful (11)
 
 | Kural | Our text (tk120404) | Other reading | Found in |
 |---|---|---|---|
 | 377 | தொகுத்தார்க்கு | தொகுத்தார்க்கும் | P |
-| 447 | யாள்வரை | யாள்வாரை | P, 1997 |
 | 477 | அறவறிந்து | அளவறிந்து | P |
 | 502 | சுட்டே | கட்டே | P |
 | 617 | தாளுளான் | தாளுளாள் | P |
@@ -292,7 +293,6 @@ Another edition reads differently here. The simplified text keeps the wording of
 | 701 | நோக்கக் | நோக்கிக் | PM, WS, P |
 | 738 | நாட்டிவ் வைந்து | நாட்டிற்கிவ் வைந்து | P |
 | 943 | அறவறிந்து | அளவறிந்து | P |
-| 1115 | நுகப்பிற்கு | நுசுப்பிற்கு | P, 1997 |
 | 1126 | பருகுவரா | பருவரார் | P |
 | 1202 | ஏல் | இல் | WS, P |
 | 1249 | லவரால் | லவராக | P |
