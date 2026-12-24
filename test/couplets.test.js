@@ -15,6 +15,13 @@ describe('search', () => {
     expect(numbers(await search({ q: 'கற்றதனால்' }))).toEqual([2]);
   });
 
+  test('finds couplets by the traditional spelling and returns both forms', async () => {
+    const res = await search({ q: 'நீரின் றமையா' });
+    expect(numbers(res)).toEqual([20]);
+    expect(res.body.couplets[0].tamil[0]).toBe('நீர்இன்று அமையாது உலகெனின் யார்யார்க்கும்');
+    expect(res.body.couplets[0].tamil_traditional[0]).toBe('நீரின் றமையா துலகெனின் யார்யார்க்கும்');
+  });
+
   test('ignores spaces around the search text', async () => {
     expect(numbers(await search({ q: '  ancient god  ' }))).toEqual([1]);
   });

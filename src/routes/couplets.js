@@ -112,6 +112,7 @@ router.get('/search',
         const pattern = new RegExp(escapeRegExp(searchTerm), 'i');
         query.$or = [
           { tamil: pattern },
+          { tamil_traditional: pattern },
           { 'translations.en.text': pattern },
           { 'translations.en.explanation': pattern },
           { 'tamil_interpretations.text': pattern }

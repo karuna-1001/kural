@@ -1,4 +1,12 @@
-# Notes on the Tamil text in `couplets.yml`
+# Notes on the Tamil text
+
+There are two versions of every couplet:
+
+- `couplets.yml`: words split for easy reading. This is the text to display.
+- `couplets-traditional.yml`: words joined by sandhi and divided at the metrical feet, for
+  reference. See [Traditional text](#traditional-text) below.
+
+## Easy-reading text
 
 The text comes from [tk120404/thirukkural](https://github.com/tk120404/thirukkural)
 (Apache-2.0, commit `cf3ff6c5a73c23b4092913156830457caab65fd4`), `Line1` and `Line2` only.
@@ -15,11 +23,11 @@ do not confirm each other. WS also repeats some of those errors. P is the most i
 Only the verses were used, not the commentary. Differences that are only sandhi or word
 joining (for example அனைத்தறன் / அனைத்துஅறன்) are not listed.
 
-## Open: wording to decide
+### Open: wording to decide
 
 These are not clear typing errors, so `couplets.yml` keeps the source's reading.
 
-### Source reading looks doubtful
+#### Source reading looks doubtful
 
 | Kural | Our text (tk120404) | Other reading | Found in |
 |---|---|---|---|
@@ -37,7 +45,7 @@ These are not clear typing errors, so `couplets.yml` keeps the source's reading.
 | 1202 | ஏல் | இல் | WS, P |
 | 1249 | லவரால் | லவராக | P |
 
-### Other variants
+#### Other variants
 
 | Kural | Our text (tk120404) | Other reading | Found in |
 |---|---|---|---|
@@ -64,7 +72,7 @@ These are not clear typing errors, so `couplets.yml` keeps the source's reading.
 | 1114 | கண்ணொவ்வேம் | கண்ணொவ்வோம் | P |
 | 1134 | உய்க்கும் | உய்க்குமே | P |
 
-## Typing errors corrected (58)
+### Typing errors corrected (58)
 
 The source form is damaged or not a word, and PM, WS or P prints the corrected word.
 For 1217, P prints the equivalent form கனவினான்.
@@ -130,7 +138,7 @@ For 1217, P prints the equivalent form கனவினான்.
 | 1267 | விரன் | வரின் |
 | 1321 | அவர்அள[U+0BA7]க்கு | அவர்அளிக்கு |
 
-## Word spacing corrected (24)
+### Word spacing corrected (24)
 
 These restore the traditional split of four words and three words. The letters are unchanged.
 
@@ -160,3 +168,101 @@ These restore the traditional split of four words and three words. The letters a
 | 1130 | என்னும் இவ் | என்னும்இவ் |
 | 1284 | சென்றது என் | சென்றதுஎன் |
 | 1307 | தன்று கொல் | தன்றுகொல் |
+
+## Traditional text
+
+The verses are the ones printed in P above (Tamil Wikisource, CC BY-SA 4.0). Wikisource does
+not name the printed book they were typed from. Each verse was checked against P's own
+word-split form, against `couplets.yml`, and against the Venba metre. After the corrections,
+all but 22 couplets scan perfectly by script. Twenty of those are explained by two standard
+licences (a shortened இ before யா, and ஃ counted as open); 832 and 1181 are not explained.
+
+The two versions keep the readings of their own sources, so they differ in wording in most of
+the couplets listed as open above. They also differ in these:
+
+| Kural | Easy-reading text | Traditional text |
+|---|---|---|
+| 27 | நாற்றமென ஐந்தின் | நாற்றமென் றைந்தின் (நாற்றம் என்று ஐந்தின்) |
+| 460 | னூங்குந் துணையில்லை | னூங்குத் துணையில்லை |
+| 649 | சொல்லல் தேற்றா | சொல்லத் தேற்றா |
+
+### Typing errors corrected (43 lines)
+
+The right letters come from P's word-split form or commentary, or from `couplets.yml`.
+தந்நோய்போற் (315, source தநநோய்போற்) and பெட்டக்க (732, source பெட்டத்த) were also corrected.
+Stray signs were removed in 233, 258, 523, 540, 558, 608, 720, 780, 881, 944, 976, 988, 1045, 1123, 1306, 1322.
+
+| Kural | Source | Corrected |
+|---|---|---|
+| 2 | னற்றா டொழா ரெனின் | னற்றா டொழாஅ ரெனின் |
+| 32 | மறத்திலி னூங்கில்லை கேடு | மறத்தலி னூங்கில்லை கேடு |
+| 162 | மழுக்காற்றி னல்ல பெறின் | மழுக்காற்றி னன்மை பெறின் |
+| 166 | கொடுப்ப தழுக்குறுப்பான் சுற்ற முடுப்பதூஉ | கொடுப்ப தழுக்கறுப்பான் சுற்ற முடுப்பதூஉ |
+| 189 | அறனோக்கி யாற்றுங்கோல் வையம் புறனோக்கிப் | அறனோக்கி யாற்றுங்கொல் வையம் புறனோக்கிப் |
+| 194 | நயன்சாரா நன்மையி னீக்கும் பயன்சாரா | நயன்சாரா நன்மையி னீக்கும் பயன்சாராப் |
+| 226 | அற்றா ரழிபசி தீர்த்தலஃ தோருவன் | அற்றா ரழிபசி தீர்த்த லஃதொருவன் |
+| 249 | தெருளாதான் மெய்ப்பொருள் கண்டாற்றா றேரி | தெருளாதான் மெய்ப்பொருள் கண்டற்றா றேரி |
+| 276 | வாழ்வாரின் வண்கணா ரில் | வாழ்வாரின் வன்கணா ரில் |
+| 309 | ளுள்ளான் வெகுளி யெனின் | லுள்ளான் வெகுளி யெனின் |
+| 322 | பகுத்துண்டு பலலுயி ரோம்புத னூலோர் | பகுத்துண்டு பல்லுயி ரோம்புத னூலோர் |
+| 323 | ஒன்றாக நல்லது கொல்லாமை மறறதன் | ஒன்றாக நல்லது கொல்லாமை மற்றதன் |
+| 334 | வாள துணர்வாற் பெறின் | வாள துணர்வார்ப் பெறின் |
+| 374 | தெள்ளிய லராதலும் வேறு | தெள்ளிய ராதலும் வேறு |
+| 375 | நல்லவை யெல்லாந் தீயவாந் தீயவு | நல்லவை யெல்லாஅந் தீயவாந் தீயவு |
+| 434 | குற்றமே காக்க பொருளாக குற்றமே | குற்றமே காக்க பொருளாகக் குற்றமே |
+| 456 | மனந்தூயார்க் கெச்சநன் றாகு மினந்தூயார்க்கு | மனந்தூயார்க் கெச்சநன் றாகு மினந்தூயார்க் |
+| 470 | கொள்ளாத கொள்ளா வுலகு | கொள்ளாத கொள்ளா துலகு |
+| 536 | வாயி னஃதுவொப்ப தில் | வாயி னதுவொப்ப தில் |
+| 553 | நாடொறு நாடி முறைசெய்ய மன்னவ | நாடொறு நாடி முறைசெய்யா மன்னவ |
+| 554 | சூழாது செய்ய மரசு | சூழாது செய்யு மரசு |
+| 582 | எல்லார்க்கு மெல்ல நிகழ்பவை யெஞ்ஞான்றும் | எல்லார்க்கு மெல்லா நிகழ்பவை யெஞ்ஞான்றும் |
+| 601 | மாசூர மாய்ந்து விடும் | மாசூர மாய்ந்து கெடும் |
+| 613 | தாளாண்மை யென்னும் தகைமக்கட் டங்கிற்றே | தாளாண்மை யென்னுந் தகைமைக்கட் டங்கிற்றே |
+| 665 | னூறெய்தி யுள்ளப் படும் | ணூறெய்தி யுள்ளப் படும் |
+| 755 | அருளொடு மன்பொடும் வாரார் பொருளாக்கம் | அருளொடு மன்பொடும் வாராப் பொருளாக்கம் |
+| 773 | பேராண்மை யென்ப தறுகணொன் றுற்றுக்கா | பேராண்மை யென்ப தறுகணொன் றுற்றக்கா |
+| 801 | கிழைமையைக் கீழ்ந்திடா நட்பு | கிழமையைக் கீழ்ந்திடா நட்பு |
+| 804 | கெளாது நட்டார் செயின் | கேளாது நட்டார் செயின் |
+| 816 | பேதை பெருங்கழீஇ நட்பி னறிவுடையா | பேதை பெருங்கெழீஇ நட்பி னறிவுடையா |
+| 849 | கண்டானாந் தான்கண்டா வாறு | கண்டானாந் தான்கண்ட வாறு |
+| 857 | மிகன்மேவன் மெய்ப்பொருள் காண ரிகன்மேவ | மிகன்மேவன் மெய்ப்பொருள் காணா ரிகன்மேவ |
+| 877 | மேன்மை பகைவ ரகத்து | மென்மை பகைவ ரகத்து |
+| 881 | நிழனீரு மின்னாத வின்ன தமர்நீரு | நிழனீரு மின்னாத வின்னா தமர்நீரு |
+| 897 | வகைமாண்ட வாழ்க்கையு வான்பொருளு மென்னாந் | வகைமாண்ட வாழ்க்கையும் வான்பொருளு மென்னாந் |
+| 916 | தந்நல பாரிப்பார் தோயார் தகைசெருக்கிப் | தந்நலம் பாரிப்பார் தோயார் தகைசெருக்கிப் |
+| 934 | சிறுமை பலசெய்து சீரழிக்குங் சூதின் | சிறுமை பலசெய்து சீரழிக்குஞ் சூதின் |
+| 1015 | பிறர்பழியுந் தம்பழியு நாணுவர் நாணுக் | பிறர்பழியுந் தம்பழியு நாணுவார் நாணுக் |
+| 1070 | கரப்பவர்க் கியங்கொளிக்குங் கொல்லோ விரப்பவர் | கரப்பவர்க் கியாங்கொளிக்குங் கொல்லோ விரப்பவர் |
+| 1144 | கவ்வையாற் கவவிது காம மதுவின்றேற் | கவ்வையாற் கவ்விது காம மதுவின்றேற் |
+| 1146 | கண்டது மன்னு மொருநா லலர்மன்னுந் | கண்டது மன்னு மொருநா ளலர்மன்னுந் |
+| 1200 | செறாஅய் வாழிய நெஞ்சு | செறாஅஅய் வாழிய நெஞ்சு |
+| 1255 | யுற்ற ரறிவதொன் றன்று | யுற்றா ரறிவதொன் றன்று |
+
+### Words joined by rule (17 lines)
+
+The source left these words apart, so they were joined with the usual sandhi. No edition was
+checked for the joined form. Three more couplets were set the same way: 396, where the source
+has only a partly joined form; 274, where த் was restored in புட்சிமிழ்த்; and 1140, where the
+source's word order breaks the metre and `couplets.yml` has the order நகுப அறிவில்லார்.
+
+| Kural | Source | Corrected |
+|---|---|---|
+| 101 | செய்யாமற் செய்த உதவிக்கு வையகமும் | செய்யாமற் செய்த வுதவிக்கு வையகமும் |
+| 124 | நிலையிற் றிரியாது அடங்கியான றோற்ற | நிலையிற் றிரியா தடங்கியான் றோற்ற |
+| 131 | ஒழுக்கம் விழுப்பம் தரலான் ஒழுக்கம் | ஒழுக்கம் விழுப்பந் தரலா னொழுக்க |
+| 131 | உயிரினும் ஓம்பப் படும் | முயிரினு மோம்பப் படும் |
+| 178 | அஃகாமை செல்வத்திற்கு யாதெனின் வெஃகாமை | அஃகாமை செல்வத்திற் கியாதெனின் வெஃகாமை |
+| 236 | தோன்றிற் புகழொடு தோன்றுக அஃதிலார் | தோன்றிற் புகழொடு தோன்றுக வஃதிலார் |
+| 240 | வசையொழிய வாழ்வாரே வாழ்வார் இசையொழிய | வசையொழிய வாழ்வாரே வாழ்வா ரிசையொழிய |
+| 609 | குடியாண்மை யுள்வந்த குற்றம் ஒருவன் | குடியாண்மை யுள்வந்த குற்ற மொருவன் |
+| 613 | வேளாண்மை என்னுஞ் செருக்கு | வேளாண்மை யென்னுஞ் செருக்கு |
+| 714 | ஒளியார்முன் ஒள்ளிய ராதல் வெளியார்முன் | ஒளியார்மு னொள்ளிய ராதல் வெளியார்முன் |
+| 870 | மொல்லானை ஒல்லா தொளி | மொல்லானை யொல்லா தொளி |
+| 907 | பெண்ணே பெருமை உடைத்து | பெண்ணே பெருமை யுடைத்து |
+| 1037 | தொடிப்புழுதி கஃசா உணக்கின் பிடித்தெருவும் | தொடிப்புழுதி கஃசா வுணக்கிற் பிடித்தெருவும் |
+| 1065 | தெண்ணீர் அடுபுற்கை யாயினுந் தாடந்த | தெண்ணீ ரடுபுற்கை யாயினுந் தாடந்த |
+| 1088 | ஒண்ணுதற் கோஒ உடைந்ததே ஞாட்பினு | ஒண்ணுதற் கோஒ வுடைந்ததே ஞாட்பினு |
+| 1147 | ஊரவர் கௌவை எருவாக வன்னைசொன் | ஊரவர் கௌவை யெருவாக வன்னைசொன் |
+| 1235 | கொடியார் கொடுமை உரைக்குந் தொடியொடு | கொடியார் கொடுமை யுரைக்குந் தொடியொடு |
+
+Spacing alone was adjusted in about 60 other lines to restore the four and three feet.

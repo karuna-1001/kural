@@ -160,6 +160,10 @@ Search couplets with multiple filter options:
     "அகர முதல எழுத்தெல்லாம் ஆதி",
     "பகவன் முதற்றே உலகு"
   ],
+  "tamil_traditional": [
+    "அகர முதல வெழுத்தெல்லா மாதி",
+    "பகவன் முதற்றே யுலகு"
+  ],
   "tamil_explanation": "string",
   "division": {
     "number": 1,
