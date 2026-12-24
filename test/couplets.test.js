@@ -25,9 +25,25 @@ describe('search', () => {
     expect(numbers(res)).toEqual([]);
   });
 
-  test('applies the division filter', async () => {
-    expect(numbers(await search({ division: 1 }))).toEqual([1, 2]);
-    expect(numbers(await search({ division: 2 }))).toEqual([]);
+  test.each([
+    [1, 1, 380],
+    [2, 381, 1080],
+    [3, 1081, 1330]
+  ])('division %i returns exactly couplets %i-%i', async (division, first, last) => {
+    const total = last - first + 1;
+    const found = [];
+    for (let page = 1; page <= Math.ceil(total / 100); page++) {
+      const res = await search({ division, limit: 100, page });
+      expect(res.body.pagination.totalResults).toBe(total);
+      expect(res.body.couplets.every(c => c.division.number === division)).toBe(true);
+      found.push(...numbers(res));
+    }
+    expect(found).toEqual(Array.from({ length: total }, (_, i) => first + i));
+  });
+
+  test('combines the division filter with the search text', async () => {
+    expect(numbers(await search({ q: 'கற்றதனால்', division: 1 }))).toEqual([2]);
+    expect(numbers(await search({ q: 'கற்றதனால்', division: 2 }))).toEqual([]);
   });
 
   test('rejects repeated q parameters', async () => {

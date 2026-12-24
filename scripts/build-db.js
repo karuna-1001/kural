@@ -118,8 +118,6 @@ async function loadTranslations() {
 
 async function processCouplet(coupletNumber, coupletLines) {
   try {
-    console.log(`Processing couplet ${coupletNumber}`);
-
     // Validate couplet data (should be array of 2 lines)
     if (!Array.isArray(coupletLines) || coupletLines.length !== 2) {
       throw new Error(`Invalid couplet data for ${coupletNumber}: Expected array of 2 lines`);
