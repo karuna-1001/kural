@@ -17,7 +17,9 @@ All 1330 couplets were compared by script with these texts on 2026-12-24:
 
 - **PM**: [Project Madurai etext 0001](https://www.projectmadurai.org/pm_etexts/utf8/pmuni0001.html).
   It lacks 72, 753 and 1293.
-- **WS**: Tamil Wikisource, [திருக்குறள், மூலம்](https://ta.wikisource.org/wiki/திருக்குறள்,_மூலம்), transcribed from a printed edition.
+- **WS**: Tamil Wikisource, [திருக்குறள், மூலம்](https://ta.wikisource.org/wiki/திருக்குறள்,_மூலம்), the typed text. It is based on a printed book,
+  [திருக்குறள் (மூலம்), ed. R. Srinivasan, Chennai, 1997](https://commons.wikimedia.org/wiki/File:திருக்குறள்,_மூலம்.pdf), but does not always match it.
+- **1997**: the page scans of that book (CC0). Only chapters 9, 21, 25, 39, 44, 45, 78, 92, 112, 120 and 122 were read.
 - **P**: Tamil Wikisource, [திருக்குறள் பரிமேலழகர் உரை](https://ta.wikisource.org/wiki/திருக்குறள்_பரிமேலழகர்_உரை), the verses as printed with Parimelazhagar's commentary.
 - [nramc/thirukkural-api](https://github.com/nramc/thirukkural-api) (MIT, commit `e6feae835a085cf5adf7ae756686d47b6b018a76`), `kurals.ta.json`.
 
@@ -26,9 +28,10 @@ do not confirm each other. WS also repeats some of those errors. P is the most i
 Only the verses were used, not the commentary. Differences that are only sandhi or word
 joining (for example அனைத்தறன் / அனைத்துஅறன்) are not listed.
 
-### Open: wording to decide
+### Kept: wording that differs in other editions
 
-These are not clear typing errors, so `couplets.yml` keeps the source's reading.
+It was decided to stay with tk120404, so `couplets.yml` keeps its reading here. The 1997 book
+agrees with the other reading in 244, 387, 447, 917 and 1115.
 
 #### Source reading looks doubtful
 
@@ -75,9 +78,9 @@ These are not clear typing errors, so `couplets.yml` keeps the source's reading.
 | 1114 | கண்ணொவ்வேம் | கண்ணொவ்வோம் | P |
 | 1134 | உய்க்கும் | உய்க்குமே | P |
 
-### Typing errors corrected (57)
+### Typing errors corrected (58)
 
-The source form is damaged or not a word, and PM, WS or P prints the corrected word.
+The source form is damaged or not a word, and PM, WS, P or the 1997 book prints the corrected word.
 
 | Kural | Source | Corrected |
 |---|---|---|
@@ -136,6 +139,7 @@ The source form is damaged or not a word, and PM, WS or P prints the corrected w
 | 1150 | கெளவை | கௌவை |
 | 1192 | அள[U+0BA7] க்கும் | அளிக்கும் |
 | 1202 | எனைத்தொனறு | எனைத்தொன்று |
+| 1217 | கனவனால் | கனவினால் |
 | 1267 | விரன் | வரின் |
 | 1321 | அவர்அள[U+0BA7]க்கு | அவர்அளிக்கு |
 
@@ -185,4 +189,4 @@ the corrected wording or spacing is printed in one of these:
 adjust spacing or joining to fit the metre or sandhi rules.
 
 The two versions keep the readings of their own sources, so they differ in wording in most of
-the couplets listed as open above, and in 27, 460 and 649.
+the couplets listed as kept above, and in 27, 460 and 649.

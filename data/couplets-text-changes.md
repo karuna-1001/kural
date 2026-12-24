@@ -1,14 +1,15 @@
 # Changes to the Tamil text
 
 A line was changed only where a source prints the corrected wording or spacing. Everything else
-is exactly as its source has it: 78 lines differ in the simplified text and 74 in the
+is exactly as its source has it: 79 lines differ in the simplified text and 74 in the
 traditional text, out of 2660 each. Changed words are in **bold**. Removing the full stop at the
 end of each verse is not listed.
 
 Sources in the "Printed in" column (links are in [couplets-text-notes.md](couplets-text-notes.md)):
 
 - **PM**: Project Madurai
-- **WS**: Wikisource திருக்குறள், மூலம்
+- **WS**: Wikisource திருக்குறள், மூலம், the typed text. It does not always match the printed book it is based on.
+- **1997**: that printed book, read from its page scans. Only the 11 pages needed were read.
 - **P**: Wikisource Parimelazhagar edition, which prints each verse joined and split, with commentary.
   In part B, "P" means its own split form has the corrected letters.
 - **1935**: V. O. Chidambaram Pillai's edition of kurals 1–380, a rough machine scan on Wikisource.
@@ -25,7 +26,7 @@ and `npm test`. The tests reject some source errors on purpose, such as broken c
 | A4. Extra or repeated letters | 4 |
 | A5. Short and long vowels mixed up | 4 |
 | A6. Wrong joining consonant | 3 |
-| A7. Wrong letter or sign | 22 |
+| A7. Wrong letter or sign | 23 |
 | A8. Spacing only | 22 |
 | B1. Wrong joining consonant | 8 |
 | B2. Vowel length | 16 |
@@ -47,10 +48,10 @@ The source had a character code that is not a Tamil letter.
 | 483 | 2 | காலம் அற[U+0BA7]ந்து செயின் | காலம் **அறிந்து** செயின் | PM, WS, P |
 | 599 | 2 | [U+0BA6]வ்ருஉம் புலிதாக் குறின் | **வெரூஉம்** புலிதாக் குறின் | WS, P |
 | 851 | 2 | பண்பின்மை பார[U+0BA7]க்கும் நோய் | பண்பின்மை **பாரிக்கும்** நோய் | PM, WS, P |
-| 913 | 2 | ஏத[U+0BA7]ல் பிணந்தழீஇ அற்று | **ஏதில்** பிணந்தழீஇ அற்று | PM, WS |
+| 913 | 2 | ஏத[U+0BA7]ல் பிணந்தழீஇ அற்று | **ஏதில்** பிணந்தழீஇ அற்று | PM, WS, 1997 |
 | 957 | 2 | மத[U+0BA7]க்கண் மறுப்போல் உயர்ந்து | **மதிக்கண்** மறுப்போல் உயர்ந்து | PM, WS, P |
 | 1118 | 2 | காதலை வாழி மத[U+0BA7] | காதலை வாழி **மதி** | PM, WS, P |
-| 1192 | 2 | வீழ்வார் அள[U+0BA7] க்கும் அளி | வீழ்வார் **அளிக்கும்** அளி | PM, WS |
+| 1192 | 2 | வீழ்வார் அள[U+0BA7] க்கும் அளி | வீழ்வார் **அளிக்கும்** அளி | PM, WS, 1997 |
 | 1321 | 2 | வல்லது அவர்அள[U+0BA7]க்கு மாறு | வல்லது **அவர்அளிக்கு** மாறு | PM, P |
 
 ### A2. கௌ typed as two letters (4)
@@ -73,7 +74,7 @@ The source had a character code that is not a Tamil letter.
 | 639 | 1 | பழுதெண்ணும் மந்திரியின் பக்கததுள் தெவ்வோர் | பழுதெண்ணும் மந்திரியின் **பக்கத்துள்** தெவ்வோர் | P |
 | 651 | 1 | துணைநலம் ஆக்கம் த்ருஉம் வினைநலம் | துணைநலம் ஆக்கம் **தரூஉம்** வினைநலம் | WS, P |
 | 711 | 1 | அவையறிநது ஆராய்ந்து சொல்லுக சொல்லின் | **அவையறிந்து** ஆராய்ந்து சொல்லுக சொல்லின் | P |
-| 775 | 1 | விழித்தகண் வேல்கொண டெறிய அழித்திமைப்பின் | விழித்தகண் **வேல்கொண்** டெறிய அழித்திமைப்பின் | WS |
+| 775 | 1 | விழித்தகண் வேல்கொண டெறிய அழித்திமைப்பின் | விழித்தகண் **வேல்கொண்** டெறிய அழித்திமைப்பின் | WS, 1997 |
 | 784 | 2 | மேற்செனறு இடித்தற் பொருட்டு | **மேற்சென்று** இடித்தற் பொருட்டு | P |
 | 795 | 2 | வல்லார்நடபு ஆய்ந்து கொளல் | **வல்லார்நட்பு** ஆய்ந்து கொளல் | P |
 | 855 | 2 | மிக்லூக்கும் தன்மை யவர் | **மிகலூக்கும்** தன்மை யவர் | WS, P |
@@ -106,7 +107,7 @@ The source had a character code that is not a Tamil letter.
 | 445 | 2 | சூழ்வாரைக் சூழ்ந்து கொளல் | **சூழ்வாரைச்** சூழ்ந்து கொளல் | P |
 | 529 | 1 | தமராகிக் தற்றுறந்தார் சுற்றம் அமராமைக் | **தமராகித்** தற்றுறந்தார் சுற்றம் அமராமைக் | P |
 
-### A7. Wrong letter or sign (22)
+### A7. Wrong letter or sign (23)
 
 | Kural | Line | Before | After | Printed in |
 |---|---|---|---|---|
@@ -116,21 +117,22 @@ The source had a character code that is not a Tamil letter.
 | 154 | 1 | நிறையுடைமை நீங்காமை வேண்டின் பொற்யுடைமை | நிறையுடைமை நீங்காமை வேண்டின் **பொறையுடைமை** | WS, P |
 | 165 | 2 | வழுக்காயும் கேடீன் பது | **வழுக்கியும்** கேடீன் பது | WS, P |
 | 183 | 2 | அறங்கூற்றும் ஆக்கத் தரும் | **அறங்கூறும் ஆக்கந்** தரும் | WS, P |
-| 204 | 2 | அறஞ்சூழம் சூழ்ந்தவன் கேடு | **அறஞ்சூழும்** சூழ்ந்தவன் கேடு | WS |
-| 208 | 2 | வீயாது அஇஉறைந் தற்று | வீயாது **அடிஉறைந்** தற்று | WS |
-| 242 | 1 | நல்லாற்றாள் நாடி அருளாள்க பல்லாற்றால் | **நல்லாற்றால்** நாடி அருளாள்க பல்லாற்றால் | WS |
+| 204 | 2 | அறஞ்சூழம் சூழ்ந்தவன் கேடு | **அறஞ்சூழும்** சூழ்ந்தவன் கேடு | WS, 1997 |
+| 208 | 2 | வீயாது அஇஉறைந் தற்று | வீயாது **அடிஉறைந்** தற்று | WS, 1997 |
+| 242 | 1 | நல்லாற்றாள் நாடி அருளாள்க பல்லாற்றால் | **நல்லாற்றால்** நாடி அருளாள்க பல்லாற்றால் | WS, 1997 |
 | 253 | 1 | படைகொண்டார் நெஞ்சம்போல் நன்னூக்காது ஒன்றன் | படைகொண்டார் நெஞ்சம்போல் **நன்றூக்காது** ஒன்றன் | P |
 | 290 | 1 | கள்வார்க்குத் தள்ளும் உயிர்நிலை கள்வார்க்குத் | கள்வார்க்குத் தள்ளும் உயிர்நிலை **கள்ளார்க்குத்** | WS, P |
 | 290 | 2 | தள்ளாது புத்தே ளுளகு | தள்ளாது புத்தே **ளுலகு** | WS, P |
 | 298 | 1 | புறள்தூய்மை நீரான் அமையும் அகந்தூய்மை | **புறந்தூய்மை** நீரான் அமையும் அகந்தூய்மை | WS, P |
 | 318 | 1 | தன்னுயிர்ககு ஏன்னாமை தானறிவான் என்கொலோ | **தன்னுயிர்க்கு இன்னாமை** தானறிவான் என்கொலோ | P |
 | 360 | 1 | காமம் வெகுளி மயக்கம் இவ்மூன்றன் | காமம் வெகுளி மயக்கம் **இவைமூன்றன்** | WS, P |
-| 383 | 2 | நீங்கா நிலனான் பவர்க்கு | நீங்கா **நிலனாள்** பவர்க்கு | WS |
+| 383 | 2 | நீங்கா நிலனான் பவர்க்கு | நீங்கா **நிலனாள்** பவர்க்கு | WS, 1997 |
 | 412 | 1 | செவுக்குண வில்லாத போழ்து சிறிது | **செவிக்குண** வில்லாத போழ்து சிறிது | P |
 | 469 | 1 | நன்றாற்ற லுள்ளுந் தவுறுண்டு அவரவர் | நன்றாற்ற லுள்ளுந் **தவறுண்டு** அவரவர் | P |
 | 589 | 1 | ஒற்றெற் றுணராமை ஆள்க உடன்மூவர் | **ஒற்றொற்** றுணராமை ஆள்க உடன்மூவர் | P |
 | 719 | 2 | நன்குசலச் சொல்லு வார் | **நன்குசெலச்** சொல்லு வார் | WS, P |
 | 934 | 1 | சிறுமை பலசெய்து சீரழக்கும் சூதின் | சிறுமை பலசெய்து **சீரழிக்கும்** சூதின் | PM, WS, P |
+| 1217 | 1 | நனவினால் நல்காக் கொடியார் கனவனால் | நனவினால் நல்காக் கொடியார் **கனவினால்** | 1997 |
 | 1267 | 2 | கண்அன்ன கேளிர் விரன் | கண்அன்ன கேளிர் **வரின்** | P |
 
 ### A8. Spacing only (22)
@@ -272,17 +274,16 @@ P prints only the split form of 131, and leaves words apart in the others.
 | 359 | 1 | சார்புணர்ந்து சார்புகெட வொழுகின் மற்றழித்துச் | சார்புணர்ந்து **சார்பு கெடவொழுகின்** மற்றழித்துச் | 1935 |
 | 363 | 2 | யாண்டுமஃதொப்ப தில் | **யாண்டு மஃதொப்ப** தில் | 1935 |
 
-## C. Not changed: wording to decide
+## C. Not changed: source wording kept
 
-The source and another edition read differently here, and it is not a clear typing error. The
-simplified text still has the source's wording.
+Another edition reads differently here. The simplified text keeps the wording of tk120404.
 
 ### C1. Source wording looks doubtful (13)
 
 | Kural | Our text (tk120404) | Other reading | Found in |
 |---|---|---|---|
 | 377 | தொகுத்தார்க்கு | தொகுத்தார்க்கும் | P |
-| 447 | யாள்வரை | யாள்வாரை | P |
+| 447 | யாள்வரை | யாள்வாரை | P, 1997 |
 | 477 | அறவறிந்து | அளவறிந்து | P |
 | 502 | சுட்டே | கட்டே | P |
 | 617 | தாளுளான் | தாளுளாள் | P |
@@ -290,7 +291,7 @@ simplified text still has the source's wording.
 | 701 | நோக்கக் | நோக்கிக் | PM, WS, P |
 | 738 | நாட்டிவ் வைந்து | நாட்டிற்கிவ் வைந்து | P |
 | 943 | அறவறிந்து | அளவறிந்து | P |
-| 1115 | நுகப்பிற்கு | நுசுப்பிற்கு | P |
+| 1115 | நுகப்பிற்கு | நுசுப்பிற்கு | P, 1997 |
 | 1126 | பருகுவரா | பருவரார் | P |
 | 1202 | ஏல் | இல் | WS, P |
 | 1249 | லவரால் | லவராக | P |
@@ -301,11 +302,11 @@ simplified text still has the source's wording.
 |---|---|---|---|
 | 67 | மகற்காற்றும் | மகற்காற்று | PM, WS; P (its word-split text has ஆற்றும்) |
 | 214 | தறவோன் | தறிவான் | WS, P |
-| 244 | அருளாள்வார்க்கு | அருளாள்வாற்கு | P |
+| 244 | அருளாள்வார்க்கு | அருளாள்வாற்கு | P, 1997 |
 | 262 | ஆகும் அதனை | ஆகும் அவமதனை | P |
 | 382 | வேந்தர்க் | வேந்தற் | P |
 | 383 | பவர்க்கு | பவற்கு | P |
-| 387 | வல்லார்க்குத் | வல்லாற்குத் | P |
+| 387 | வல்லார்க்குத் | வல்லாற்குத் | P, 1997 |
 | 470 | தம்மோடு | தம்மொடு | P |
 | 598 | வள்ளியம் | வள்ளியர் | P |
 | 662 | ஆறென்பர் | ஆறென்ப | P |
@@ -313,7 +314,7 @@ simplified text still has the source's wording.
 | 720 | தங்கணத்தார் | தங்கணத்தர் | P |
 | 764 | அழிவின்றி | அழிவின்று | P |
 | 882 | வாள்போல | வாள்போல் | P |
-| 917 | தோய்வார் | தோய்வர் | P |
+| 917 | தோய்வார் | தோய்வர் | P, 1997 |
 | 983 | ஐந்துசால் ஊன்றிய | ஐந்துசால் பூன்றிய (சால்பு ஊன்றிய) | P |
 | 1008 | படாதவன் | படாஅதவன் | P |
 | 1011 | நாணுந் | நாணுத் | P |
@@ -322,13 +323,7 @@ simplified text still has the source's wording.
 | 1114 | கண்ணொவ்வேம் | கண்ணொவ்வோம் | P |
 | 1134 | உய்க்கும் | உய்க்குமே | P |
 
-### C3. Looks like a typing error, but no source prints the correction
-
-| Kural | Kept | Likely reading | Why it was not changed |
-|---|---|---|---|
-| 1217 | கனவனால் | கனவினால் | Simplified text. PM and WS also print கனவனால். P has கனவினான் |
-
-### C4. The two versions differ here too (3)
+### C3. The two versions differ here too (3)
 
 | Kural | Easy-reading text | Traditional text |
 |---|---|---|
@@ -340,7 +335,7 @@ simplified text still has the source's wording.
 
 No source prints these changes, so the source text was put back.
 
-- Simplified text: 74, 1217
+- Simplified text: 74
 - Traditional text: 178, 274, 305, 312, 314, 315, 332, 339, 353, 382, 396, 404, 413, 423, 453, 454, 456, 464, 472, 524, 533, 551, 609, 613, 638, 671, 674, 675, 711, 714, 729, 741, 742, 778, 782, 802, 853, 870, 895, 897, 907, 934, 941, 1001, 1031, 1037, 1065, 1079, 1088, 1125, 1127, 1128, 1140, 1147, 1159, 1199, 1235, 1245, 1266, 1274, 1292, 1297
 - Traditional text, partly: 330 and 988 (only the stray sign is corrected, not the spacing) and
   613 line 1 (only தகைமைக்கட் is corrected)

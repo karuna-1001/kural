@@ -7,7 +7,7 @@
 #
 # Changed from the source: final full stops removed, and typing errors and word
 # spacing corrected against other editions. data/couplets-text-notes.md lists every
-# correction and the wording differences that are still open.
+# correction and the wording differences that were left as in the source.
 couplets:
   1:
     - "அகர முதல எழுத்தெல்லாம் ஆதி"
@@ -4874,7 +4874,7 @@ couplets:
     - "காதலர் நீங்கலர் மன்"
 
   1217:
-    - "நனவினால் நல்காக் கொடியார் கனவனால்"
+    - "நனவினால் நல்காக் கொடியார் கனவினால்"
     - "என்எம்மைப் பீழிப் பது"
 
   1218:
