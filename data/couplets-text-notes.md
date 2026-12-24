@@ -143,7 +143,7 @@ The source form is damaged or not a word, and PM, WS, P or the 1997 book prints 
 | 1267 | விரன் | வரின் |
 | 1321 | அவர்அள[U+0BA7]க்கு | அவர்அளிக்கு |
 
-### Word spacing corrected (23)
+### Word spacing and joining corrected (24)
 
 These restore the traditional split of four words and three words. The letters are unchanged.
 
@@ -152,6 +152,7 @@ These restore the traditional split of four words and three words. The letters a
 | 42 | துவ்வாதவர்க்கும் | துவ்வா தவர்க்கும் |
 | 60 | மற்று அதன் | மற்றுஅதன் |
 | 70 | கொல் எனும் | கொல்எனும் |
+| 74 | நண்பு என்னும் | நண்பென்னும் |
 | 82 | வேண் டற்பாற் | வேண்டற்பாற் |
 | 143 | புரிந்து ஒழுகு | புரிந்துஒழுகு |
 | 211 | என் ஆற்றுங் | என்ஆற்றுங் |

@@ -55,7 +55,7 @@ describe.each([
 test('couplets.yml splits each couplet into four words and three words', () => {
   const uneven = ALL_NUMBERS.filter(n =>
     couplets[n][0].split(' ').length !== 4 || couplets[n][1].split(' ').length !== 3);
-  expect(uneven).toEqual([74]); // spaced this way in the source
+  expect(uneven).toEqual([]);
 });
 
 describe('built database', () => {

@@ -1,7 +1,7 @@
 # Changes to the Tamil text
 
 A line was changed only where a source prints the corrected wording or spacing. Everything else
-is exactly as its source has it: 79 lines differ in the simplified text and 74 in the
+is exactly as its source has it: 80 lines differ in the simplified text and 74 in the
 traditional text, out of 2660 each. Changed words are in **bold**. Removing the full stop at the
 end of each verse is not listed.
 
@@ -27,7 +27,7 @@ and `npm test`. The tests reject some source errors on purpose, such as broken c
 | A5. Short and long vowels mixed up | 4 |
 | A6. Wrong joining consonant | 3 |
 | A7. Wrong letter or sign | 23 |
-| A8. Spacing only | 22 |
+| A8. Spacing and joining | 23 |
 | B1. Wrong joining consonant | 8 |
 | B2. Vowel length | 16 |
 | B3. Wrong, missing or extra letter | 19 |
@@ -135,13 +135,14 @@ The source had a character code that is not a Tamil letter.
 | 1217 | 1 | நனவினால் நல்காக் கொடியார் கனவனால் | நனவினால் நல்காக் கொடியார் **கனவினால்** | 1997 |
 | 1267 | 2 | கண்அன்ன கேளிர் விரன் | கண்அன்ன கேளிர் **வரின்** | P |
 
-### A8. Spacing only (22)
+### A8. Spacing and joining (23)
 
 | Kural | Line | Before | After | Printed in |
 |---|---|---|---|---|
 | 42 | 1 | துறந்தார்க்கும் துவ்வாதவர்க்கும் இறந்தார்க்கும் | துறந்தார்க்கும் **துவ்வா தவர்க்கும்** இறந்தார்க்கும் | WS |
 | 60 | 1 | மங்கலம் என்ப மனைமாட்சி மற்று அதன் | மங்கலம் என்ப மனைமாட்சி **மற்றுஅதன்** | WS |
 | 70 | 2 | என்நோற்றான் கொல் எனும் சொல் | என்நோற்றான் **கொல்எனும்** சொல் | WS |
+| 74 | 2 | நண்பு என்னும் நாடாச் சிறப்பு | **நண்பென்னும்** நாடாச் சிறப்பு | WS |
 | 82 | 2 | மருந்தெனினும் வேண் டற்பாற் றன்று | மருந்தெனினும் **வேண்டற்பாற்** றன்று | P |
 | 143 | 2 | தீமை புரிந்து ஒழுகு வார் | தீமை **புரிந்துஒழுகு** வார் | WS |
 | 211 | 2 | என் ஆற்றுங் கொல்லோ உலகு | **என்ஆற்றுங்** கொல்லோ உலகு | WS |
@@ -335,7 +336,6 @@ Another edition reads differently here. The simplified text keeps the wording of
 
 No source prints these changes, so the source text was put back.
 
-- Simplified text: 74
 - Traditional text: 178, 274, 305, 312, 314, 315, 332, 339, 353, 382, 396, 404, 413, 423, 453, 454, 456, 464, 472, 524, 533, 551, 609, 613, 638, 671, 674, 675, 711, 714, 729, 741, 742, 778, 782, 802, 853, 870, 895, 897, 907, 934, 941, 1001, 1031, 1037, 1065, 1079, 1088, 1125, 1127, 1128, 1140, 1147, 1159, 1199, 1235, 1245, 1266, 1274, 1292, 1297
 - Traditional text, partly: 330 and 988 (only the stray sign is corrected, not the spacing) and
   613 line 1 (only தகைமைக்கட் is corrected)
