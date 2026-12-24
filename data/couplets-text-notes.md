@@ -28,53 +28,14 @@ do not confirm each other. WS also repeats some of those errors. P is the most i
 Only the verses were used, not the commentary. Differences that are only sandhi or word
 joining (for example அனைத்தறன் / அனைத்துஅறன்) are not listed.
 
-### Kept: wording that differs in other editions
+### Wording taken from another edition
 
-It was decided to stay with tk120404, so `couplets.yml` keeps its reading here. The 1997 book
-agrees with the other reading in 244, 387 and 917.
-
-#### Source reading looks doubtful
-
-| Kural | Our text (tk120404) | Other reading | Found in |
-|---|---|---|---|
-| 377 | தொகுத்தார்க்கு | தொகுத்தார்க்கும் | P |
-| 477 | அறவறிந்து | அளவறிந்து | P |
-| 502 | சுட்டே | கட்டே | P |
-| 617 | தாளுளான் | தாளுளாள் | P |
-| 689 | வாய்சேரா | வாய்சோரா | P |
-| 701 | நோக்கக் | நோக்கிக் | PM, WS, P |
-| 738 | நாட்டிவ் வைந்து | நாட்டிற்கிவ் வைந்து | P |
-| 943 | அறவறிந்து | அளவறிந்து | P |
-| 1126 | பருகுவரா | பருவரார் | P |
-| 1202 | ஏல் | இல் | WS, P |
-| 1249 | லவரால் | லவராக | P |
-
-#### Other variants
-
-| Kural | Our text (tk120404) | Other reading | Found in |
-|---|---|---|---|
-| 67 | மகற்காற்றும் | மகற்காற்று | PM, WS; P (its word-split text has ஆற்றும்) |
-| 214 | தறவோன் | தறிவான் | WS, P |
-| 244 | அருளாள்வார்க்கு | அருளாள்வாற்கு | P |
-| 262 | ஆகும் அதனை | ஆகும் அவமதனை | P |
-| 382 | வேந்தர்க் | வேந்தற் | P |
-| 383 | பவர்க்கு | பவற்கு | P |
-| 387 | வல்லார்க்குத் | வல்லாற்குத் | P |
-| 470 | தம்மோடு | தம்மொடு | P |
-| 598 | வள்ளியம் | வள்ளியர் | P |
-| 662 | ஆறென்பர் | ஆறென்ப | P |
-| 666 | எய்துவர் | எய்துப | P |
-| 720 | தங்கணத்தார் | தங்கணத்தர் | P |
-| 764 | அழிவின்றி | அழிவின்று | P |
-| 882 | வாள்போல | வாள்போல் | P |
-| 917 | தோய்வார் | தோய்வர் | P |
-| 983 | ஐந்துசால் ஊன்றிய | ஐந்துசால் பூன்றிய (சால்பு ஊன்றிய) | P |
-| 1008 | படாதவன் | படாஅதவன் | P |
-| 1011 | நாணுந் | நாணுத் | P |
-| 1038 | நன்றால் | நன்றாம் | P |
-| 1106 | அமிழ்தின் | அமுதின் | P |
-| 1114 | கண்ணொவ்வேம் | கண்ணொவ்வோம் | P |
-| 1134 | உய்க்கும் | உய்க்குமே | P |
+In 36 couplets another edition reads differently from tk120404, and `couplets.yml` uses that other
+reading: 27, 67, 214, 244, 262, 377, 382, 383, 387, 460, 470, 477, 502, 598, 617, 649, 662, 666,
+689, 701, 720, 738, 764, 882, 917, 943, 983, 1008, 1011, 1038, 1106, 1114, 1126, 1134, 1202 and
+1249. P prints all of them, except that in 67 only its joined form does. The 1997 book agrees in
+244, 387 and 917, and prints the tk120404 reading in 382, 383 and 1114. Groups A7 to A9 of the
+change list show each line before and after.
 
 ### Typing errors corrected (60)
 
@@ -189,5 +150,5 @@ the corrected wording or spacing is printed in one of these:
 [couplets-text-changes.md](couplets-text-changes.md) lists each change with its source. Do not
 adjust spacing or joining to fit the metre or sandhi rules.
 
-The two versions keep the readings of their own sources, so they differ in wording in most of
-the couplets listed as kept above, and in 27, 460 and 649.
+In 124, 295, 359, 536, 801, 816 and 916 P's line is kept although a source prints a
+corrected one.
