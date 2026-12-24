@@ -38,11 +38,6 @@ describe.each([
     expect(duplicates).toEqual([]);
   });
 
-  test('splits each couplet into four words and three words', () => {
-    expect(failing(([first, second]) =>
-      first.split(' ').length === 4 && second.split(' ').length === 3)).toEqual([]);
-  });
-
   test('is trimmed NFC text', () => {
     expect(failing(lines => lines.every(line =>
       line === line.normalize('NFC') && line === line.trim()))).toEqual([]);
@@ -56,9 +51,11 @@ describe.each([
   });
 });
 
-test('the traditional text joins words, so only a line can start with a vowel', () => {
-  expect(ALL_NUMBERS.filter(n =>
-    traditional[n].some(line => / [அ-ஔ]/.test(line)))).toEqual([]);
+// The traditional text is not checked for this: it keeps its source's spacing
+test('couplets.yml splits each couplet into four words and three words', () => {
+  const uneven = ALL_NUMBERS.filter(n =>
+    couplets[n][0].split(' ').length !== 4 || couplets[n][1].split(' ').length !== 3);
+  expect(uneven).toEqual([74]); // spaced this way in the source
 });
 
 describe('built database', () => {
