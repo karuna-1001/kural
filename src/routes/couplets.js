@@ -1,7 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const Datastore = require('nedb');
-const path = require('path');
+const db = require('../db');
 const {
   validateCoupletNumber,
   validatePagination,
@@ -9,31 +8,6 @@ const {
   validateTranslators,
   validateSearch
 } = require('../middleware/validators');
-
-// Monkey patch for Node.js >= 15
-const util = require('util');
-if (!util.isDate && typeof util.types?.isDate === 'function') {
-  util.isDate = util.types.isDate;
-}
-if (!util.isRegExp) {
-  util.isRegExp = function isRegExp(obj) {
-    return Object.prototype.toString.call(obj) === '[object RegExp]';
-  };
-}
-
-// Initialize database
-const dbPath = path.join(__dirname, '../../data/thirukkural.db');
-const db = new Datastore({
-  filename: dbPath,
-  autoload: true,
-  serialize: (obj) => JSON.stringify(obj, (key, value) =>
-    value instanceof Date ? value.toISOString() : value
-  ),
-  deserialize: (str) => JSON.parse(str, (key, value) =>
-    typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z$/.test(value)
-      ? new Date(value) : value
-  )
-});
 
 // Database helpers
 const findAsync = (query) => new Promise((resolve, reject) => {
@@ -77,12 +51,6 @@ const filterTranslations = (couplet, translatorIds) => {
 
   return filtered;
 };
-
-// Indexes
-db.ensureIndex({ fieldName: 'number', unique: true });
-db.ensureIndex({ fieldName: 'division.number' });
-db.ensureIndex({ fieldName: 'section.number' });
-db.ensureIndex({ fieldName: 'chapter.number' });
 
 // Get all couplets with pagination
 router.get('/',
