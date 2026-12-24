@@ -6,6 +6,9 @@ There are two versions of every couplet:
 - `couplets-traditional.yml`: words joined by sandhi and divided at the metrical feet, for
   reference. See [Traditional text](#traditional-text) below.
 
+Every changed line, before and after, is listed by type in
+[couplets-text-changes.md](couplets-text-changes.md).
+
 ## Easy-reading text
 
 The text comes from [tk120404/thirukkural](https://github.com/tk120404/thirukkural)
