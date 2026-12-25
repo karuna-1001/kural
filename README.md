@@ -148,7 +148,7 @@ The buttons on the wallpaper go to the kural before, the one after or a random o
 share, and fill the window or screen. The settings, under the gear, switch between one
 kural and its whole chapter, and choose the background, colours, typeface, text shadow, lettering
 layout and e-ink greys. Parimelazhagar's commentary and the 1886 English translations can be shown
-under the kural.
+under the kural, or G.U. Pope's English verse in large letters with the Tamil kural under it.
 
 When a link is shared, WhatsApp and others show the kural's wallpaper with its title. The server
 draws that picture at `/preview/kural/{number}.png` and `/preview/adhikaram/{number}.png`

@@ -283,14 +283,19 @@ const fonts = ['anek', 'serif', 'catamaran', 'baloo', 'arima', 'kavivanar'];
 const chosenFont = () => ['random', ...fonts].find(f => f === localStorage.getItem('font')) || fonts[0];
 const shadows = ['none', 'soft', 'solid', 'glow'];
 const chosenShadow = () => shadows.find(s => s === localStorage.getItem('shadow')) || shadows[0];
+// Which verse is large at the top: the Tamil, or Pope's English with the Tamil under it
+const leads = ['ta', 'en'];
+const chosenLead = () => leads.find(l => l === localStorage.getItem('lead')) || leads[0];
 const chosenExtras = () => (localStorage.getItem('extras') || '').split(' ');
 
 // Parimelazhagar's commentary reads "words of the kural = meaning; words = meaning"
 const extraText = (text) => esc(text).split('; ').map(part => part.replace(/^(.+?) = /, '<b>$1</b> ')).join('; ').replace(/\n/g, '<br>');
 
+const popeOf = (kural) => kural.translations.en.find(w => w.translator_id === 'gupope');
 function extrasHtml(kural) {
-  const chosen = chosenExtras();
-  return extras.filter(e => chosen.includes(e.id)).map(({ id, lang }) => {
+  const chosen = chosenExtras(), english = chosenLead() === 'en';
+  const tamil = english ? `<p class="under" lang="ta">${verse(linesOf(kural))}</p><p><cite>${t.leads.by} ${esc(popeOf(kural).author)}, ${popeOf(kural).year}</cite></p>` : '';
+  return tamil + extras.filter(e => chosen.includes(e.id) && !(english && e.id === 'gupope')).map(({ id, lang }) => {
     const work = (lang === 'ta' ? kural.tamil_interpretations : kural.translations[lang]).find(w => w.translator_id === id);
     return !work ? '' : `<p lang="${lang}">${extraText(work.text)} <cite>${esc(work.author)}</cite></p>`;
   }).join('');
@@ -330,6 +335,7 @@ function fitWall(wall) {
     fitVerse(wall);
   }
   art?.classList.toggle('tiny', art.clientHeight < 120);
+  if (art) art.style.visibility = art.clientHeight < 60 ? 'hidden' : ''; // only a smudge
 }
 
 const fitAll = () => document.querySelectorAll('.wall').forEach(fitWall);
@@ -371,6 +377,7 @@ function settingsHtml(ten) {
   return `<details class="settings"><summary class="icon" title="${t.settings}" aria-label="${t.settings}">${icons.gear}</summary><form>
     <button type="button" class="any" data-shuffle>${icons.shuffle}${t.newLook}</button>
     ${pickerHtml('view', t.view, { one: t.kural, ten: t.adhikaram }, ['one', 'ten'], ten ? 'ten' : 'one')}
+    ${ten ? '' : pickerHtml('lead', t.lead, t.leads, leads, chosenLead())}
     ${pickerHtml('background', t.background, t.backgrounds, ['random', ...wallpapers.map(w => w.id)], chosenArt() || 'random')}
     ${pickerHtml('layout', t.layout, t.layouts, ['random', ...layouts], chosenLayout() || 'random', 'layouts')}
     ${pickerHtml('tint', t.colours, t.tints, ['random', ...tints], chosenTint() || 'random')}
@@ -393,7 +400,8 @@ function wallHtml(subject, { art, tint, flip, alt, layout, font }) {
     const added = extrasHtml(kural);
     if (added) className += ' detailed';
     title = `${t.siteName} ${kural.number}${subject.heading ? `<span>${subject.heading}</span>` : ''}`;
-    content = `${art === 'letters' ? `<p class="poster" lang="ta" data-layout="${layout}" data-lines="${esc(JSON.stringify(linesOf(kural)))}"></p>` : `<p class="verse" lang="ta">${verse(linesOf(kural))}</p>`}
+    const lead = chosenLead(), large = lead === 'en' ? popeOf(kural).text.split('\n').map(line => line.trim()) : linesOf(kural);
+    content = `${art === 'letters' ? `<p class="poster" lang="${lead}" data-layout="${layout}" data-lines="${esc(JSON.stringify(large))}"></p>` : `<p class="verse" lang="${lead}">${verse(large)}</p>`}
       <div class="about"><h1>${esc(nameOf(chapter))} ${part}</h1><div class="extras">${added}</div></div>`;
   } else {
     className += ' decade';

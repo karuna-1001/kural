@@ -16,6 +16,7 @@
 .verse span + span { padding-inline-start: 1.6em; }
 .wall .verse, .about { position: relative; z-index: 1; margin: 0; }
 .wall .verse { max-width: 100%; font-size: calc(min(5cqw, 12cqh) * var(--fit, 1)); font-weight: 700; line-height: 1.5; }
+.wall .verse[lang="en"] { font-stretch: 75%; }
 .wall .verse span { color: var(--first); }
 .wall .verse span + span { color: var(--second); }
 .wall h1 { margin: 0; font: 700 clamp(1.1rem, 2cqw, 2rem)/1.5 var(--kural); color: var(--label, var(--field)); }
@@ -74,6 +75,11 @@
 .extras { position: relative; isolation: isolate; }
 .extras p { margin: 0; }
 .extras p + p { margin-top: .8em; }
+/* The Tamil kural under the English verse */
+.extras .under { font: 600 1.45em/1.5 var(--kural); font-stretch: 85%; }
+.under span { display: block; color: var(--first); }
+.under span + span { padding-inline-start: 1.6em; color: var(--second); }
+.extras .under + p { margin-top: .3em; }
 .extras b { color: var(--first); }
 .extras cite { font-style: normal; font-size: .85em; white-space: nowrap; opacity: .85; }
 .extras cite::before { content: "("; }

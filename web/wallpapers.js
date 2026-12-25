@@ -375,7 +375,28 @@ const beadRule = (y) => place(500, n1(y), 1, '<path d="M-486 0H-60M60 0H486M-40 
 // Every way to share out words, in order, over rows
 const groupings = ([first, ...rest]) => rest.length
   ? groupings(rest).flatMap(([row, ...rows]) => [[first, row, ...rows], [`${first} ${row}`, ...rows]]) : [[first]];
-const rowsOf = (lines) => lines.map(line => groupings(line.split(' '))).reduce((a, b) => a.flatMap(x => b.map(y => [...x, ...y])));
+// An English line has up to 16 words. Of its thousands of ways only a few are tried: rows of even
+// length, and its longest word on a row of its own
+function evenRows(words, count) {
+  const length = (from, to) => words.slice(from, to).join(' ').length;
+  const target = length(0) / count, rows = [];
+  let start = 0;
+  for (let left = count - 1; left > 0; left--) {
+    let end = start + 1;
+    while (end < words.length - left && Math.abs(length(start, end + 1) - target) <= Math.abs(length(start, end) - target)) end++;
+    rows.push(words.slice(start, end).join(' '));
+    start = end;
+  }
+  return [...rows, words.slice(start).join(' ')];
+}
+function fewGroupings(words) {
+  const longest = words.reduce((best, word, i) => word.length > words[best].length ? i : best, 0);
+  const around = (part) => part.length ? evenRows(part, part.length > 4 ? 2 : 1) : [];
+  return [...[1, 2, 3, 4].map(count => evenRows(words, count)),
+    [...around(words.slice(0, longest)), words[longest], ...around(words.slice(longest + 1))]];
+}
+const waysOf = (words) => words.length > 5 ? fewGroupings(words) : groupings(words);
+const rowsOf = (lines) => lines.map(line => waysOf(line.split(' '))).reduce((a, b) => a.flatMap(x => b.map(y => [...x, ...y])));
 
 // Each layout lays out one choice of rows on a board 1000 wide. width(words, i) is how wide the words
 // of row i are in letters of size 1. Texts have the left and top of their row
@@ -444,7 +465,7 @@ const arrange = {
     const lengths = rows.map((text, i) => text.includes(' ') ? 0 : width(text, i));
     const chief = lengths.indexOf(Math.max(...lengths));
     const longest = Math.max(...rows.join(' ').split(' ').map(word => width(word, chief)));
-    if (lengths[chief] < longest * 0.8) return null;
+    if (lengths[chief] < longest * 0.7) return null;
     const large = Math.min(1000 / lengths[chief], 360);
     let y = 10, art = '';
     const texts = rows.map((text, i) => {
@@ -495,7 +516,7 @@ export function lettering(layout, lines, width, room) {
     const score = scale * scale * (board.texts.reduce((sum, { text, size, i }) => sum + width(text, i) * size * size, 0) + 400 * least * least);
     if (!best || score > best.score) best = { turn: 0, ...board, scale, score };
   }
-  return best;
+  return best || lettering('block', lines, width, room); // when no word is long enough to be the big one
 }
 
 export const wallpapers = [

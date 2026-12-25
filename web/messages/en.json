@@ -31,6 +31,8 @@
   "limited": "Too many requests in a short time. Try again in a while.",
   "retry": "Try again",
   "wallpaper": "Wallpaper",
+  "lead": "Language",
+  "leads": { "ta": "Tamil", "en": "English on top, Tamil below", "by": "English:" },
   "background": "Background",
   "backgrounds": {
     "random": "Any",
