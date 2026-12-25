@@ -84,6 +84,22 @@ function fitVerse(wall) {
   }
 }
 
+// The longest line of the ten fills the width, and the rest are as large
+function fitList() {
+  const lines = [...document.querySelectorAll('.ten .lines')];
+  if (!lines.length) return;
+  const list = document.querySelector('.ten');
+  list.style.setProperty('--letters', '16px');
+  const range = document.createRange();
+  const longest = Math.max(...lines.flatMap(l => [...l.children]).map(line => {
+    range.selectNodeContents(line);
+    return range.getBoundingClientRect().width;
+  }));
+  list.style.setProperty('--letters', `${Math.min(22, 16 * (lines[0].clientWidth - 1) / longest)}px`);
+}
+addEventListener('resize', fitList);
+document.fonts.addEventListener('loadingdone', fitList);
+
 const paalButtons = (divisions, selected, withAll) => `<div class="paals" role="group" aria-label="${t.divisionFilter}">
   ${(withAll ? [{ number: 0 }] : []).concat(divisions).map(d =>
     `<button type="button" data-paal="${d.number}" aria-pressed="${d.number === selected}">${t.paals[d.number] || t.allDivisions}</button>`).join('')}</div>`;
@@ -122,6 +138,7 @@ async function readerPage(number, { heading, title, ten = false } = {}) {
         if (chosen && chosen !== paal) go(chapterLink(chosen.sections[0].chapters[0].number));
       });
       main.querySelector('.pick select').addEventListener('change', ({ target }) => go(chapterLink(target.value)));
+      fitList();
       const list = main.querySelector('.ten'), current = list.querySelector('[aria-current]');
       if (current) list.scrollTop = current.offsetTop - list.clientHeight / 2;
     }

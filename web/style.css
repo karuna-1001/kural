@@ -55,7 +55,7 @@ main:focus { outline: none; }
   flex: 1; min-width: 0; height: 2.75rem; padding: 0 .6rem; font: 600 1.05rem var(--kural); color: var(--ink);
   background: var(--ground); border: 2px solid var(--accent); border-radius: 6px;
 }
-.ten { grid-area: ten; position: relative; container-type: inline-size; }
+.ten { grid-area: ten; position: relative; }
 .view { grid-area: view; display: grid; grid-template-rows: 1fr auto; min-width: 0; position: relative; }
 .stage { height: clamp(22rem, 72svh, 60rem); }
 
@@ -149,7 +149,7 @@ span.icon { opacity: .3; cursor: default; }
 @media (min-width: 56rem) {
   body.reader { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: max(100svh, 34rem); }
   .reader main { gap: .75rem 1.5rem; grid-template: "pick view" auto "ten view" minmax(0, 1fr) / clamp(20rem, 28vw, 27rem) minmax(0, 1fr); min-height: 0; }
-  .ten { overflow-y: auto; --edges: 2.6rem; } /* with the scrollbar */
+  .ten { overflow: hidden auto; scrollbar-gutter: stable; }
   .stage { height: auto; }
 }
 
@@ -167,10 +167,10 @@ span.icon { opacity: .3; cursor: default; }
 .lines { display: block; font: 500 clamp(.75rem, 3.8vw, 1.35rem)/1.65 var(--kural); }
 .lines span { display: block; }
 .kurals small { font-size: .9rem; color: var(--quiet); }
-.ten .kurals a { padding: .45rem .75rem; }
+.ten .kurals a { padding: .35rem .75rem; }
 .ten .kurals b { font-size: 2.6rem; }
-/* The longest line is about 21 times as wide as its letters are high, so every kural keeps its two lines */
-.ten .lines { font-size: min(1rem, (100cqi - var(--edges, 1.5rem)) / 21.4); line-height: 1.55; font-stretch: 75%; }
+/* app.js sets --letters, so that the longest line fills the width */
+.ten .lines { font-size: var(--letters, 1rem); line-height: 1.38; font-stretch: 80%; white-space: nowrap; }
 .ten [aria-current] b { color: color-mix(in srgb, var(--accent) 38%, var(--ground)); }
 .ten [aria-current] { background: light-dark(#eef2ef, #232b27); box-shadow: inset 5px 0 var(--accent); }
 mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-inline: .12em; }
@@ -203,5 +203,5 @@ mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-
   .hint { text-align: start; }
   .icon:has(span) { width: 2.75rem; padding: 0; }
   .icon span { display: none; }
-  .lines { font-stretch: 75%; }
+  .lines, .ten .lines { font-stretch: 75%; }
 }
