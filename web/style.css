@@ -183,6 +183,7 @@ mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-
 .foot { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; padding-block: .75rem; font-size: .9rem; color: var(--quiet); }
 .foot p { margin-inline-start: auto; }
 .foot a { text-underline-offset: .25em; }
+.foot button { padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: .25em; }
 
 @media (max-width: 40rem) {
   .share[open] { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1rem; }

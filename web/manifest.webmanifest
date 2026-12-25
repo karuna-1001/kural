@@ -1,0 +1,30 @@
+{
+  "name": "திருக்குறள்",
+  "short_name": "திருக்குறள்",
+  "description": "ஒவ்வொரு நாளும் ஒரு குறள். 1330 திருக்குறள்களையும் படிக்க, தேட.",
+  "lang": "ta",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#161b19",
+  "theme_color": "#161b19",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -9,6 +9,23 @@ describe('website', () => {
     expect(res.text).toContain('<main id="main"');
   });
 
+  test('can be added to a home screen: the manifest and all its icons are served', async () => {
+    const res = await request(app).get('/manifest.webmanifest');
+    expect(res.type).toBe('application/manifest+json');
+    const { icons } = JSON.parse(res.text ?? res.body);
+    for (const { src, type } of icons) {
+      const icon = await request(app).get(src);
+      expect([icon.status, icon.type]).toEqual([200, type]);
+    }
+  });
+
+  test('every file kept for use without internet exists', async () => {
+    const { text } = await request(app).get('/sw.js');
+    const files = text.match(/SHELL = \[(.*)\]/)[1].match(/[^', ]+/g);
+    expect(files.length).toBeGreaterThan(5);
+    for (const file of files) expect((await request(app).get(file)).status).toBe(200);
+  });
+
   test('unknown addresses still get a JSON 404', async () => {
     const res = await request(app).get('/api/nothing');
     expect(res.status).toBe(404);

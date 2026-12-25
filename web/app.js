@@ -33,8 +33,8 @@ function api(path) {
   return cache.get(path);
 }
 const getDivisions = async () => (await api('chapters')).divisions;
-const getChapter = async (number) =>
-  (await api(`couplets/search?chapter=${number}&limit=${PER_CHAPTER}`)).couplets;
+const chapterPath = (number) => `couplets/search?chapter=${number}&limit=${PER_CHAPTER}`;
+const getChapter = async (number) => (await api(chapterPath(number))).couplets;
 
 // The same kural all day, then a different one: 7919 is prime, so all 1330 come up in turn
 function todaysNumber(now = new Date()) {
@@ -119,10 +119,38 @@ async function readerPage(number, { heading, title, ten = false } = {}) {
   };
 }
 
+let dayShown; // the date on the home page, or null on any other page
 const homePage = () => {
-  const number = todaysNumber();
-  return readerPage(number, { heading: `${t.today}, ${number}`, title: t.siteName });
+  const now = new Date(), number = todaysNumber(now);
+  dayShown = now.toDateString();
+  return readerPage(number, {
+    heading: `${t.today}, ${now.toLocaleDateString('ta', { day: 'numeric', month: 'long' })}`,
+    title: t.siteName
+  });
 };
+// A home page left open, or an app brought back, turns to the new day's kural
+function checkDay() {
+  const busy = document.hidden || document.querySelector('dialog[open], .settings[open]');
+  if (dayShown && dayShown !== new Date().toDateString() && !busy) show({ keepScroll: true });
+}
+document.addEventListener('visibilitychange', checkDay);
+setInterval(checkDay, 60000);
+
+// Has sw.js keep the coming week's kurals, so that the day's kural also opens without internet.
+// What this page loaded before sw.js was running is asked for again
+async function keepWeek() {
+  const worker = navigator.serviceWorker;
+  await worker.register('/sw.js');
+  if (!worker.controller) await new Promise(done => worker.addEventListener('controllerchange', done, { once: true }));
+  const urls = ['/api/chapters', ...performance.getEntriesByType('resource').map(r => r.name).filter(url => url.startsWith('https://fonts.'))];
+  for (let ahead = 0; ahead < 7; ahead++) {
+    const day = new Date();
+    day.setDate(day.getDate() + ahead);
+    urls.push(`/api/${chapterPath(chapterOf(todaysNumber(day)))}`);
+  }
+  for (const url of urls) if (!await caches.match(url)) await fetch(url);
+}
+
 const kuralPage = async (param) => inRange(param, TOTAL) ? readerPage(+param) : missingPage(t.badNumber);
 const adhikaramPage = async (param) => inRange(param, TOTAL / PER_CHAPTER)
   ? readerPage((param - 1) * PER_CHAPTER + 1, { ten: true }) : missingPage(t.badAdhikaram);
@@ -292,7 +320,7 @@ function wallHtml(subject, { art, tint, flip, alt }) {
     const added = extrasHtml(kural);
     if (added) className += ' detailed';
     content = `<p class="verse">${verse(linesOf(kural))}</p>
-      <div class="about"><h1>${subject.heading || `${t.siteName} ${kural.number}`}<span>${esc(chapter.name)}</span></h1><div class="extras">${added}</div></div>`;
+      <div class="about"><h1>${subject.heading || `${t.siteName} ${kural.number}`}<span>${subject.heading ? `${t.kural} ${kural.number}, ` : ''}${esc(chapter.name)}</span></h1><div class="extras">${added}</div></div>`;
   } else {
     className += ' decade';
     content = `<div class="about"><h1>${esc(chapter.name)}<span>${t.siteName} ${kurals[0].number}–${kurals.at(-1).number}</span></h1></div>
@@ -550,6 +578,7 @@ const searchUrl = (q, paal) => `/search?${new URLSearchParams({ q, ...(paal && {
 let visit = 0;
 async function show({ keepScroll = false } = {}) {
   const mine = ++visit;
+  dayShown = null;
   const { pathname, search } = location;
   const [, name, param, detail] = pathname.split('/');
   const params = new URLSearchParams(search);
@@ -604,6 +633,7 @@ function drawFrame() {
       <button>${t.searchButton}</button></form>
     <p class="hint" role="alert"></p>`;
   document.querySelector('.foot').innerHTML = `<a href="/">${t.home}</a><a href="/wallpaper">${t.wallpaper}</a><a href="/api-docs/">${t.api}</a>
+    <button type="button" data-install hidden>${t.install}</button>
     <p>${t.sources} <a href="https://ta.wikisource.org/wiki/திருக்குறள்_பரிமேலழகர்_உரை">${t.wikisource}</a>, <a href="https://www.projectmadurai.org/">Project Madurai</a></p>`;
 
   document.querySelector('.search').addEventListener('submit', (event) => {
@@ -647,6 +677,33 @@ document.addEventListener('pointerdown', ({ target }) => {
 
 addEventListener('popstate', () => show({ keepScroll: true }));
 
+/* ---------- On the phone's home screen ---------- */
+
+// Android hands over its own question to ask. On an iPhone the reader has to use Safari's menu
+function offerInstall() {
+  const button = document.querySelector('[data-install]');
+  let question;
+  addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    question = event;
+    button.hidden = false;
+  });
+  addEventListener('appinstalled', () => { button.hidden = true; });
+  if (navigator.standalone === false) button.hidden = false;
+  button.addEventListener('click', async () => {
+    if (!question) {
+      button.replaceWith(t.installOnIphone);
+      return;
+    }
+    question.prompt();
+    await question.userChoice;
+    question = null; // it can be asked only once
+    button.hidden = true;
+  });
+}
+
 t = await (await fetch('/messages/ta.json')).json();
 drawFrame();
-show();
+offerInstall();
+await show();
+if ('serviceWorker' in navigator) keepWeek().catch(console.error);

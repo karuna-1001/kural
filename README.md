@@ -132,7 +132,7 @@ below. All interface text is in `web/messages/ta.json`.
 
 | Address | Page |
 |---|---|
-| `/` | Kural of the day, and all chapters |
+| `/` | Kural of the day, with the rest of its chapter |
 | `/kural/{number}` | One kural, with the rest of its chapter |
 | `/adhikaram/{number}` | The ten kurals of a chapter |
 | `/search?q=` | Search results |
@@ -148,6 +148,11 @@ background, typeface and e-ink greys. Parimelazhagar's commentary and the 1886 E
 The share button saves or shares what is on screen at a chosen size: one kural, a chapter's ten
 kurals on one page, or the ten on separate pages. Files are PNG, PDF or PowerPoint, and
 `web/export.js` makes them in the browser, without a library.
+
+The kural of the day follows the reader's own date and is the same for everyone on that date. The
+site can be added to a phone's home screen (`web/manifest.webmanifest`), and `web/sw.js` keeps the
+pages, fonts, the coming week's kurals and every chapter already read for use without internet.
+Both need HTTPS, except on localhost.
 
 ## API Endpoints
 
