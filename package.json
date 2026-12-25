@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "build:db": "node scripts/build-db.js",
+    "build:web": "node scripts/build-web.js",
     "predev": "npm run build:db",
     "postinstall": "node scripts/ensure-data-dir.js"
   },

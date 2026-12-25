@@ -22,21 +22,71 @@ const chapterOf = (number) => Math.ceil(number / PER_CHAPTER);
 const linesOf = (kural, which = form) => which === 'easy' ? kural.tamil : kural.tamil_traditional;
 const inRange = (text, max) => /^\d{1,4}$/.test(text) && +text >= 1 && +text <= max;
 
+const pause = (ms) => new Promise(done => setTimeout(done, ms));
+async function getJson(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw Object.assign(new Error(`${url} ${res.status}`), { status: res.status });
+  return res.json();
+}
+
+// The API is at this address, or at the website's own when it is empty. On a free host it sleeps
+// when nobody uses it, and takes about a minute to wake
+const API = document.querySelector('meta[name="api"]').content;
+const WAKING = 100000;
+async function awake(url) {
+  for (const start = Date.now(); ;) {
+    try {
+      return await getJson(url);
+    } catch (err) {
+      const waking = API && navigator.onLine && (!err.status || err.status >= 500) && Date.now() - start < WAKING;
+      if (!waking) throw err;
+      await pause(3000);
+    }
+  }
+}
 const cache = new Map();
 function api(path) {
   if (!cache.has(path)) {
-    const request = fetch(`/api/${path}`).then(res => {
-      if (!res.ok) throw Object.assign(new Error(`API ${res.status}`), { status: res.status });
-      return res.json();
-    });
+    const request = awake(`${API}/api/${path}`);
     request.catch(() => cache.delete(path));
     cache.set(path, request);
   }
   return cache.get(path);
 }
-const getDivisions = async () => (await api('chapters')).divisions;
+// Wakes the API as soon as the site opens, and keeps it awake while the page is in use. What needs
+// it, the search and the choice of commentary and translations, is shown once it has answered
+async function wakeApi() {
+  const call = () => awake(`${API}/api/couplets/1`);
+  while (API && !await call().catch(() => false)) await pause(30000);
+  document.documentElement.dataset.api = 'ready';
+  if (API) setInterval(() => { if (!document.hidden) call().catch(() => {}); }, 10 * 60000);
+}
+
+// The kurals and the names of their chapters come in one file, and need no API
+let divisions; // each with its sections, their chapters and those chapters' kurals
+const chapters = new Map(); // number → its ten kurals, each with its chapter, section and division
+async function loadBook() {
+  ({ divisions } = await getJson('/kurals.json'));
+  for (const division of divisions) for (const section of division.sections) for (const chapter of section.chapters) {
+    chapters.set(chapter.number, chapter.kurals.map(kural => ({ ...kural, chapter, section, division })));
+  }
+}
+
+// The commentary and translations of a chapter do come from the API, once they are wanted
 const chapterPath = (number) => `couplets/search?chapter=${number}&limit=${PER_CHAPTER}`;
-const getChapter = async (number) => (await api(chapterPath(number))).couplets;
+async function loadWorks(kurals) {
+  if (kurals[0].translations) return;
+  const { couplets } = await api(chapterPath(kurals[0].chapter.number));
+  for (const { number, translations, tamil_interpretations } of couplets) {
+    Object.assign(kurals.find(k => k.number === number), { translations, tamil_interpretations });
+  }
+}
+const wantsWorks = () => chosenLead() === 'en' || extras.some(e => chosenExtras().includes(e.id));
+const lacksWorks = ({ kural }) => kural && !kural.translations && wantsWorks();
+// Waits only a moment for them: a page is not held up by an API that has to wake
+const worksSoon = async (subject) => {
+  if (lacksWorks(subject)) await Promise.race([loadWorks(subject.kurals).catch(() => {}), pause(600)]);
+};
 
 // The same kural all day, then a different one
 const todaysNumber = (now = new Date()) => kuralOn(now.getFullYear(), now.getMonth(), now.getDate());
@@ -118,11 +168,12 @@ const notice = (...lines) => `<div class="notice wrap">${lines.map(l => `<p>${es
 // The reader: a chapter's ten kurals beside the selected one
 async function readerPage(number, { today, title, ten = false } = {}) {
   const chapterNumber = chapterOf(number);
-  const [divisions, kurals] = await Promise.all([getDivisions(), getChapter(chapterNumber)]);
+  const kurals = chapters.get(chapterNumber);
   const kural = kurals.find(k => k.number === number);
   const paal = divisions.find(d => d.number === kural.division.number);
   const last = TOTAL / PER_CHAPTER;
   const subject = ten ? { kurals } : { kurals, kural, today };
+  await worksSoon(subject);
   const chapterLink = (n) => ten ? `/adhikaram/${n}` : `/kural/${(n - 1) * PER_CHAPTER + 1}`;
   return {
     title: title || (ten ? `${t.adhikaram} ${chapterNumber}: ${nameOf(kural.chapter)}` : `${t.kural} ${number}: ${kural.tamil[0]}`),
@@ -169,17 +220,17 @@ function checkDay() {
 document.addEventListener('visibilitychange', checkDay);
 setInterval(checkDay, 60000);
 
-// Has sw.js keep the coming week's kurals, so that the day's kural also opens without internet.
+// Has sw.js keep the kurals, and the coming week's commentary if it is on show, for use without internet.
 // What this page loaded before sw.js was running is asked for again
 async function keepWeek() {
   const worker = navigator.serviceWorker;
   await worker.register('/sw.js');
   if (!worker.controller) await new Promise(done => worker.addEventListener('controllerchange', done, { once: true }));
-  const urls = ['/api/chapters', ...performance.getEntriesByType('resource').map(r => r.name).filter(url => url.startsWith('https://fonts.'))];
-  for (let ahead = 0; ahead < 7; ahead++) {
+  const urls = ['/kurals.json', ...performance.getEntriesByType('resource').map(r => r.name).filter(url => url.startsWith('https://fonts.'))];
+  for (let ahead = 0; ahead < 7 && wantsWorks(); ahead++) {
     const day = new Date();
     day.setDate(day.getDate() + ahead);
-    urls.push(`/api/${chapterPath(chapterOf(todaysNumber(day)))}`);
+    urls.push(`${API}/api/${chapterPath(chapterOf(todaysNumber(day)))}`);
   }
   for (const url of urls) if (!await caches.match(url)) await fetch(url);
 }
@@ -193,12 +244,17 @@ async function searchPage(params) {
   const paal = inRange(params.get('paal') || '', 3) ? +params.get('paal') : 0;
   if (q.length < 2) return missingPage(t.tooShort);
 
-  const divisions = await getDivisions();
   const load = (page) => api(`couplets/search?${new URLSearchParams({
     q, in: 'verse', page, limit: PAGE_SIZE, ...(paal && { division: paal })
   })}`);
   const list = (couplets) => kuralList(couplets, { query: squash(q), showChapter: true });
-  const { couplets, pagination } = await load(1);
+  const mine = visit, slow = setTimeout(() => {
+    if (mine !== visit) return;
+    main.innerHTML = notice(t.waking);
+    document.body.className = '';
+    status.textContent = t.waking;
+  }, 2500);
+  const { couplets, pagination } = await load(1).finally(() => clearTimeout(slow));
   const total = pagination.totalResults;
   const count = total === 1 ? t.resultCountOne : fill(t.resultCount, { n: total });
 
@@ -299,6 +355,7 @@ const extraText = (text) => esc(text).split('; ').map(part => part.replace(/^(.+
 
 const popeOf = (kural) => kural.translations.en.find(w => w.translator_id === 'gupope');
 function extrasHtml(kural) {
+  if (!kural.translations) return ''; // not here yet
   const chosen = chosenExtras(), english = chosenLead() === 'en';
   const tamil = english ? `<p class="under" lang="ta">${verse(linesOf(kural))}</p><p><cite>${texts.en.leads.by} ${esc(popeOf(kural).author)}, ${popeOf(kural).year}</cite></p>` : '';
   return tamil + extras.filter(e => chosen.includes(e.id) && !(english && e.id === 'gupope')).map(({ id, lang }) => {
@@ -387,14 +444,14 @@ function settingsHtml(ten) {
   return `<details class="settings"><summary class="icon" title="${t.settings}" aria-label="${t.settings}">${icons.gear}</summary><form>
     <button type="button" class="any" data-shuffle>${icons.shuffle}${t.newLook}</button>
     ${pickerHtml('view', t.view, { one: t.kural, ten: t.adhikaram }, ['one', 'ten'], ten ? 'ten' : 'one')}
-    ${ten ? '' : pickerHtml('lead', t.lead, t.leads, leads, chosenLead())}
+    ${ten ? '' : `<div class="with-api">${pickerHtml('lead', t.lead, t.leads, leads, chosenLead())}</div>`}
     ${pickerHtml('background', t.background, t.backgrounds, ['random', ...wallpapers.map(w => w.id)], chosenArt() || 'random')}
     ${pickerHtml('layout', t.layout, t.layouts, ['random', ...layouts], chosenLayout() || 'random', 'layouts')}
     ${pickerHtml('tint', t.colours, t.tints, ['random', ...tints], chosenTint() || 'random')}
     ${pickerHtml('font', t.font, t.fonts, ['random', ...fonts], chosenFont())}
     ${pickerHtml('shadow', t.shadow, t.shadows, shadows, chosenShadow(), 'shadows')}
     ${pickerHtml('grey', t.eink, { colour: t.colour, 2: '2', 4: '4', 16: '16' }, ['colour', ...greys], chosenGrey())}
-    ${ten ? '' : `<fieldset><legend>${t.explanation}</legend>${extras.map(({ id }) => tick('extras', id, t.extras[id], chosen.includes(id))).join('')}</fieldset>`}
+    ${ten ? '' : `<fieldset class="with-api"><legend>${t.explanation}</legend>${extras.map(({ id }) => tick('extras', id, t.extras[id], chosen.includes(id))).join('')}</fieldset>`}
     <fieldset class="switch">${tick('form', 'traditional', t.traditional, form === 'traditional')}</fieldset></form></details>`;
 }
 
@@ -405,7 +462,7 @@ function wallHtml(subject, { art, tint, flip, alt, layout, font }) {
   if (chosenGrey() !== 'colour' && (!subject.kural || ['mandala', 'lotus', 'pond', 'peacock'].includes(art))) alt = false;
   const { kurals, kural = kurals[0] } = subject;
   const { chapter, section, division } = kural;
-  const lead = subject.kural ? chosenLead() : 'ta', words = texts[lead];
+  const lead = subject.kural?.translations ? chosenLead() : 'ta', words = texts[lead];
   const part = `<span class="part">${words.paals[division.number]}, ${esc(nameOf(section, lead))}</span>`;
   let className = 'wall', content, title;
   if (subject.kural) {
@@ -455,8 +512,16 @@ function wireView(subject) {
     stage.innerHTML = wallHtml(subject, look);
     view.querySelector('.controls').dataset.tint = look.tint;
     fitWall(stage.firstElementChild);
+    fetchWorks();
+  };
+  // Adds the commentary and translations when they come later than the kural
+  const fetchWorks = async () => {
+    if (!lacksWorks(subject)) return;
+    await loadWorks(subject.kurals).catch(console.error);
+    if (view.isConnected && subject.kural.translations) redraw();
   };
   fitWall(stage.firstElementChild);
+  fetchWorks();
   stageSize.disconnect();
   stageSize.observe(stage);
   showControls();
@@ -699,8 +764,9 @@ async function wallpaperPage(param, chapterParam) {
   if (ten ? !inRange(chapterParam || '', TOTAL / PER_CHAPTER) : param && !inRange(param, TOTAL)) return missingPage(ten ? t.badAdhikaram : t.badNumber);
   const number = param ? +param : Math.floor(Math.random() * TOTAL) + 1;
   if (!param) history.replaceState(null, '', `/wallpaper/${number}`);
-  const kurals = await getChapter(ten ? +chapterParam : chapterOf(number));
+  const kurals = chapters.get(ten ? +chapterParam : chapterOf(number));
   const subject = ten ? { kurals } : { kurals, kural: kurals.find(k => k.number === number) };
+  await worksSoon(subject);
   return {
     title: ten ? nameOf(kurals[0].chapter) : `${t.kural} ${number}`,
     layout: 'filled',
@@ -735,6 +801,7 @@ async function show({ keepScroll = false } = {}) {
   const params = new URLSearchParams(search);
   let page;
   try {
+    if (!divisions) await loadBook();
     page = await (
       name === 'kural' ? kuralPage(param) :
       name === 'adhikaram' ? adhikaramPage(param) :
@@ -781,11 +848,12 @@ function drawFrame() {
   document.querySelector('.top').innerHTML = `<a class="name" href="/">${t.siteName}</a>
     <select class="theme" aria-label="${t.theme}">${themes.map(id => `<option value="${id}"${id === chosenTheme() ? ' selected' : ''}>${t.themes[id]}</option>`).join('')}</select>
     ${language === 'en' ? '<button type="button" class="language" lang="ta">தமிழ்</button>' : '<button type="button" class="language" lang="en">English</button>'}
-    <form class="search" role="search" action="/search">
+    <p class="starting">${t.starting}</p>
+    <form class="search with-api" role="search" action="/search">
       <input type="search" name="q" maxlength="100" autocomplete="off" aria-label="${t.searchLabel}" placeholder="${t.searchPlaceholder}">
       <button>${t.searchButton}</button></form>
     <p class="hint" role="alert"></p>`;
-  document.querySelector('.foot').innerHTML = `<a href="/">${t.home}</a><a href="/wallpaper">${t.wallpaper}</a><a href="/api-docs/">${t.api}</a>
+  document.querySelector('.foot').innerHTML = `<a href="/">${t.home}</a><a href="/wallpaper">${t.wallpaper}</a><a href="${API}/api-docs/">${t.api}</a>
     <button type="button" data-install hidden>${t.install}</button>
     <p>${t.sources} <a href="https://ta.wikisource.org/wiki/திருக்குறள்_பரிமேலழகர்_உரை">${t.wikisource}</a>, <a href="https://www.projectmadurai.org/">Project Madurai</a></p>`;
 
@@ -865,9 +933,10 @@ function offerInstall() {
 }
 
 document.documentElement.lang = language;
-const [ta, en] = await Promise.all(['ta', 'en'].map(async name => (await fetch(`/messages/${name}.json`)).json()));
+const [ta, en] = await Promise.all(['ta', 'en'].map(name => getJson(`/messages/${name}.json`)));
 texts = { ta, en };
 t = texts[language];
+wakeApi();
 drawFrame();
 offerInstall();
 await show();

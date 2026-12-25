@@ -127,8 +127,9 @@ Visit http://localhost:3000/api-docs to view the Swagger documentation.
 ## Website
 
 The same server also serves a website at `/` for reading and searching the kurals. It is plain
-HTML, CSS and JavaScript in `web/`, with no build step, and it gets everything from the API
-below. The interface is in Tamil, with a switch to
+HTML, CSS and JavaScript in `web/`. The kurals and the names of their chapters, iyals and paals come
+in one file, `/kurals.json` (`src/book.js`), so reading and wallpapers need no API. Search, commentary
+and translations use the API below, and are offered once it answers. The interface is in Tamil, with a switch to
 English at the top; its text is in `web/messages/`. The kurals stay in Tamil in both.
 
 | Address | Page |
@@ -167,8 +168,21 @@ kurals on one page, or the ten on separate pages. Files are PNG, PDF or PowerPoi
 
 The kural of the day follows the reader's own date and is the same for everyone on that date. The
 site can be added to a phone's home screen (`web/manifest.webmanifest`), and `web/sw.js` keeps the
-pages, fonts, the coming week's kurals and every chapter already read for use without internet.
+pages, fonts, all kurals and the commentary already read for use without internet.
 Both need HTTPS, except on localhost.
+
+### The website and the API at two addresses
+
+One repository, two deployments. The website is then plain files on a host that never sleeps, and it
+wakes the API as soon as someone opens it.
+
+| | API | Website |
+|---|---|---|
+| Host | Render, from `render.yaml` | Vercel, from `vercel.json`, or any host of plain files |
+| Build | `npm install && npm run build:db` | `npm run build:web`, which writes `dist/` |
+| Settings | none | `API_URL`: the API's address, such as `https://your-api.onrender.com` |
+
+Set `SITE_URL` too when the host is not Vercel: shared links name the website's own address.
 
 ## API Endpoints
 

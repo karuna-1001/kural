@@ -1,11 +1,8 @@
 // What the pictures of a kural and a chapter say, and the title and text of a link to them
-const db = require('../db');
+const { kurals } = require('../book');
 
 const TOTAL = 1330, CHAPTERS = 133, PER_CHAPTER = 10;
 
-const findKural = (number) => new Promise((resolve, reject) => {
-  db.findOne({ number }, (err, doc) => err ? reject(err) : resolve(doc));
-});
 const inRange = (text, max) => /^\d{1,4}$/.test(text) && +text >= 1 && +text <= max;
 
 const SITE = 'திருக்குறள்';
@@ -19,8 +16,8 @@ const home = {
 };
 
 // What a shared link shows. The seeds are those of the website, so the picture has the same look
-async function kuralCard(number) {
-  const kural = await findKural(number), { tamil, chapter } = kural;
+function kuralCard(number) {
+  const kural = kurals.get(number), { tamil, chapter } = kural;
   return {
     title: `குறள் ${number}, ${chapter.name}`,
     description: tamil.join(' '),
@@ -28,9 +25,9 @@ async function kuralCard(number) {
     drawing: { lines: tamil, title: `${SITE} ${number}`, label: [chapter.name], part: partOf(kural), seed: number }
   };
 }
-async function chapterCard(number) {
+function chapterCard(number) {
   const last = number * PER_CHAPTER, first = last - PER_CHAPTER + 1;
-  const kural = await findKural(first), { tamil, chapter } = kural;
+  const kural = kurals.get(first), { tamil, chapter } = kural;
   return {
     title: `${chapter.name}, ${number}-ஆம் அதிகாரம்`,
     description: `${tamil.join(' ')} (${first})`,

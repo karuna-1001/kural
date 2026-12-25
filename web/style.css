@@ -60,6 +60,9 @@ main:focus { outline: none; }
   height: 2.75rem; padding: 0 1.4rem; font-weight: 600; background: var(--turmeric); color: #18211d;
   border: 0; border-radius: 0 6px 6px 0;
 }
+/* What needs the API waits until it is awake. The note has the place of the search */
+:root:not([data-api]) .with-api, :root[data-api] .starting { display: none; }
+.starting { flex: 1 1 20rem; max-width: 34rem; min-height: 2.75rem; align-content: center; color: var(--quiet); }
 .hint { flex-basis: 100%; text-align: end; }
 .hint:empty { display: none; }
 
@@ -234,7 +237,7 @@ mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-
   .name { font-size: 1.25rem; }
   .theme { max-width: 5.5rem; }
   .wrap, .foot, .reader main { width: calc(100% - 2rem); }
-  .search { flex-basis: 100%; }
+  .search, .starting { flex-basis: 100%; }
   .paals { gap: .4rem; }
   .paals button { flex: 1 1 auto; padding-inline: .4rem; }
   .hint { text-align: start; }

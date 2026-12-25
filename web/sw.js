@@ -1,7 +1,7 @@
-// Lets the site open without internet. The network always comes first, so nothing goes stale;
-// the copies kept here are used only when it cannot be reached
-const CACHE = 'kural-1';
-const SHELL = ['/', '/app.js', '/export.js', '/png.js', '/wallpapers.js', '/style.css', '/wallpaper.css', '/messages/ta.json', '/messages/en.json', '/manifest.webmanifest', '/icons/icon.svg'];
+// Lets the site open without internet. For the site itself the network comes first, so nothing goes
+// stale; the copies kept here are used only when it cannot be reached
+const CACHE = 'kural-2';
+const SHELL = ['/', '/app.js', '/export.js', '/png.js', '/wallpapers.js', '/style.css', '/wallpaper.css', '/messages/ta.json', '/messages/en.json', '/kurals.json', '/manifest.webmanifest', '/icons/icon.svg'];
 const FONTS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 
 self.addEventListener('install', (event) => {
@@ -16,9 +16,10 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
-// Chapters are kept, but not searches, which have no end
-const kept = (url) => FONTS.includes(url.origin) || (url.origin === location.origin &&
-  (SHELL.includes(url.pathname) || url.pathname === '/api/chapters' || url.searchParams.has('chapter')));
+// Chapters with their commentary are kept, but not searches, which have no end. The API may be at
+// another address
+const isChapter = (url) => url.pathname === '/api/couplets/search' && url.searchParams.has('chapter');
+const kept = (url) => FONTS.includes(url.origin) || (url.origin === location.origin && SHELL.includes(url.pathname));
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
@@ -26,8 +27,17 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.pathname.startsWith('/api-docs')) return;
   if (request.mode === 'navigate') { // every address is the same page
     event.respondWith(fetch(request).catch(async () => await caches.match('/') || Response.error()));
-  } else if (kept(url)) event.respondWith(networkFirst(event));
+  } else if (isChapter(url)) event.respondWith(copyFirst(event));
+  else if (kept(url)) event.respondWith(networkFirst(event));
 });
+
+// The API may be asleep, so a copy is shown at once and brought up to date for the next time
+async function copyFirst(event) {
+  const copy = await caches.match(event.request);
+  if (!copy) return networkFirst(event);
+  event.waitUntil(networkFirst(event).catch(() => {}));
+  return copy;
+}
 
 async function networkFirst(event) {
   const { request } = event;
