@@ -161,18 +161,18 @@ function textAt(words, x, y, size, fill) {
 
 // The lettering poster over its label
 function poster(lines, label, layout, vars) {
-  const room = { width: WIDTH * 0.7, height: HEIGHT * 0.8 }, footer = label.join('   ');
+  const room = { width: WIDTH * 0.7, height: HEIGHT * 0.74 }, footer = label.join('   ');
   const { height, texts, art, turn, scale } = lettering(layout, lines, (words) => widthOf(words, 1), room);
   const colours = [vars['--first'], vars['--second'], blend(vars['--bloom'], 80, vars['--first'])];
-  const middle = HEIGHT * 0.45;
+  const middle = HEIGHT * 0.5;
   return `<g transform="translate(${WIDTH / 2} ${middle}) rotate(${turn}) scale(${scale}) translate(-500 ${-height / 2})">
       <g class="poster" fill="none" stroke="${vars['--field']}" stroke-width="3">${art}</g>
       ${texts.map(({ text, size, x, y, i, chief }) => textAt(text, x, y + size * 0.97, size, colours[chief ? 2 : i % 3])).join('')}</g>
     ${textAt(footer, (WIDTH - widthOf(footer, LABEL * 0.8)) / 2, HEIGHT * 0.94, LABEL * 0.8, vars['--field'])}`;
 }
 
-// lines: the large words, one or two lines. label: the small ones under them. part: smaller still, the paal and iyal
-function drawSvg({ lines, label, part, seed }) {
+// title: at the top in the middle. lines: the large words, one or two lines. label: the small ones under them. part: smaller still, the paal and iyal
+function drawSvg({ title, lines, label, part, seed }) {
   const look = mix(seed);
   const vars = {
     ...Object.fromEntries(rules.find(r => r.selector === `[data-tint="${look.tint}"]`).values),
@@ -186,8 +186,9 @@ function drawSvg({ lines, label, part, seed }) {
   const centred = ['mandala', 'kumkum'].includes(look.art);
   const verseHeight = lines.length * size * 1.5, PART = LABEL * 0.85, labelHeight = label.length * LABEL * 1.5 + (part ? PART * 1.5 : 0);
   const gap = HEIGHT * { lotus: 0.08, valluvar: 0.05 }[look.art] || HEIGHT * 0.04;
-  const top = centred ? (HEIGHT - verseHeight - gap - labelHeight) / 2
-    : length(styleOf([], look)['padding-top'] ?? '9cqh');
+  const clear = title ? HEIGHT * 0.14 : 0; // where the title ends
+  const top = centred ? (HEIGHT + clear - verseHeight - gap - labelHeight) / 2
+    : Math.max(clear, length(styleOf([], look)['padding-top'] ?? '9cqh'));
   const start = centred ? (WIDTH - block * size / 60) / 2 : MARGIN;
   // The label stands on the side the flowers or Valluvar leave free
   const atEnd = ['lotus', 'valluvar'].includes(look.art) !== look.flip;
@@ -201,6 +202,10 @@ function drawSvg({ lines, label, part, seed }) {
       return textAt(line, x, top + verseHeight + gap + i * 1.5 * LABEL + baseline * size, size, vars['--field']);
     }).join('');
 
+  // The mandala hangs from the top there, so a patch of the ground keeps the title clear
+  const patch = look.art === 'kumkum' && !look.alt ? `<radialGradient id="patch"><stop offset=".6" stop-color="${wall}"/><stop offset="1" stop-color="${wall}" stop-opacity="0"/></radialGradient>
+    <ellipse cx="${WIDTH / 2}" cy="${HEIGHT * 0.03 + LABEL * 0.7}" rx="170" ry="36" fill="url(#patch)"/>` : '';
+  const heading = title && patch + textAt(title, (WIDTH - widthOf(title, LABEL)) / 2, HEIGHT * 0.03 + LABEL, LABEL, vars['--field']);
   const shade = vars['--shade'] || vars['--line-art'];
   const ground = look.art === 'kumkum'
     ? `<radialGradient id="ground" gradientUnits="userSpaceOnUse" cx="600" cy="315" r="678"><stop stop-color="${blend(wall, 92, '#fff')}"/><stop offset=".95" stop-color="${blend(wall, 80, shade)}"/></radialGradient>
@@ -208,7 +213,7 @@ function drawSvg({ lines, label, part, seed }) {
     : `<rect width="100%" height="100%" fill="${wall}"/>`;
   const art = look.art === 'valluvar' ? placeValluvar(look, vars, top + verseHeight) : placeArt(look, vars);
   return document(`<style>${paintRules(vars)}</style>${ground}
-    <g class="wall" data-bg="${look.art}"${look.alt ? ' data-alt=""' : ''}>${art}</g>${words}`);
+    <g class="wall" data-bg="${look.art}"${look.alt ? ' data-alt=""' : ''}>${art}</g>${title ? heading : ''}${words}`);
 }
 
 const drawPreview = async (subject) => (await renderAsync(drawSvg(subject), { font })).asPng();

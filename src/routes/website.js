@@ -32,7 +32,7 @@ async function kuralCard(number) {
     title: `குறள் ${number}, ${chapter.name}`,
     description: tamil.join(' '),
     picture: `kural/${number}`,
-    drawing: { lines: tamil, label: [`${SITE} ${number}`, chapter.name], part: partOf(kural), seed: number }
+    drawing: { lines: tamil, title: `${SITE} ${number}`, label: [chapter.name], part: partOf(kural), seed: number }
   };
 }
 async function chapterCard(number) {
@@ -42,7 +42,7 @@ async function chapterCard(number) {
     title: `${chapter.name}, ${number}-ஆம் அதிகாரம்`,
     description: `${tamil.join(' ')} (${first})`,
     picture: `adhikaram/${number}`,
-    drawing: { lines: [chapter.name], label: [`அதிகாரம் ${number}`, `${SITE} ${first}–${last}`], part: partOf(kural), seed: TOTAL + number }
+    drawing: { lines: [chapter.name], title: `${SITE} ${first}–${last}`, label: [`அதிகாரம் ${number}`], part: partOf(kural), seed: TOTAL + number }
   };
 }
 async function cardFor(kind, number) {

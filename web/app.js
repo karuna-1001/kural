@@ -86,18 +86,26 @@ function fitVerse(wall) {
   }
 }
 
-// The longest line of the ten fills the width, and the rest are as large
+// The ten kurals fill the left side: the letters are as large as the longest line and, beside the
+// wallpaper, the height allow. In a very low window they stop shrinking and the list scrolls
+const SMALLEST = 12, LARGEST = 34, ROOMY = 22;
 function fitList() {
+  const list = document.querySelector('.ten');
   const lines = [...document.querySelectorAll('.ten .lines')];
   if (!lines.length) return;
-  const list = document.querySelector('.ten');
   list.style.setProperty('--letters', '16px');
   const range = document.createRange();
   const longest = Math.max(...lines.flatMap(l => [...l.children]).map(line => {
     range.selectNodeContents(line);
     return range.getBoundingClientRect().width;
   }));
-  list.style.setProperty('--letters', `${Math.min(22, 16 * (lines[0].clientWidth - 1) / longest)}px`);
+  const beside = getComputedStyle(list).overflowY === 'auto';
+  // A row is two lines of 1.38 letters and at least .4 of space
+  const tall = beside ? Math.max(SMALLEST, list.clientHeight / lines.length / (2 * 1.38 + 0.4)) : ROOMY;
+  // Once more, as a scroll bar may have taken some of the width
+  for (let turn = 0; turn < 2; turn++) {
+    list.style.setProperty('--letters', `${Math.min(LARGEST, tall, 16 * (lines[0].clientWidth - 1) / longest)}px`);
+  }
 }
 addEventListener('resize', fitList);
 document.fonts.addEventListener('loadingdone', fitList);
@@ -108,7 +116,7 @@ const paalButtons = (divisions, selected, withAll) => `<div class="paals" role="
 
 const notice = (...lines) => `<div class="notice wrap">${lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>`;
 
-/* ---------- Pages: each returns { title, html, ready }, and the reader its settings for the top of the page ---------- */
+/* ---------- Pages: each returns { title, html, ready } ---------- */
 
 // The reader: a chapter's ten kurals beside the selected one
 async function readerPage(number, { heading, title, ten = false } = {}) {
@@ -122,7 +130,6 @@ async function readerPage(number, { heading, title, ten = false } = {}) {
   return {
     title: title || (ten ? `${t.adhikaram} ${chapterNumber}: ${nameOf(kural.chapter)}` : `${t.kural} ${number}: ${kural.tamil[0]}`),
     layout: 'reader',
-    settings: settingsHtml(ten),
     html: `<div class="pick" data-paal="${kural.division.number}">
         ${paalButtons(divisions, paal.number)}
         <select aria-label="${t.adhikaram}">${paal.sections.map(sec =>
@@ -287,16 +294,20 @@ function extrasHtml(kural) {
   }).join('');
 }
 
-const BAR = 56; // the height of the buttons on the wallpaper
 // Shrinks the wallpaper's text until all of it fits inside the padding. If it would get too
 // small to read, as on a phone held sideways, the text scrolls instead
 function fitWall(wall) {
   const art = wall.querySelector('.art'), ten = wall.querySelector('.couplets');
   const first = wall.querySelector('.scene').nextElementSibling, last = wall.lastElementChild;
   wall.classList.remove('long');
-  wall.style.paddingTop = '';
-  // On the page, the text starts below the row of buttons. A saved picture has none
-  if (!wall.closest('.shot') && parseFloat(getComputedStyle(wall).paddingTop) < BAR) wall.style.paddingTop = `${BAR}px`;
+  const title = wall.querySelector('.title');
+  // The text starts below the title, which on the page is level with the buttons or below them
+  const clearTitle = () => {
+    wall.style.paddingTop = '';
+    const end = title.offsetTop + title.offsetHeight + Math.min(16, wall.clientHeight * 0.02);
+    if (parseFloat(getComputedStyle(wall).paddingTop) < end) wall.style.paddingTop = `${end}px`;
+  };
+  clearTitle();
   const { paddingTop, paddingBottom } = getComputedStyle(wall);
   const top = parseFloat(paddingTop) - 1, bottom = wall.clientHeight - parseFloat(paddingBottom) + 1;
   const tooWide = () => {
@@ -312,6 +323,7 @@ function fitWall(wall) {
   }
   if (size <= 0.5) {
     wall.classList.add('long');
+    clearTitle();
     wall.style.setProperty('--fit', ten ? 0.6 : 0.8);
     fitVerse(wall);
   }
@@ -373,19 +385,21 @@ function wallHtml(subject, { art, tint, flip, alt, layout }) {
   const { kurals, kural = kurals[0] } = subject;
   const { chapter, section, division } = kural;
   const part = `<span class="part">${t.paals[division.number]}, ${esc(nameOf(section))}</span>`;
-  let className = 'wall', content;
+  let className = 'wall', content, title;
   if (subject.kural) {
     const added = extrasHtml(kural);
     if (added) className += ' detailed';
+    title = `${t.siteName} ${kural.number}${subject.heading ? `<span>${subject.heading}</span>` : ''}`;
     content = `${art === 'letters' ? `<p class="poster" lang="ta" data-layout="${layout}" data-lines="${esc(JSON.stringify(linesOf(kural)))}"></p>` : `<p class="verse" lang="ta">${verse(linesOf(kural))}</p>`}
-      <div class="about"><h1>${subject.heading || `${t.siteName} ${kural.number}`}<span>${subject.heading ? `${t.kural} ${kural.number}, ` : ''}${esc(nameOf(chapter))}</span>${part}</h1><div class="extras">${added}</div></div>`;
+      <div class="about"><h1>${esc(nameOf(chapter))} ${part}</h1><div class="extras">${added}</div></div>`;
   } else {
     className += ' decade';
-    content = `<div class="about"><h1>${esc(nameOf(chapter))}<span>${t.siteName} ${kurals[0].number}–${kurals.at(-1).number}</span>${part}</h1></div>
+    title = `${t.siteName} ${kurals[0].number}–${kurals.at(-1).number}`;
+    content = `<div class="about"><h1>${esc(nameOf(chapter))} ${part}</h1></div>
       <ol class="couplets" lang="ta">${kurals.map(k => `<li><b>${k.number}</b><p>${verse(linesOf(k))}</p></li>`).join('')}</ol>`;
   }
   return `<div class="${className}" data-bg="${art}" data-tint="${tint}"${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${chosenFont()}" data-shadow="${chosenShadow()}">
-    <div class="scene">${wallpapers.find(w => w.id === art).draw()}</div>${content}</div>`;
+    <p class="title">${title}</p><div class="scene">${wallpapers.find(w => w.id === art).draw()}</div>${content}</div>`;
 }
 
 // subject: { kurals: the chapter's ten, kural: the one to show, or none for all ten }
@@ -405,7 +419,8 @@ function viewHtml(subject, filled) {
       ${iconButton('share', t.shareOrSave, 'data-share')}
       ${filled ? '' : iconLink('fill', `${filledPage}/${number}`, t.fillScreen)}
       ${document.fullscreenEnabled ? iconButton('full', t.fullScreen, 'data-full') : ''}
-      ${filled ? settingsHtml(!kural) + iconLink('close', `${page}/${number}`, t.close, true, 'data-close') : ''}
+      ${settingsHtml(!kural)}
+      ${filled ? iconLink('close', `${page}/${number}`, t.close, true, 'data-close') : ''}
     </div></section>`;
 }
 
@@ -704,7 +719,6 @@ async function show({ keepScroll = false } = {}) {
 
   document.title = page.title === t.siteName ? t.siteName : `${page.title} | ${t.siteName}`;
   main.innerHTML = page.html;
-  document.querySelector('.gear').innerHTML = page.settings || '';
   document.body.className = page.layout || '';
   if (page.layout !== 'filled' && document.fullscreenElement) document.exitFullscreen();
   page.ready?.();
@@ -733,7 +747,6 @@ function drawFrame() {
   document.body.insertAdjacentHTML('beforeend', `<svg class="sr" aria-hidden="true">${greys.map(greyFilter).join('')}</svg><div class="workshop" aria-hidden="true"></div>`);
   document.querySelector('.top').innerHTML = `<a class="name" href="/">${t.siteName}</a>
     ${language === 'en' ? '<button type="button" class="language" lang="ta">தமிழ்</button>' : '<button type="button" class="language" lang="en">English</button>'}
-    <div class="gear"></div>
     <form class="search" role="search" action="/search">
       <input type="search" name="q" maxlength="100" autocomplete="off" aria-label="${t.searchLabel}" placeholder="${t.searchPlaceholder}">
       <button>${t.searchButton}</button></form>

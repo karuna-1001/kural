@@ -20,6 +20,17 @@
 .wall .verse span + span { color: var(--second); }
 .wall h1 { margin: 0; font: 700 clamp(1.1rem, 2cqw, 2rem)/1.5 var(--kural); color: var(--label, var(--field)); }
 .wall h1 span { display: block; font-weight: 500; }
+/* The number, at the top in the middle. On the page the buttons are at the top right, so it stands
+   level with them where there is room, and below them elsewhere */
+.title { position: absolute; z-index: 1; top: 3cqh; left: 50%; translate: -50%; margin: 0; text-align: center; white-space: nowrap; font: 700 clamp(1.1rem, 2cqw, 2rem)/1.4 var(--kural); color: var(--label, var(--field)); }
+.title span { display: block; font-size: .7em; font-weight: 500; }
+.view > .stage .title { top: .4rem; min-height: 2.75rem; display: grid; align-content: center; }
+@container (max-width: 58rem) {
+  .view > .stage .title { top: 3.15rem; min-height: 0; }
+}
+@container (max-width: 68rem) {
+  .filled .view > .stage .title { top: 3.15rem; min-height: 0; }
+}
 .wall h1 .part { font-size: .85em; font-weight: 400; }
 
 /* The colour sets. --wall is the ground, --first and --second a darker and a lighter shade for the
@@ -54,10 +65,11 @@
   margin-top: 1em; text-align: start; color: var(--label, var(--field));
   font-size: max(.8rem, calc(clamp(1rem, 1.45cqw, 1.7rem) * var(--fit, 1))); line-height: 1.6;
 }
-:is(.detailed .extras, .couplets, .decade .about)::before {
+:is(.title, .detailed .extras, .couplets, .decade .about)::before {
   content: ""; position: absolute; inset: -1.5rem; z-index: -1; filter: blur(.7rem);
   background: color-mix(in srgb, var(--patch, var(--wall)) var(--cover, 78%), transparent);
 }
+.title::before { inset: -.2rem -1rem; }
 [data-bg="valluvar"] .extras::before { bottom: 0; left: 0; }
 .extras { position: relative; isolation: isolate; }
 .extras p { margin: 0; }
@@ -503,7 +515,7 @@
   .wall:not([data-bg="valluvar"])::before { content: none; }
   .wall { --cast: none; }
   /* A rim of the ground keeps the letters clear of the line art */
-  .verse, h1 { -webkit-text-stroke: .2em var(--wall); paint-order: stroke fill; }
+  .verse, h1, .title { -webkit-text-stroke: .2em var(--wall); paint-order: stroke fill; }
   .extras cite { opacity: 1; }
   .drops.drops { fill: var(--soft); opacity: 1; }
   .wash.wash { fill: #ddd; opacity: .5; }

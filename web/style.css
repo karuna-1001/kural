@@ -78,9 +78,9 @@ span.icon { opacity: .3; cursor: default; }
 .controls span.icon { opacity: 1; }
 .controls span.icon svg { opacity: .35; }
 
-/* Settings, at the top of the page. Each is a list between two buttons */
+/* Settings. Each is a list between two buttons */
 .settings form {
-  position: absolute; z-index: 5; right: 0; top: calc(100% + .25rem); width: min(22rem, 100%); max-height: calc(100svh - 6rem); overflow-y: auto;
+  position: absolute; z-index: 5; right: 0; top: calc(100% + .25rem); width: min(22rem, 100%); max-height: calc(100svh - 9rem); overflow-y: auto;
   padding: .75rem 1rem 1rem; background: var(--ground); color: var(--ink); border-radius: 8px; box-shadow: 0 0 0 1px var(--line), 0 .5rem 2rem rgb(0 0 0 / .25);
 }
 .picker { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; margin-bottom: .45rem; }
@@ -153,8 +153,12 @@ body:not(:has(.stage .poster)) .layouts, body:has(.view:not([data-grey="colour"]
 }
 @media (min-width: 56rem) {
   body.reader { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: max(100svh, 34rem); }
-  .reader main { gap: .75rem 1.5rem; grid-template: "pick view" auto "ten view" minmax(0, 1fr) / clamp(20rem, 28vw, 27rem) minmax(0, 1fr); min-height: 0; }
-  .ten { overflow: hidden auto; scrollbar-gutter: stable; }
+  .reader main { gap: .75rem 1.5rem; grid-template: "pick view" auto "ten view" minmax(0, 1fr) / clamp(20rem, 28vw, 44rem) minmax(0, 1fr); min-height: 0; }
+  .ten { overflow: hidden auto; }
+  /* The ten share the height, each in the middle of its row */
+  .ten .kurals { min-height: 100%; display: grid; grid: auto-flow 1fr / minmax(0, 1fr); }
+  .reader .ten .kurals a { height: 100%; padding-block: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; overflow: clip; }
+  .ten .kurals li:last-child { border: 0; }
   .stage { height: auto; }
 }
 
@@ -173,7 +177,7 @@ body:not(:has(.stage .poster)) .layouts, body:has(.view:not([data-grey="colour"]
 .lines span { display: block; }
 .kurals small { font-size: .9rem; color: var(--quiet); }
 .ten .kurals a { padding: .35rem .75rem; }
-.ten .kurals b { font-size: 2.6rem; }
+.ten .kurals b { font-size: calc(var(--letters, 1rem) * 2.6); }
 /* app.js sets --letters, so that the longest line fills the width */
 .ten .lines { font-size: var(--letters, 1rem); line-height: 1.38; font-stretch: 80%; white-space: nowrap; }
 .ten [aria-current] b { color: color-mix(in srgb, var(--accent) 38%, var(--ground)); }
