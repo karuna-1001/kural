@@ -97,6 +97,7 @@ async function readerPage(number, { heading, title, ten = false } = {}) {
   const chapterNumber = chapterOf(number);
   const [divisions, kurals] = await Promise.all([getDivisions(), getChapter(chapterNumber)]);
   const kural = kurals.find(k => k.number === number);
+  const paal = divisions.find(d => d.number === kural.division.number);
   const last = TOTAL / PER_CHAPTER;
   const subject = ten ? { kurals } : { kurals, kural, heading };
   const chapterLink = (n) => ten ? `/adhikaram/${n}` : `/kural/${(n - 1) * PER_CHAPTER + 1}`;
@@ -104,16 +105,22 @@ async function readerPage(number, { heading, title, ten = false } = {}) {
     title: title || (ten ? `${t.adhikaram} ${chapterNumber}: ${nameOf(kural.chapter)}` : `${t.kural} ${number}: ${kural.tamil[0]}`),
     layout: 'reader',
     html: `<div class="pick" data-paal="${kural.division.number}">
+        ${paalButtons(divisions, paal.number)}
+        <select aria-label="${t.adhikaram}">${paal.sections.map(sec =>
+          `<optgroup label="${esc(nameOf(sec))}">${sec.chapters.map(c =>
+            `<option value="${c.number}"${c.number === chapterNumber ? ' selected' : ''}>${c.number}. ${esc(nameOf(c))}</option>`).join('')}</optgroup>`).join('')}</select>
         ${iconLink('prev', chapterLink(chapterNumber - 1), t.previousAdhikaram, chapterNumber > 1)}
-        <select aria-label="${t.adhikaram}">${divisions.flatMap(d => d.sections.map(sec =>
-          `<optgroup label="${esc(nameOf(d))}: ${esc(nameOf(sec))}">${sec.chapters.map(c =>
-            `<option value="${c.number}"${c.number === chapterNumber ? ' selected' : ''}>${c.number}. ${esc(nameOf(c))}</option>`).join('')}</optgroup>`)).join('')}</select>
         ${iconLink('next', chapterLink(chapterNumber + 1), t.nextAdhikaram, chapterNumber < last)}
       </div>
       ${viewHtml(subject, false)}
       <nav class="ten" aria-label="${t.inThisAdhikaram}">${kuralList(kurals, { current: ten ? 0 : number })}</nav>`,
     ready() {
       wireView(subject);
+      // A பால் opens at its first chapter
+      main.querySelector('.pick .paals').addEventListener('click', ({ target }) => {
+        const chosen = divisions.find(d => d.number === +target.dataset.paal);
+        if (chosen && chosen !== paal) go(chapterLink(chosen.sections[0].chapters[0].number));
+      });
       main.querySelector('.pick select').addEventListener('change', ({ target }) => go(chapterLink(target.value)));
       const list = main.querySelector('.ten'), current = list.querySelector('[aria-current]');
       if (current) list.scrollTop = current.offsetTop - list.clientHeight / 2;
