@@ -122,6 +122,7 @@
   "view": "View",
   "font": "Typeface",
   "fonts": {
+    "random": "Any",
     "anek": "Regular",
     "serif": "Print",
     "catamaran": "Simple",
@@ -130,7 +131,7 @@
     "kavivanar": "Handwritten"
   },
   "colours": "Colours",
-  "newLook": "New look",
+  "newLook": "Random look",
   "tints": {
     "random": "Any",
     "sandal": "Sandalwood",

@@ -83,6 +83,8 @@ span.icon { opacity: .3; cursor: default; }
   position: absolute; z-index: 5; right: 0; top: calc(100% + .25rem); width: min(22rem, 100%); max-height: calc(100svh - 9rem); overflow-y: auto;
   padding: .75rem 1rem 1rem; background: var(--ground); color: var(--ink); border-radius: 8px; box-shadow: 0 0 0 1px var(--line), 0 .5rem 2rem rgb(0 0 0 / .25);
 }
+.any { display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; min-height: 2.75rem; margin-bottom: .6rem; background: var(--turmeric); color: #18211d; border: 0; border-radius: 6px; font-weight: 600; }
+.any svg { width: 1.4rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .picker { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; margin-bottom: .45rem; }
 .picker label { grid-column: 1 / -1; font-weight: 600; font-size: .92rem; }
 .picker select {

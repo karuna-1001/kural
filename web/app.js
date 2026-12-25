@@ -237,15 +237,17 @@ async function searchPage(params) {
   };
 }
 
-// How a wallpaper looks: { art, tint, flip, alt }. The kural's number decides, so it looks the
-// same to everyone; the shuffle button gives another seed. The reader can fix the art or the colours
+// How a wallpaper looks: { art, tint, flip, alt, layout, font }. The kural's number decides, so it
+// looks the same to everyone; the shuffle button gives another seed. The reader can fix each of the
+// art, colours, layout and typeface
 const chosenArt = () => wallpapers.map(w => w.id).find(id => id === localStorage.getItem('background'));
 const chosenTint = () => tints.find(id => id === localStorage.getItem('tint'));
 const chosenLayout = () => layouts.find(id => id === localStorage.getItem('layout'));
 const seedOf = ({ kural, kurals }) => kural ? kural.number : TOTAL + kurals[0].chapter.number;
 function lookFor(seed) {
   const look = mix(seed);
-  return { ...look, art: chosenArt() || look.art, tint: chosenTint() || look.tint, layout: chosenLayout() || look.layout };
+  return { ...look, art: chosenArt() || look.art, tint: chosenTint() || look.tint, layout: chosenLayout() || look.layout,
+    font: chosenFont() === 'random' ? fonts[(seed + Math.floor(seed / wallpapers.length) * 2) % fonts.length] : chosenFont() };
 }
 
 // Sets the lettering poster for the room there is. Each row has its own typeface, .f1 to .f5
@@ -278,7 +280,7 @@ const chosenGrey = () => greys.find(g => g === localStorage.getItem('grey')) || 
 
 // The typefaces are named in wallpaper.css, and loaded only when one is on screen
 const fonts = ['anek', 'serif', 'catamaran', 'baloo', 'arima', 'kavivanar'];
-const chosenFont = () => fonts.find(f => f === localStorage.getItem('font')) || fonts[0];
+const chosenFont = () => ['random', ...fonts].find(f => f === localStorage.getItem('font')) || fonts[0];
 const shadows = ['none', 'soft', 'solid', 'glow'];
 const chosenShadow = () => shadows.find(s => s === localStorage.getItem('shadow')) || shadows[0];
 const chosenExtras = () => (localStorage.getItem('extras') || '').split(' ');
@@ -367,11 +369,12 @@ function settingsHtml(ten) {
   const tick = (name, value, label, checked) =>
     `<label><input type="checkbox" name="${name}" value="${value}"${checked ? ' checked' : ''}><span>${label}</span></label>`;
   return `<details class="settings"><summary class="icon" title="${t.settings}" aria-label="${t.settings}">${icons.gear}</summary><form>
+    <button type="button" class="any" data-shuffle>${icons.shuffle}${t.newLook}</button>
     ${pickerHtml('view', t.view, { one: t.kural, ten: t.adhikaram }, ['one', 'ten'], ten ? 'ten' : 'one')}
     ${pickerHtml('background', t.background, t.backgrounds, ['random', ...wallpapers.map(w => w.id)], chosenArt() || 'random')}
     ${pickerHtml('layout', t.layout, t.layouts, ['random', ...layouts], chosenLayout() || 'random', 'layouts')}
     ${pickerHtml('tint', t.colours, t.tints, ['random', ...tints], chosenTint() || 'random')}
-    ${pickerHtml('font', t.font, t.fonts, fonts, chosenFont())}
+    ${pickerHtml('font', t.font, t.fonts, ['random', ...fonts], chosenFont())}
     ${pickerHtml('shadow', t.shadow, t.shadows, shadows, chosenShadow(), 'shadows')}
     ${pickerHtml('grey', t.eink, { colour: t.colour, 2: '2', 4: '4', 16: '16' }, ['colour', ...greys], chosenGrey())}
     ${ten ? '' : `<fieldset><legend>${t.explanation}</legend>${extras.map(({ id }) => tick('extras', id, t.extras[id], chosen.includes(id))).join('')}</fieldset>`}
@@ -379,7 +382,7 @@ function settingsHtml(ten) {
 }
 
 // What a wallpaper shows: one kural with the added texts, or a chapter's ten kurals
-function wallHtml(subject, { art, tint, flip, alt, layout }) {
+function wallHtml(subject, { art, tint, flip, alt, layout, font }) {
   // In a few greys the second arrangement leaves no clear place for ten kurals, nor these for one
   if (chosenGrey() !== 'colour' && (!subject.kural || ['mandala', 'lotus', 'pond', 'peacock'].includes(art))) alt = false;
   const { kurals, kural = kurals[0] } = subject;
@@ -398,7 +401,7 @@ function wallHtml(subject, { art, tint, flip, alt, layout }) {
     content = `<div class="about"><h1>${esc(nameOf(chapter))} ${part}</h1></div>
       <ol class="couplets" lang="ta">${kurals.map(k => `<li><b>${k.number}</b><p>${verse(linesOf(k))}</p></li>`).join('')}</ol>`;
   }
-  return `<div class="${className}" data-bg="${art}" data-tint="${tint}"${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${chosenFont()}" data-shadow="${chosenShadow()}">
+  return `<div class="${className}" data-bg="${art}" data-tint="${tint}"${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${font}" data-shadow="${chosenShadow()}">
     <p class="title">${title}</p><div class="scene">${wallpapers.find(w => w.id === art).draw()}</div>${content}</div>`;
 }
 
@@ -472,14 +475,20 @@ function wireView(subject) {
     }
     redraw();
   });
-  view.querySelector('[data-shuffle]').addEventListener('click', () => {
+  // A new background, layout, typeface and colours, so none of them stays fixed
+  const shuffle = () => {
+    for (const name of ['background', 'layout', 'font', 'tint']) {
+      localStorage.setItem(name, 'random');
+      settingsForm.elements[name].value = 'random';
+    }
     const before = JSON.stringify(look);
     while (JSON.stringify(look) === before) {
       seed = Math.floor(Math.random() * 10000);
       look = lookFor(seed);
     }
     redraw();
-  });
+  };
+  view.querySelectorAll('[data-shuffle]').forEach(button => button.addEventListener('click', shuffle));
   view.querySelector('[data-share]').addEventListener('click', () => openShare(subject, look));
   view.querySelector('[data-full]')?.addEventListener('click', async () => {
     if (document.fullscreenElement) return document.exitFullscreen();
