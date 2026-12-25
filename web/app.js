@@ -241,6 +241,25 @@ async function searchPage(params) {
   };
 }
 
+// Rings of lotus petals with a dot at each tip, as in a kolam, around a sun of radius 240.
+// The sun sits exactly on the disc in valluvar.png
+function lotusKolam() {
+  const petals = 16;
+  const half = Math.PI / petals;
+  const at = (radius, angle) => `${(radius * Math.sin(angle)).toFixed(1)} ${(-radius * Math.cos(angle)).toFixed(1)}`;
+  let lines = '', dots = '';
+  for (let ring = 0, r = 262; ring < 8; ring++, r *= 1.3) {
+    const tip = r * 1.42;
+    for (let i = 0; i < petals; i++) {
+      const a = (i * 2 + ring % 2) * half;
+      const petal = (inset) => `M${at(r, a - half * inset)}Q${at(r * 1.24, a - half * 1.25 * inset)} ${at(r + (tip - r) * inset, a)}Q${at(r * 1.24, a + half * 1.25 * inset)} ${at(r, a + half * inset)}`;
+      lines += petal(1) + petal(0.62);
+      dots += `<circle r="${(r * 0.014).toFixed(1)}" transform="translate(${at(tip * 1.035, a)})"/>`;
+    }
+  }
+  return `<svg viewBox="-240 -240 480 480" aria-hidden="true"><circle class="sun" r="240"/><path d="${lines}"/>${dots}</svg>`;
+}
+
 // One kural filling the screen. Without a number, a random one
 async function wallpaperPage(param) {
   if (param && !inRange(param, TOTAL)) return missingPage(t.badNumber);
@@ -253,7 +272,7 @@ async function wallpaperPage(param) {
     html: `<section class="wall" data-paal="${kural.division.number}">
       <p class="verse">${verse(linesOf(kural))}</p>
       <h1>${t.siteName} ${number}<span>${esc(kural.chapter.name)}</span></h1>
-      <img src="/valluvar.png" alt="">
+      <div class="art">${lotusKolam()}<img src="/valluvar.png" alt=""></div>
       <div class="controls">
         <a href="/wallpaper">${t.anotherKural}</a>
         ${document.fullscreenEnabled ? `<button type="button" data-full>${t.fullScreen}</button>` : ''}
