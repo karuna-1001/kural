@@ -33,6 +33,13 @@ describe('website', () => {
   });
 });
 
+test('the Tamil and English interface have the same texts, with the same blanks to fill', () => {
+  const outline = (value) => typeof value === 'string'
+    ? (value.match(/\{\w+\}/g) || []).sort()
+    : Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, outline(inner)]));
+  expect(outline(require('../web/messages/en.json'))).toEqual(outline(require('../web/messages/ta.json')));
+});
+
 test('GET /api/chapters nests all 133 chapters in order', async () => {
   const { body } = await request(app).get('/api/chapters');
   expect(body.divisions).toHaveLength(3);

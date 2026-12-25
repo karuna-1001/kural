@@ -128,7 +128,8 @@ Visit http://localhost:3000/api-docs to view the Swagger documentation.
 
 The same server also serves a website at `/` for reading and searching the kurals. It is plain
 HTML, CSS and JavaScript in `web/`, with no build step, and it gets everything from the API
-below. All interface text is in `web/messages/ta.json`.
+below. The interface is in Tamil, with a switch to
+English at the top; its text is in `web/messages/`. The kurals stay in Tamil in both.
 
 | Address | Page |
 |---|---|

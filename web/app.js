@@ -7,7 +7,9 @@ const PAGE_SIZE = 20;
 
 const main = document.querySelector('#main');
 const status = document.querySelector('#status');
-let t; // interface text, from messages/ta.json
+let t; // interface text, from messages/ta.json or en.json. The kurals themselves are always in Tamil
+const language = localStorage.getItem('language') === 'en' ? 'en' : 'ta';
+const nameOf = (part) => language === 'en' ? part.translation : part.name; // of a chapter, section or division
 let form = localStorage.getItem('form') === 'traditional' ? 'traditional' : 'easy';
 
 /* ---------- Helpers ---------- */
@@ -66,8 +68,8 @@ function kuralList(kurals, { current, query = '', showChapter = false } = {}) {
     const lines = markLines(k.tamil, query) || markLines(k.tamil_traditional, query) || verse(linesOf(k));
     const mark = (name) => query && squash(name).includes(query) ? `<mark>${esc(name)}</mark>` : esc(name);
     return `<li data-paal="${k.division.number}"><a href="/kural/${k.number}"${k.number === current ? ' aria-current="page"' : ''}>
-      <b>${k.number}</b><span class="lines">${lines}</span>
-      ${showChapter ? `<small>${mark(k.chapter.name)}, <span lang="en">${mark(k.chapter.translation)}</span></small>` : ''}</a></li>`;
+      <b>${k.number}</b><span class="lines" lang="ta">${lines}</span>
+      ${showChapter ? `<small><span lang="ta">${mark(k.chapter.name)}</span>, <span lang="en">${mark(k.chapter.translation)}</span></small>` : ''}</a></li>`;
   }).join('')}</ol>`;
 }
 
@@ -83,8 +85,8 @@ function fitVerse(wall) {
 }
 
 const paalButtons = (divisions, selected, withAll) => `<div class="paals" role="group" aria-label="${t.divisionFilter}">
-  ${(withAll ? [{ number: 0, name: t.allDivisions }] : []).concat(divisions).map(d =>
-    `<button type="button" data-paal="${d.number}" aria-pressed="${d.number === selected}">${esc(d.name)}</button>`).join('')}</div>`;
+  ${(withAll ? [{ number: 0, name: t.allDivisions, translation: t.allDivisions }] : []).concat(divisions).map(d =>
+    `<button type="button" data-paal="${d.number}" aria-pressed="${d.number === selected}">${esc(nameOf(d))}</button>`).join('')}</div>`;
 
 const notice = (...lines) => `<div class="notice wrap">${lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>`;
 
@@ -99,13 +101,13 @@ async function readerPage(number, { heading, title, ten = false } = {}) {
   const subject = ten ? { kurals } : { kurals, kural, heading };
   const chapterLink = (n) => ten ? `/adhikaram/${n}` : `/kural/${(n - 1) * PER_CHAPTER + 1}`;
   return {
-    title: title || (ten ? `${t.adhikaram} ${chapterNumber}: ${kural.chapter.name}` : `${t.kural} ${number}: ${kural.tamil[0]}`),
+    title: title || (ten ? `${t.adhikaram} ${chapterNumber}: ${nameOf(kural.chapter)}` : `${t.kural} ${number}: ${kural.tamil[0]}`),
     layout: 'reader',
     html: `<div class="pick" data-paal="${kural.division.number}">
         ${iconLink('prev', chapterLink(chapterNumber - 1), t.previousAdhikaram, chapterNumber > 1)}
         <select aria-label="${t.adhikaram}">${divisions.flatMap(d => d.sections.map(sec =>
-          `<optgroup label="${esc(d.name)}: ${esc(sec.name)}">${sec.chapters.map(c =>
-            `<option value="${c.number}"${c.number === chapterNumber ? ' selected' : ''}>${c.number}. ${esc(c.name)}</option>`).join('')}</optgroup>`)).join('')}</select>
+          `<optgroup label="${esc(nameOf(d))}: ${esc(nameOf(sec))}">${sec.chapters.map(c =>
+            `<option value="${c.number}"${c.number === chapterNumber ? ' selected' : ''}>${c.number}. ${esc(nameOf(c))}</option>`).join('')}</optgroup>`)).join('')}</select>
         ${iconLink('next', chapterLink(chapterNumber + 1), t.nextAdhikaram, chapterNumber < last)}
       </div>
       ${viewHtml(subject, false)}
@@ -124,7 +126,7 @@ const homePage = () => {
   const now = new Date(), number = todaysNumber(now);
   dayShown = now.toDateString();
   return readerPage(number, {
-    heading: `${t.today}, ${now.toLocaleDateString('ta', { day: 'numeric', month: 'long' })}`,
+    heading: `${t.today}, ${now.toLocaleDateString(language === 'en' ? 'en-IN' : 'ta', { day: 'numeric', month: 'long' })}`,
     title: t.siteName
   });
 };
@@ -319,12 +321,12 @@ function wallHtml(subject, { art, tint, flip, alt }) {
   if (subject.kural) {
     const added = extrasHtml(kural);
     if (added) className += ' detailed';
-    content = `<p class="verse">${verse(linesOf(kural))}</p>
-      <div class="about"><h1>${subject.heading || `${t.siteName} ${kural.number}`}<span>${subject.heading ? `${t.kural} ${kural.number}, ` : ''}${esc(chapter.name)}</span></h1><div class="extras">${added}</div></div>`;
+    content = `<p class="verse" lang="ta">${verse(linesOf(kural))}</p>
+      <div class="about"><h1>${subject.heading || `${t.siteName} ${kural.number}`}<span>${subject.heading ? `${t.kural} ${kural.number}, ` : ''}${esc(nameOf(chapter))}</span></h1><div class="extras">${added}</div></div>`;
   } else {
     className += ' decade';
-    content = `<div class="about"><h1>${esc(chapter.name)}<span>${t.siteName} ${kurals[0].number}–${kurals.at(-1).number}</span></h1></div>
-      <ol class="couplets">${kurals.map(k => `<li><b>${k.number}</b><p>${verse(linesOf(k))}</p></li>`).join('')}</ol>`;
+    content = `<div class="about"><h1>${esc(nameOf(chapter))}<span>${t.siteName} ${kurals[0].number}–${kurals.at(-1).number}</span></h1></div>
+      <ol class="couplets" lang="ta">${kurals.map(k => `<li><b>${k.number}</b><p>${verse(linesOf(k))}</p></li>`).join('')}</ol>`;
   }
   return `<div class="${className}" data-bg="${art}" data-tint="${tint}"${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${chosenFont()}">
     <div class="scene">${wallpapers.find(w => w.id === art).draw()}</div>${content}</div>`;
@@ -417,7 +419,7 @@ const MIN_SIDE = 200, MAX_SIDE = 4096;
 // The wallpaper laid out at a comfortable reading size in the shape asked for. If the text
 // cannot fit, it is laid out larger, which makes everything smaller in the finished picture
 function makeShot(subject, look, width, height, holder) {
-  const shot = Object.assign(document.createElement('div'), { className: 'shot', lang: 'ta', innerHTML: `<div class="stage">${wallHtml(subject, look)}</div>` });
+  const shot = Object.assign(document.createElement('div'), { className: 'shot', lang: language, innerHTML: `<div class="stage">${wallHtml(subject, look)}</div>` });
   shot.dataset.grey = chosenGrey();
   holder.replaceChildren(shot);
   const wall = shot.querySelector('.wall');
@@ -471,7 +473,7 @@ function openShare({ kural, kurals, heading }, look) {
   dialog.setAttribute('aria-label', t.shareOrSave);
   dialog.innerHTML = `<div class="preview"><div></div></div><form method="dialog">
     <label>${t.what}<select name="what">${kural ? option('one', `${t.kural} ${kural.number}`) : ''}
-      ${option('together', fill(t.together, { n: chapter.name }), kural ? '' : 'together')}${option('separate', fill(t.separate, { n: chapter.name }))}</select></label>
+      ${option('together', fill(t.together, { n: nameOf(chapter) }), kural ? '' : 'together')}${option('separate', fill(t.separate, { n: nameOf(chapter) }))}</select></label>
     <label>${t.size}<select name="size">${Object.entries(all).map(([id, [w, h]]) => option(id, `${t.sizes[id]} (${w} × ${h})`, saved.size || 'story')).join('')}
       ${option('custom', t.sizes.custom, saved.size)}</select></label>
     <div class="custom">${['width', 'height'].map((side, i) =>
@@ -535,7 +537,7 @@ function openShare({ kural, kurals, heading }, look) {
   }));
   copy.addEventListener('click', async () => {
     const lines = (kural ? [kural] : kurals).map(k => `${linesOf(k).join('\n')}\n(${t.kural} ${k.number})`).join('\n\n');
-    state.textContent = await navigator.clipboard.writeText(`${lines}\n${chapter.name}\n${address}`).then(() => t.copied, () => t.copyFailed);
+    state.textContent = await navigator.clipboard.writeText(`${lines}\n${nameOf(chapter)}\n${address}`).then(() => t.copied, () => t.copyFailed);
   });
   dialog.addEventListener('close', () => { turn++; clearTimeout(timer); dialog.remove(); });
   dialog.showModal();
@@ -551,7 +553,7 @@ async function wallpaperPage(param, chapterParam) {
   const kurals = await getChapter(ten ? +chapterParam : chapterOf(number));
   const subject = ten ? { kurals } : { kurals, kural: kurals.find(k => k.number === number) };
   return {
-    title: ten ? kurals[0].chapter.name : `${t.kural} ${number}`,
+    title: ten ? nameOf(kurals[0].chapter) : `${t.kural} ${number}`,
     layout: 'filled',
     html: viewHtml(subject, true),
     ready() { wireView(subject); }
@@ -628,6 +630,7 @@ const greyFilter = (levels) => {
 function drawFrame() {
   document.body.insertAdjacentHTML('beforeend', `<svg class="sr" aria-hidden="true">${greys.map(greyFilter).join('')}</svg><div class="workshop" aria-hidden="true"></div>`);
   document.querySelector('.top').innerHTML = `<a class="name" href="/">${t.siteName}</a>
+    ${language === 'en' ? '<button type="button" class="language" lang="ta">தமிழ்</button>' : '<button type="button" class="language" lang="en">English</button>'}
     <form class="search" role="search" action="/search">
       <input type="search" name="q" maxlength="100" autocomplete="off" aria-label="${t.searchLabel}" placeholder="${t.searchPlaceholder}">
       <button>${t.searchButton}</button></form>
@@ -636,6 +639,10 @@ function drawFrame() {
     <button type="button" data-install hidden>${t.install}</button>
     <p>${t.sources} <a href="https://ta.wikisource.org/wiki/திருக்குறள்_பரிமேலழகர்_உரை">${t.wikisource}</a>, <a href="https://www.projectmadurai.org/">Project Madurai</a></p>`;
 
+  document.querySelector('.language').addEventListener('click', () => {
+    localStorage.setItem('language', language === 'en' ? 'ta' : 'en');
+    location.reload();
+  });
   document.querySelector('.search').addEventListener('submit', (event) => {
     event.preventDefault();
     const q = event.target.q.value.trim();
@@ -702,7 +709,8 @@ function offerInstall() {
   });
 }
 
-t = await (await fetch('/messages/ta.json')).json();
+document.documentElement.lang = language;
+t = await (await fetch(`/messages/${language}.json`)).json();
 drawFrame();
 offerInstall();
 await show();
