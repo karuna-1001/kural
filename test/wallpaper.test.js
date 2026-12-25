@@ -1,8 +1,7 @@
-const request = require('supertest');
-const app = require('../src/server');
+const request = require('./request');
 const { kuralOn } = require('../src/preview/draw');
 
-const get = (query) => request(app).get(`/api/wallpaper${query}`);
+const get = (query) => request.get(`/api/wallpaper${query}`);
 const shape = ({ body }) => ({ width: body.readUInt32BE(16), height: body.readUInt32BE(20), bits: body[24], greys: body[25] === 0 });
 
 describe('GET /api/wallpaper', () => {

@@ -1,14 +1,13 @@
 const path = require('path');
-const request = require('supertest');
-const app = require('../src/server');
+const request = require('./request');
 
 // Both routes read the same NeDB file; opening it twice crashed the server.
 test('couplets and translators routes load and serve together', async () => {
-  const couplet = await request(app).get('/api/couplets/1');
+  const couplet = await request.get('/api/couplets/1');
   expect(couplet.status).toBe(200);
   expect(couplet.body.number).toBe(1);
 
-  const translators = await request(app).get('/api/translators');
+  const translators = await request.get('/api/translators');
   expect(translators.status).toBe(200);
   expect(translators.body.translators.en.length).toBeGreaterThan(0);
 });
