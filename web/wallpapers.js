@@ -110,7 +110,7 @@ const lowSpeckles = [[4, 78, .9], [9, 90, .5], [15, 84, .4], [22, 95, 1], [28, 8
   [58, 50, .8], [62, 44, .4], [69, 47, .5], [55, 56, .35], [73, 41, .4]];
 
 // Rings of lotus petals with a dot at each tip, as in a kolam, around a sun of radius 240.
-// The sun sits exactly on the disc in valluvar.png
+// Rings of petals around the sun, behind Valluvar
 function lotusKolam() {
   const petals = 16;
   const half = Math.PI / petals;
@@ -125,7 +125,39 @@ function lotusKolam() {
       dots += `<circle r="${(r * 0.014).toFixed(1)}" transform="translate(${at(tip * 1.035, a)})"/>`;
     }
   }
-  return `<svg viewBox="-240 -240 480 480" aria-hidden="true"><circle class="sun" r="240"/><path d="${lines}"/>${dots}</svg>`;
+  return `<svg class="kolam" viewBox="-240 -240 480 480" aria-hidden="true"><circle class="sun" r="240"/><path d="${lines}"/>${dots}</svg>`;
+}
+
+// Valluvar seated on a stone slab, writing on a palm leaf with a stylus
+function valluvar() {
+  const limb = (d, width) => `<path class="edge" stroke-width="${width}" d="${d}"/><path class="limb" stroke-width="${width - 5}" d="${d}"/>`;
+  const mirrored = (d) => `<path d="${d}"/><path transform="scale(-1 1)" d="${d}"/>`;
+  const petals = Array.from({ length: 13 }, (_, i) => `<path class="cloth" d="M${i * 32 - 208} 200q16 34 32 0z"/>`).join('');
+  return `<svg class="valluvar" viewBox="-240 -240 480 480" aria-hidden="true">
+    <path class="cloth" d="M-222 184H222V201H-222Z"/><path class="ink" d="M-210 201H210V232H-210Z"/>${petals}
+    <path class="skin" d="M-24 -76C-30 -58 -62 -56 -88 -44C-104 -34 -92 10 -76 44C-66 70 -62 92 -64 124H64C62 92 66 70 76 44C92 10 104 -34 88 -44C62 -56 30 -58 24 -76Z"/>
+    <path class="cloth" d="M44 -57C62 -54 78 -50 90 -43C86 -4 40 60 -62 112L-68 74C-10 40 34 0 44 -57Z"/>
+    <g class="fold"><path d="M58 -52C50 2 2 52 -64 86"/><path d="M74 -48C68 4 20 58 -63 98"/></g>
+    <path class="cloth" d="M-62 104C-120 100 -190 128 -204 158C-212 182 -188 186 -150 186H150C188 186 212 182 204 158C190 128 120 100 62 104C30 114 -30 114 -62 104Z"/>
+    <g class="fold">${mirrored('M-66 112C-110 116 -160 134 -188 164')}${mirrored('M-54 116C-90 126 -130 144 -152 176')}${mirrored('M-36 118C-54 132 -76 148 -84 160')}
+      <path d="M0 118C-4 134 4 146 0 158M-14 118C-20 132 -14 146 -18 156M14 118C20 132 14 146 18 156"/></g>
+    <path class="skin" d="M-96 184C-98 168 -72 158 -40 162C-14 165 6 172 8 184Z"/><path class="skin" d="M96 184C98 168 72 158 40 162C22 164 6 172 8 184Z"/>
+    ${limb('M-88 -24C-106 10 -114 40 -112 66C-92 80 -64 74 -36 62', 33)}${limb('M88 -24C106 10 114 44 110 74C92 92 66 92 44 86', 33)}
+    <g transform="rotate(-7 10 78)"><path class="leaf" d="M-74 66H92L98 72V88L92 94H-74L-80 88V72Z"/>
+      <path class="script" d="M-66 74H40M54 74H86M-66 80H28M54 80H86M-66 86H8M54 86H86"/><circle class="ink" cx="47" cy="80" r="3"/></g>
+    <path class="skin" d="M62 100C46 104 30 100 24 92C22 86 30 84 38 87L62 84Z"/>
+    <path class="stylus" d="M-6 75L-46 14"/><circle class="ink" cx="-47" cy="12" r="5"/>
+    <path class="skin" d="M-44 46C-32 40 -22 42 -16 50C-12 56 -14 62 -20 62C-16 66 -20 72 -28 71C-36 74 -44 74 -50 72Z"/><path class="line" d="M-20 62C-26 62 -30 60 -34 58"/>
+    <path class="ink" d="M-20 -180C-34 -192 -30 -224 0 -226C30 -224 34 -192 20 -180Z"/><path class="shine" d="M-14 -190C-20 -202 -12 -214 0 -216M12 -190C18 -200 14 -210 8 -214"/>
+    <path class="ink" d="M-47 -112C-58 -164 -34 -186 0 -186C34 -186 58 -164 47 -112Z"/><path class="cloth" d="M-19 -188Q0 -181 19 -188V-179Q0 -172 -19 -179Z"/>
+    <g class="shine">${mirrored('M-10 -172C-28 -168 -42 -152 -44 -130')}${mirrored('M-4 -168C-20 -164 -34 -154 -38 -142')}</g>
+    ${['', 'transform="scale(-1 1)"'].map(side => `<path class="skin" ${side} d="M-37 -130C-48 -138 -54 -124 -48 -112C-46 -102 -48 -90 -43 -88C-37 -88 -36 -100 -36 -110Z"/>`).join('')}
+    <path class="skin" d="M-38 -134C-36 -156 -18 -164 0 -164C18 -164 36 -156 38 -134C39 -104 28 -80 0 -76C-28 -80 -39 -104 -38 -134Z"/>
+    <path class="ink" d="M-39 -122C-36 -106 -28 -102 -20 -102C-14 -110 -6 -111 0 -107C6 -111 14 -110 20 -102C28 -102 36 -106 39 -122C48 -84 36 -34 0 -4C-36 -34 -48 -84 -39 -122Z"/>
+    <path class="skin lips" d="M-9 -98Q0 -102 9 -98Q0 -90 -9 -98Z"/>
+    <g class="shine">${mirrored('M-34 -98C-32 -70 -22 -46 -8 -28')}${mirrored('M-24 -92C-22 -70 -16 -54 -6 -42')}${mirrored('M-13 -86C-12 -72 -8 -62 -4 -56')}</g>
+    <g class="line">${mirrored('M-28 -139Q-18 -146 -8 -140')}${mirrored('M-26 -128Q-18 -122 -9 -128')}<path d="M-4 -136C-3 -126 -8 -120 -6 -116Q0 -112 6 -116"/></g>
+  </svg>`;
 }
 
 export const wallpapers = [
@@ -150,5 +182,5 @@ export const wallpapers = [
     id: 'pond',
     draw: () => '<div class="sun"></div>' + mist('mist-1') + mist('mist-2') + drops('red', speckles) + drops('green', lowSpeckles) + pond()
   },
-  { id: 'valluvar', draw: () => `<div class="art">${lotusKolam()}<img src="/valluvar.png" alt=""></div>` }
+  { id: 'valluvar', draw: () => `<div class="art">${lotusKolam()}${valluvar()}</div>` }
 ];

@@ -17,7 +17,7 @@ const dataUrl = async (url) => {
 
 /* ---------- Image ---------- */
 
-// An SVG image cannot load anything, so the styles, fonts and drawing go inside it
+// An SVG image cannot load anything, so the styles and fonts go inside it
 let stylesReady;
 async function loadStyles() {
   const fontsUrl = document.querySelector('link[rel="stylesheet"][href*="fonts.googleapis"]').href;
@@ -36,7 +36,6 @@ const styles = () => {
 export async function drawImage(element, width, height, greys) {
   const css = await styles();
   const copy = element.cloneNode(true);
-  for (const img of copy.querySelectorAll('img')) img.src = await dataUrl(img.getAttribute('src'));
   const [w, h] = [element.offsetWidth, element.offsetHeight];
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
     <style><![CDATA[${css}]]></style><foreignObject width="${w}" height="${h}">${new XMLSerializer().serializeToString(copy)}</foreignObject></svg>`;
