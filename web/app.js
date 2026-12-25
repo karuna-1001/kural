@@ -337,8 +337,8 @@ function settingsHtml(ten) {
 
 // What a wallpaper shows: one kural with the added texts, or a chapter's ten kurals
 function wallHtml(subject, { art, tint, flip, alt }) {
-  // In a few greys the second arrangement of these leaves no clear place for the words
-  if (chosenGrey() !== 'colour' && ['mandala', 'lotus', 'pond'].includes(art)) alt = false;
+  // In a few greys the second arrangement leaves no clear place for ten kurals, nor these for one
+  if (chosenGrey() !== 'colour' && (!subject.kural || ['mandala', 'lotus', 'pond', 'peacock'].includes(art))) alt = false;
   const { kurals, kural = kurals[0] } = subject;
   const { chapter, division } = kural;
   let className = 'wall', content;

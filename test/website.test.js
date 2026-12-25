@@ -56,8 +56,8 @@ describe('shared links', () => {
     expect(text).not.toContain('<script>x');
   });
 
-  // Six kurals in a row have the six drawings, and 1282 has the longest line
-  test.each(['home', 'adhikaram/133', 'kural/1282', ...[1, 2, 3, 4, 5, 6].map(n => `kural/${n}`)])('draws %s', async (picture) => {
+  // Eleven kurals in a row have the eleven drawings, twenty-two later in their other arrangement, and 1282 has the longest line
+  test.each(['home', 'adhikaram/133', 'kural/1282', ...Array.from({ length: 11 }, (_, i) => [i + 1, i + 23]).flat().map(n => `kural/${n}`)])('draws %s', async (picture) => {
     const res = await request(app).get(`/preview/${picture}.png`);
     expect([res.status, res.type]).toEqual([200, 'image/png']);
     expect([res.body.readUInt32BE(16), res.body.readUInt32BE(20)]).toEqual([1200, 630]);

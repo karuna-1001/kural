@@ -218,13 +218,88 @@
 .valluvar .stylus { stroke-width: 4; }
 .valluvar .lips { stroke-width: 1; }
 
+/* Arts with two drawings */
+.two { display: none; }
+[data-alt] .two { display: block; }
+[data-alt] .one { display: none; }
+.wall:is([data-bg="gopuram"], [data-bg="palmyra"], [data-bg="peacock"], [data-bg="kolam"], [data-bg="lamp"]) { justify-content: flex-start; padding-top: 11cqh; }
+:is([data-bg="gopuram"], [data-bg="palmyra"], [data-bg="peacock"], [data-bg="kolam"], [data-bg="lamp"]).detailed .about { max-width: 58cqw; }
+
+/* கோபுரம், பனை: a temple tower or palmyra palms before the sun */
+.orb { width: 34cqh; right: 24cqw; bottom: 15cqh; fill: var(--sun); opacity: .8; }
+.land { height: 15cqh; left: -20cqh; bottom: 0; }
+.land .far { fill: color-mix(in srgb, var(--wash) 70%, var(--wall)); }
+.land .near { fill: color-mix(in srgb, var(--line-art) 45%, var(--wall)); }
+.birds { fill: none; stroke: var(--field); stroke-width: 2.2; stroke-linecap: round; width: 22cqh; right: 46cqw; bottom: 34cqh; opacity: .7; }
+.towers { stroke: var(--field); stroke-width: 1.3; stroke-linejoin: round; fill: none; right: 6cqw; bottom: 4cqh; height: 60cqh; }
+.towers .stone { fill: color-mix(in srgb, var(--line-art) 38%, var(--wall)); }
+.towers .dark { fill: color-mix(in srgb, var(--line-art) 80%, var(--wall)); }
+.towers .gold { fill: var(--sun); }
+[data-bg="gopuram"] .towers.two { height: 48cqh; right: 5cqw; }
+[data-bg="gopuram"][data-alt] .orb { width: 40cqh; right: 28cqw; bottom: 12cqh; }
+[data-bg="gopuram"][data-alt] .birds { right: 60cqw; bottom: 26cqh; }
+.grove { height: 56cqh; right: 3cqw; bottom: 5cqh; stroke: var(--green-edge); stroke-width: 1; stroke-linejoin: round; }
+.grove .trunk { fill: color-mix(in srgb, var(--line-art) 72%, #000); }
+.grove .frond { fill: var(--green); }
+.grove .back { fill: color-mix(in srgb, var(--green) 72%, #000); }
+.grove .dry { fill: color-mix(in srgb, var(--line-art) 80%, var(--wall)); }
+.grove .fruit { fill: color-mix(in srgb, var(--bloom) 55%, #000); }
+.grove .rib { fill: none; stroke-width: .8; opacity: .55; }
+.grove .stalk { fill: none; stroke: var(--green); stroke-width: 3; }
+[data-bg="palmyra"] .grove.two { height: 40cqh; right: 2cqw; }
+[data-bg="palmyra"][data-alt] .orb { width: 44cqh; right: 30cqw; bottom: 3cqh; }
+[data-bg="palmyra"][data-alt] .birds { right: 12cqw; bottom: 46cqh; }
+
+/* Smaller beside added texts */
+.detailed .scene :is(.towers, .grove, .bird-one, .lamps.one) { height: 46cqh; }
+.detailed .scene :is(.towers.two, .grove.two) { height: 30cqh; }
+.detailed .scene .orb { width: 24cqh; right: 16cqw; }
+
+/* மயில்: a peacock with its tail spread, or three feathers */
+.bird-one { height: 60cqh; right: 4cqw; bottom: 3cqh; }
+.feathers { height: 70cqh; right: 0; bottom: 0; }
+:is(.bird-one, .feathers) path { stroke-linecap: round; stroke-linejoin: round; }
+.plume { fill: color-mix(in srgb, var(--green) 34%, var(--wall)); stroke: color-mix(in srgb, var(--green) 70%, var(--wall)); stroke-width: .7; }
+.barb { fill: none; stroke: var(--green); stroke-width: 1.1; }
+.feathers .barb { stroke-width: 1.5; }
+.quill { fill: none; stroke: var(--sun); stroke-width: 4; }
+.eye-1 { fill: var(--green); stroke: var(--green-edge); stroke-width: .8; }
+.eye-2 { fill: var(--sun); }
+.eye-3 { fill: var(--figure, var(--first)); }
+.bird { fill: color-mix(in srgb, var(--green) 62%, #000); stroke: var(--green-edge); stroke-width: 1.5; }
+.scales { fill: none; stroke: var(--sun); stroke-width: 1.4; }
+.leg { fill: none; stroke: var(--line-art); stroke-width: 4; }
+.beak { fill: var(--sun); }
+.white { fill: #fff; }
+.pupil { fill: #000; }
+
+/* புள்ளிக் கோலம்: one line looping round the dots, as a diamond or a band */
+.pulli { fill: none; stroke: var(--line-art); stroke-width: 2.8; stroke-linecap: round; }
+.pulli .solid { fill: var(--second); stroke: none; }
+.pulli.k1 { height: 80cqh; right: 0; bottom: -20cqh; }
+.pulli.k2 { height: 34cqh; right: 84cqh; bottom: -10cqh; opacity: .55; }
+.pulli.band { height: 25cqh; left: -10cqh; bottom: 3cqh; }
+
+/* குத்துவிளக்கு: a brass lamp, or a row of clay lamps */
+.lamps { stroke: color-mix(in srgb, var(--sun) 45%, #000); stroke-width: 1.8; stroke-linejoin: round; }
+.lamps.one { height: 53cqh; right: 12cqw; bottom: 4cqh; }
+.lamps.two { height: 17cqh; left: -12cqh; bottom: 5cqh; }
+.lamps circle { stroke: none; }
+.light { stop-color: color-mix(in srgb, var(--sun) 70%, #fff); }
+.brass { fill: color-mix(in srgb, var(--sun) 82%, #000); }
+.clay { fill: color-mix(in srgb, var(--bloom) 62%, #000); }
+.oil { fill: color-mix(in srgb, var(--sun) 60%, #000); }
+.gleam { fill: none; stroke: color-mix(in srgb, var(--sun) 55%, #fff); stroke-width: 1.5; }
+.flame { fill: #f08a24; stroke: none; }
+.flame-in { fill: #ffe9a8; stroke: none; }
+
 /* Mirrored. The label moves to the side the art has left */
 .wall[data-flip]:not([data-bg="valluvar"]) .scene { display: block; position: absolute; inset: 0; transform: scaleX(-1); }
 @container (min-aspect-ratio: 1001/1000) {
   [data-bg="lotus"][data-flip] .about { align-self: flex-start; }
   [data-bg="lotus"][data-flip] h1 { text-align: start; }
-  :is([data-bg="pond"], [data-bg="sandal"])[data-flip] .about { align-self: flex-end; }
-  :is([data-bg="pond"], [data-bg="sandal"])[data-flip] h1 { text-align: end; }
+  :is([data-bg="pond"], [data-bg="sandal"], [data-bg="gopuram"], [data-bg="palmyra"], [data-bg="peacock"], [data-bg="kolam"], [data-bg="lamp"])[data-flip] .about { align-self: flex-end; }
+  :is([data-bg="pond"], [data-bg="sandal"], [data-bg="gopuram"], [data-bg="palmyra"], [data-bg="peacock"], [data-bg="kolam"], [data-bg="lamp"])[data-flip] h1 { text-align: end; }
   .wall[data-bg="valluvar"][data-flip] { grid-template-columns: 1fr auto; }
   [data-bg="valluvar"][data-flip] .art { grid-area: 2 / 2; }
   [data-bg="valluvar"][data-flip] .about { grid-area: 2 / 1; justify-self: start; }
@@ -282,6 +357,27 @@
   .wall[data-bg="pond"][data-alt] .sun { right: 10cqw; top: auto; bottom: 14cqh; width: min(62cqw, 30cqh); }
   [data-bg="pond"][data-alt] .mist-1 { left: 40cqw; top: 2cqh; }
   [data-bg="pond"][data-alt] .mist-2 { left: -8cqw; top: 58cqh; }
+
+  .orb { width: 48cqw; right: 26cqw; bottom: 12cqh; }
+  .land { height: 10cqh; }
+  .towers, .grove, .bird-one, .lamps.one { height: min(38cqh, 96cqw); bottom: 3cqh; }
+  .towers { right: 12cqw; }
+  .birds { width: 30cqw; right: 62cqw; bottom: 38cqh; }
+  .grove { right: 0; height: min(39cqh, 84cqw); }
+  .bird-one { right: 3cqw; height: min(40cqh, 64cqw); }
+  .feathers { height: min(56cqh, 105cqw); }
+  .lamps.one { right: 8cqw; height: min(39cqh, 84cqw); }
+  .lamps.two { height: 11cqh; }
+  [data-bg="gopuram"] .towers.two { right: 2cqw; height: min(36cqh, 54cqw); }
+  [data-bg="palmyra"] .grove.two { right: 2cqw; height: min(30cqh, 35cqw); }
+  :is([data-bg="gopuram"], [data-bg="palmyra"])[data-alt] .orb { width: 56cqw; right: 22cqw; bottom: 8cqh; }
+  :is([data-bg="gopuram"], [data-bg="palmyra"])[data-alt] .birds { right: 60cqw; bottom: 42cqh; }
+  .detailed .scene :is(.towers, .grove, .bird-one, .lamps.one) { height: min(26cqh, 60cqw); }
+  .detailed .scene :is(.towers.two, .grove.two) { height: min(20cqh, 34cqw); }
+  .detailed .scene .orb { width: min(18cqh, 40cqw); bottom: 8cqh; right: 30cqw; }
+  .pulli.k1 { height: min(56cqh, 104cqw); right: -24cqw; bottom: -10cqh; }
+  .pulli.k2 { height: 52cqw; right: 74cqw; bottom: 22cqh; }
+  .pulli.band { height: 18cqh; }
 
   .wall[data-bg="valluvar"] { grid-template: auto auto minmax(0, 1fr) / 1fr; padding-top: 11cqh; }
   .wall[data-bg="valluvar"].detailed { padding-top: 6cqh; padding-bottom: calc(var(--edge) * 2.1); }
@@ -341,7 +437,7 @@
   .wall.wall { --wall: #fff; --patch: #fff; --cover: 100%; --first: #000; --second: var(--soft); --field: #000; --line-art: var(--lines); background: var(--wall); }
   .wall.wall.wall { background: var(--wall); }
   /* The dark colour sets give white lines on black */
-  .wall:is([data-tint="kumkum"], [data-tint="night"]):is([data-bg="mandala"], [data-bg="kumkum"], [data-bg="sandal"]) {
+  .wall:is([data-tint="kumkum"], [data-tint="night"]):is([data-bg="mandala"], [data-bg="kumkum"], [data-bg="sandal"], [data-bg="kolam"]) {
     --wall: #000; --patch: #000; --first: #fff; --second: #fff; --field: #fff; --line-art: #fff; --soft: #fff;
     .wash { display: none; }
   }
@@ -367,6 +463,16 @@
   .kolam circle { fill: var(--lines); opacity: 1; }
   .art .sun { fill: var(--tone); }
   .valluvar { --figure: #000; stroke: #000; --skin: #fff; --cloth: #fff; --leaf: #fff; }
+  .wall.wall:is([data-bg="gopuram"], [data-bg="palmyra"], [data-bg="peacock"], [data-bg="lamp"]) { --sun: var(--tone); --green: var(--dark-tone); --bloom: var(--dark-tone); --green-edge: #000; --figure: #000; }
+  .wall .land .far { fill: var(--wall); stroke: var(--lines); }
+  .wall .land .near { fill: var(--tone); stroke: #000; }
+  .orb { stroke: #000; }
+  .towers, .birds, .lamps { stroke: #000; }
+  .orb.orb, .birds.birds, .pulli.pulli, .grove .rib { opacity: 1; }
+  .birds { stroke-width: 4; }
+  .glow { display: none; }
+  .flame { fill: #fff; stroke: #000; }
+  .flame-in { fill: none; }
   .couplets b { color: var(--first); }
   .valluvar .ink { fill: #000; }
   .valluvar :is(.fold, .shine) { opacity: 1; }
@@ -374,17 +480,24 @@
 }
 :is([data-grey="2"], [data-grey="4"]) :is(.mandala.mandala.mandala.mandala, .mandala .faint) { opacity: 1; }
 :is([data-grey="2"], [data-grey="4"]) .wash { display: none; }
-[data-grey="4"] .wall:is([data-tint="kumkum"], [data-tint="night"]):is([data-bg="mandala"], [data-bg="kumkum"], [data-bg="sandal"]) { --second: #aaa; --line-art: #aaa; }
-[data-grey="16"] .wall:is([data-tint="kumkum"], [data-tint="night"]):is([data-bg="mandala"], [data-bg="kumkum"], [data-bg="sandal"]) { --second: #bbb; --line-art: #999; }
+[data-grey="4"] .wall:is([data-tint="kumkum"], [data-tint="night"]):is([data-bg="mandala"], [data-bg="kumkum"], [data-bg="sandal"], [data-bg="kolam"]) { --second: #aaa; --line-art: #aaa; }
+[data-grey="16"] .wall:is([data-tint="kumkum"], [data-tint="night"]):is([data-bg="mandala"], [data-bg="kumkum"], [data-bg="sandal"], [data-bg="kolam"]) { --second: #bbb; --line-art: #999; }
 /* With nothing but black and white, the sun is an outline so Valluvar stays clear */
 [data-grey="2"] .art .sun { stroke: #000; stroke-width: 1.5; }
+/* and the palm leaves show by white ribs */
+[data-grey="2"] .grove .rib { stroke: #fff; stroke-width: 1.6; }
 /* Behind ten kurals the flowers would be cut to pieces, so they move up beside the name */
 :is([data-grey="2"], [data-grey="4"], [data-grey="16"]) .wall.wall.decade {
   .blooms { left: 2cqw; top: 0; bottom: auto; width: 14cqh; }
+  .scene :is(.towers, .grove, .bird-one, .lamps, .k1) { right: 3cqw; top: 1.5cqh; bottom: auto; height: 13cqh; }
+  :is(.orb, .land, .birds, .k2, .drops) { display: none; }
   .pond { top: 0; bottom: auto; height: 14cqh; }
   .wash { display: none; }
 }
 :is([data-grey="2"], [data-grey="4"], [data-grey="16"]) .wall.wall.detailed {
   .blooms { left: 2cqw; bottom: 0; width: 24cqh; }
+  .scene :is(.towers, .grove, .bird-one, .lamps.one) { height: min(26cqh, 48cqw); }
+  .k1 { height: 40cqh; bottom: -14cqh; }
+  :is(.orb, .birds, .k2) { display: none; }
   .pond { height: min(22cqh, 48cqw); }
 }
