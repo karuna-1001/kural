@@ -1,3 +1,5 @@
+import { wallpapers } from './wallpapers.js';
+
 const TOTAL = 1330;
 const PER_CHAPTER = 10;
 const PAGE_SIZE = 20;
@@ -241,23 +243,13 @@ async function searchPage(params) {
   };
 }
 
-// Rings of lotus petals with a dot at each tip, as in a kolam, around a sun of radius 240.
-// The sun sits exactly on the disc in valluvar.png
-function lotusKolam() {
-  const petals = 16;
-  const half = Math.PI / petals;
-  const at = (radius, angle) => `${(radius * Math.sin(angle)).toFixed(1)} ${(-radius * Math.cos(angle)).toFixed(1)}`;
-  let lines = '', dots = '';
-  for (let ring = 0, r = 262; ring < 8; ring++, r *= 1.3) {
-    const tip = r * 1.42;
-    for (let i = 0; i < petals; i++) {
-      const a = (i * 2 + ring % 2) * half;
-      const petal = (inset) => `M${at(r, a - half * inset)}Q${at(r * 1.24, a - half * 1.25 * inset)} ${at(r + (tip - r) * inset, a)}Q${at(r * 1.24, a + half * 1.25 * inset)} ${at(r, a + half * inset)}`;
-      lines += petal(1) + petal(0.62);
-      dots += `<circle r="${(r * 0.014).toFixed(1)}" transform="translate(${at(tip * 1.035, a)})"/>`;
-    }
-  }
-  return `<svg viewBox="-240 -240 480 480" aria-hidden="true"><circle class="sun" r="240"/><path d="${lines}"/>${dots}</svg>`;
+// The reader's chosen background, or a different one each time
+let lastBackground;
+function pickBackground() {
+  const chosen = wallpapers.find(w => w.id === localStorage.getItem('background'));
+  const others = wallpapers.filter(w => w !== lastBackground);
+  lastBackground = chosen || others[Math.floor(Math.random() * others.length)];
+  return { background: lastBackground, choice: chosen ? chosen.id : 'random' };
 }
 
 // One kural filling the screen. Without a number, a random one
@@ -266,14 +258,17 @@ async function wallpaperPage(param) {
   const number = param ? +param : Math.floor(Math.random() * TOTAL) + 1;
   if (!param) history.replaceState(null, '', `/wallpaper/${number}`);
   const kural = (await getChapter(chapterOf(number))).find(k => k.number === number);
+  const { background, choice } = pickBackground();
   return {
     title: `${t.kural} ${number}`,
     wallpaper: true,
-    html: `<section class="wall" data-paal="${kural.division.number}">
+    html: `<section class="wall" data-bg="${background.id}" data-paal="${kural.division.number}">
+      ${background.draw()}
       <p class="verse">${verse(linesOf(kural))}</p>
       <h1>${t.siteName} ${number}<span>${esc(kural.chapter.name)}</span></h1>
-      <div class="art">${lotusKolam()}<img src="/valluvar.png" alt=""></div>
       <div class="controls">
+        <label>${t.background}<select>${['random', ...wallpapers.map(w => w.id)].map(id =>
+          `<option value="${id}"${id === choice ? ' selected' : ''}>${t.backgrounds[id]}</option>`).join('')}</select></label>
         <a href="/wallpaper">${t.anotherKural}</a>
         ${document.fullscreenEnabled ? `<button type="button" data-full>${t.fullScreen}</button>` : ''}
         <a href="/kural/${number}" data-close>${t.close}</a>
@@ -281,6 +276,11 @@ async function wallpaperPage(param) {
     ready() {
       fitVerse();
       showControls();
+      main.querySelector('.controls select').addEventListener('change', async ({ target }) => {
+        localStorage.setItem('background', target.value);
+        await show();
+        main.focus({ preventScroll: true });
+      });
       main.querySelector('[data-full]')?.addEventListener('click', () => {
         if (document.fullscreenElement) document.exitFullscreen();
         else document.documentElement.requestFullscreen();
@@ -374,7 +374,7 @@ document.addEventListener('click', (event) => {
 
 // Left and right arrows turn the page
 document.addEventListener('keydown', (event) => {
-  if (event.metaKey || event.ctrlKey || event.altKey || event.target.matches('input')) return;
+  if (event.metaKey || event.ctrlKey || event.altKey || event.target.matches('input, select')) return;
   if (event.key === 'Escape') main.querySelector('[data-close]')?.click();
   const rel = { ArrowLeft: 'prev', ArrowRight: 'next' }[event.key];
   main.querySelector(`.field a[rel="${rel}"]`)?.click();

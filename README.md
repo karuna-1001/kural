@@ -138,6 +138,8 @@ below. All interface text is in `web/messages/ta.json`.
 | `/search?q=` | Search results |
 | `/wallpaper/{number}` | One kural filling the screen. `/wallpaper` picks one at random |
 
+The wallpaper backgrounds are drawn in `web/wallpapers.js` and coloured in `web/wallpaper.css`.
+
 ## API Endpoints
 
 ### 1. Get All Couplets
