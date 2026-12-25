@@ -152,7 +152,8 @@ under the kural, or G.U. Pope's English verse in large letters with the Tamil ku
 
 When a link is shared, WhatsApp and others show the kural's wallpaper with its title. The server
 draws that picture at `/preview/kural/{number}.png` and `/preview/adhikaram/{number}.png`
-(`src/preview/draw.js`), from the same art and colours, with `@resvg/resvg-js`. Its font, Anek Tamil,
+(`src/preview/draw.js`), from the same art and colours, with `@resvg/resvg-js`. That runs in a process of its
+own, because it can crash. Its font, Anek Tamil,
 is under the SIL Open Font License (`src/preview/OFL.txt`).
 
 In the share window, pick a screen size or drag the corner of the preview to set the picture's
@@ -199,6 +200,25 @@ Search couplets with multiple filter options:
 GET /api/chapters
 ```
 Returns the 3 divisions with their sections and 133 chapters nested inside.
+
+### 5. Get a Wallpaper
+```http
+GET /api/wallpaper?kural=today&size=phone&colour=indigo
+```
+Returns a PNG picture of a kural, without any of the website's extra texts.
+
+| Parameter | Values |
+|---|---|
+| `kural` | `today` (default; the date is India's), `random`, or a number from 1 to 1330 |
+| `size` | `computer` (default), `laptop`, `ultrawide`, `large`, `phone`, `tablet`, `kindle`, `story`, `square`, `tall`, `wide` |
+| `width`, `height` | A size of your own, instead of `size`: 200 to 3840 pixels a side |
+| `colour` | `sandal`, `turmeric`, `leaf`, `indigo`, `dusk`, `palm`, `kumkum`, `night`, or `grey` for 16 greys (e-ink) |
+| `background` | Any art of the website, such as `lotus` or `gopuram`. The full list is in `/api-docs` |
+| `download` | `1` to save the file instead of showing it |
+
+Without `colour` or `background`, the kural has the same look as on the website. Pictures have at most 256
+colours, which keeps most of them under 200 KB. Each is drawn once and kept in memory while there is room; browsers may
+keep it too, except a random one. Each visitor can ask for 100 an hour. When too many are being drawn, the answer is 503.
 
 ## Data Structure
 

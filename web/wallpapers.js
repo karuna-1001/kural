@@ -590,6 +590,15 @@ export const wallpapers = [
   }
 ];
 
+// Sizes of a saved picture: width and height in pixels
+export const sizes = {
+  story: [1080, 1920], square: [1080, 1080], tall: [1080, 1350], wide: [1200, 675],
+  phone: [1170, 2532], tablet: [2048, 2732], computer: [1920, 1080], laptop: [2560, 1600], ultrawide: [3440, 1440], large: [3840, 2160], kindle: [1072, 1448]
+};
+
+// The number of the kural of the day: 7919 is prime, so all 1330 come up in turn. month is from 0
+export const kuralOn = (year, month, date) => (Math.floor(Date.UTC(year, month, date) / 864e5) * 7919) % 1330 + 1;
+
 // The colour sets, in wallpaper.css
 export const tints = ['sandal', 'turmeric', 'leaf', 'indigo', 'dusk', 'palm', 'kumkum', 'night'];
 

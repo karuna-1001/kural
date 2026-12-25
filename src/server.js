@@ -5,6 +5,7 @@ const rateLimit = require('express-rate-limit');
 const coupletRoutes = require('./routes/couplets');
 const chapterRoutes = require('./routes/chapters');
 const translatorRoutes = require('./routes/translators');
+const wallpaperRoutes = require('./routes/wallpaper');
 const websiteRoutes = require('./routes/website');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
@@ -44,6 +45,7 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 app.use('/api/couplets', coupletRoutes);
 app.use('/api/translators', translatorRoutes);
 app.use('/api/chapters', chapterRoutes);
+app.use('/api/wallpaper', wallpaperRoutes);
 
 // Website
 app.use('/', websiteRoutes);

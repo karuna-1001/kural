@@ -398,7 +398,7 @@
   [data-bg="lotus"] h1 { text-align: start; }
   .wall.detailed .about { max-width: none; }
   .blooms { left: -4cqw; bottom: 1cqh; width: min(92cqw, 48cqh); }
-  .wall .sun { width: 28cqw; top: 3cqh; }
+  .wall .sun { width: min(28cqw, 15cqh); top: 3cqh; }
   .wall[data-bg="pond"] { padding-top: 21cqh; }
   [data-bg="pond"].detailed .sun { width: 11cqh; }
   .pond { height: min(46cqh, 98cqw); }
@@ -420,7 +420,7 @@
   [data-bg="pond"][data-alt] .mist-1 { left: 40cqw; top: 2cqh; }
   [data-bg="pond"][data-alt] .mist-2 { left: -8cqw; top: 58cqh; }
 
-  .orb { width: 48cqw; right: 26cqw; bottom: 12cqh; }
+  .orb { width: min(48cqw, 27cqh); right: 26cqw; bottom: 12cqh; }
   .land { height: 10cqh; }
   .towers, .grove, .bird-one, .lamps.one { height: min(38cqh, 96cqw); bottom: 3cqh; }
   .towers { right: 12cqw; }
@@ -432,7 +432,7 @@
   .lamps.two { height: 11cqh; }
   [data-bg="gopuram"] .towers.two { right: 2cqw; height: min(36cqh, 54cqw); }
   [data-bg="palmyra"] .grove.two { right: 2cqw; height: min(30cqh, 35cqw); }
-  :is([data-bg="gopuram"], [data-bg="palmyra"])[data-alt] .orb { width: 56cqw; right: 22cqw; bottom: 8cqh; }
+  :is([data-bg="gopuram"], [data-bg="palmyra"])[data-alt] .orb { width: min(56cqw, 31cqh); right: 22cqw; bottom: 8cqh; }
   :is([data-bg="gopuram"], [data-bg="palmyra"])[data-alt] .birds { right: 60cqw; bottom: 42cqh; }
   .detailed .scene :is(.towers, .grove, .bird-one, .lamps.one) { height: min(26cqh, 60cqw); }
   .detailed .scene :is(.towers.two, .grove.two) { height: min(20cqh, 34cqw); }

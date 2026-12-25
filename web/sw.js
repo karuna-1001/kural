@@ -1,7 +1,7 @@
 // Lets the site open without internet. The network always comes first, so nothing goes stale;
 // the copies kept here are used only when it cannot be reached
 const CACHE = 'kural-1';
-const SHELL = ['/', '/app.js', '/export.js', '/wallpapers.js', '/style.css', '/wallpaper.css', '/messages/ta.json', '/messages/en.json', '/manifest.webmanifest', '/icons/icon.svg'];
+const SHELL = ['/', '/app.js', '/export.js', '/png.js', '/wallpapers.js', '/style.css', '/wallpaper.css', '/messages/ta.json', '/messages/en.json', '/manifest.webmanifest', '/icons/icon.svg'];
 const FONTS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 
 self.addEventListener('install', (event) => {

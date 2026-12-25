@@ -289,6 +289,145 @@
           }
         }
       }
+    },
+    "/api/wallpaper": {
+      "get": {
+        "tags": [
+          "Wallpaper"
+        ],
+        "summary": "Get a wallpaper of a kural",
+        "description": "A PNG picture. Without colour or background, the kural has the same look as on the website.",
+        "parameters": [
+          {
+            "name": "kural",
+            "in": "query",
+            "description": "today (the date is India's), random, or a number from 1 to 1330",
+            "schema": {
+              "type": "string",
+              "default": "today"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "A named size",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "story",
+                "square",
+                "tall",
+                "wide",
+                "phone",
+                "tablet",
+                "computer",
+                "laptop",
+                "ultrawide",
+                "large",
+                "kindle"
+              ],
+              "default": "computer"
+            }
+          },
+          {
+            "name": "width",
+            "in": "query",
+            "description": "Width in pixels, with height and instead of size",
+            "schema": {
+              "type": "integer",
+              "minimum": 200,
+              "maximum": 3840
+            }
+          },
+          {
+            "name": "height",
+            "in": "query",
+            "description": "Height in pixels. One side can be at most 3 times the other",
+            "schema": {
+              "type": "integer",
+              "minimum": 200,
+              "maximum": 3840
+            }
+          },
+          {
+            "name": "colour",
+            "in": "query",
+            "description": "A colour set, or grey for 16 greys (e-ink)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sandal",
+                "turmeric",
+                "leaf",
+                "indigo",
+                "dusk",
+                "palm",
+                "kumkum",
+                "night",
+                "grey"
+              ]
+            }
+          },
+          {
+            "name": "background",
+            "in": "query",
+            "description": "The art",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "mandala",
+                "gopuram",
+                "sandal",
+                "peacock",
+                "lotus",
+                "valluvar",
+                "kolam",
+                "pond",
+                "lamp",
+                "mango",
+                "kumkum",
+                "palmyra",
+                "letters",
+                "vine",
+                "twins"
+              ]
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "description": "1 to save the file instead of showing it",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The picture",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters"
+          },
+          "429": {
+            "description": "More than 100 in an hour"
+          },
+          "503": {
+            "description": "Too many pictures are being drawn"
+          }
+        }
+      }
     }
   },
   "components": {

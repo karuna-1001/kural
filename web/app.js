@@ -1,5 +1,5 @@
-import { layouts, lettering, mix, tints, wallpapers } from './wallpapers.js';
-import { canvasBlob, drawImage, makePdf, makePptx, makeZip } from './export.js';
+import { kuralOn, layouts, lettering, mix, sizes, tints, wallpapers } from './wallpapers.js';
+import { drawImage, makePdf, makePptx, makeZip, pngOf } from './export.js';
 
 const TOTAL = 1330;
 const PER_CHAPTER = 10;
@@ -7,9 +7,9 @@ const PAGE_SIZE = 20;
 
 const main = document.querySelector('#main');
 const status = document.querySelector('#status');
-let t; // interface text, from messages/ta.json or en.json. The kurals themselves are always in Tamil
+let texts, t; // messages/ta.json and en.json, and the one of the interface. The kurals themselves are always in Tamil
 const language = localStorage.getItem('language') === 'en' ? 'en' : 'ta';
-const nameOf = (part) => language === 'en' ? part.translation : part.name; // of a chapter or section
+const nameOf = (part, inLanguage = language) => inLanguage === 'en' ? part.translation : part.name; // of a chapter or section
 let form = localStorage.getItem('form') === 'traditional' ? 'traditional' : 'easy';
 
 /* ---------- Helpers ---------- */
@@ -38,11 +38,8 @@ const getDivisions = async () => (await api('chapters')).divisions;
 const chapterPath = (number) => `couplets/search?chapter=${number}&limit=${PER_CHAPTER}`;
 const getChapter = async (number) => (await api(chapterPath(number))).couplets;
 
-// The same kural all day, then a different one: 7919 is prime, so all 1330 come up in turn
-function todaysNumber(now = new Date()) {
-  const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
-  return (day * 7919) % TOTAL + 1;
-}
+// The same kural all day, then a different one
+const todaysNumber = (now = new Date()) => kuralOn(now.getFullYear(), now.getMonth(), now.getDate());
 
 /* ---------- Pieces of a page ---------- */
 
@@ -119,13 +116,13 @@ const notice = (...lines) => `<div class="notice wrap">${lines.map(l => `<p>${es
 /* ---------- Pages: each returns { title, html, ready } ---------- */
 
 // The reader: a chapter's ten kurals beside the selected one
-async function readerPage(number, { heading, title, ten = false } = {}) {
+async function readerPage(number, { today, title, ten = false } = {}) {
   const chapterNumber = chapterOf(number);
   const [divisions, kurals] = await Promise.all([getDivisions(), getChapter(chapterNumber)]);
   const kural = kurals.find(k => k.number === number);
   const paal = divisions.find(d => d.number === kural.division.number);
   const last = TOTAL / PER_CHAPTER;
-  const subject = ten ? { kurals } : { kurals, kural, heading };
+  const subject = ten ? { kurals } : { kurals, kural, today };
   const chapterLink = (n) => ten ? `/adhikaram/${n}` : `/kural/${(n - 1) * PER_CHAPTER + 1}`;
   return {
     title: title || (ten ? `${t.adhikaram} ${chapterNumber}: ${nameOf(kural.chapter)}` : `${t.kural} ${number}: ${kural.tamil[0]}`),
@@ -160,7 +157,7 @@ const homePage = () => {
   const now = new Date(), number = todaysNumber(now);
   dayShown = now.toDateString();
   return readerPage(number, {
-    heading: `${t.today}, ${now.toLocaleDateString(language === 'en' ? 'en-IN' : 'ta', { day: 'numeric', month: 'long' })}`,
+    today: now,
     title: t.siteName
   });
 };
@@ -294,7 +291,7 @@ const extraText = (text) => esc(text).split('; ').map(part => part.replace(/^(.+
 const popeOf = (kural) => kural.translations.en.find(w => w.translator_id === 'gupope');
 function extrasHtml(kural) {
   const chosen = chosenExtras(), english = chosenLead() === 'en';
-  const tamil = english ? `<p class="under" lang="ta">${verse(linesOf(kural))}</p><p><cite>${t.leads.by} ${esc(popeOf(kural).author)}, ${popeOf(kural).year}</cite></p>` : '';
+  const tamil = english ? `<p class="under" lang="ta">${verse(linesOf(kural))}</p><p><cite>${texts.en.leads.by} ${esc(popeOf(kural).author)}, ${popeOf(kural).year}</cite></p>` : '';
   return tamil + extras.filter(e => chosen.includes(e.id) && !(english && e.id === 'gupope')).map(({ id, lang }) => {
     const work = (lang === 'ta' ? kural.tamil_interpretations : kural.translations[lang]).find(w => w.translator_id === id);
     return !work ? '' : `<p lang="${lang}">${extraText(work.text)} <cite>${esc(work.author)}</cite></p>`;
@@ -389,27 +386,30 @@ function settingsHtml(ten) {
 }
 
 // What a wallpaper shows: one kural with the added texts, or a chapter's ten kurals
+// The words on it are in the wallpaper's own language, whatever the interface is in
 function wallHtml(subject, { art, tint, flip, alt, layout, font }) {
   // In a few greys the second arrangement leaves no clear place for ten kurals, nor these for one
   if (chosenGrey() !== 'colour' && (!subject.kural || ['mandala', 'lotus', 'pond', 'peacock'].includes(art))) alt = false;
   const { kurals, kural = kurals[0] } = subject;
   const { chapter, section, division } = kural;
-  const part = `<span class="part">${t.paals[division.number]}, ${esc(nameOf(section))}</span>`;
+  const lead = subject.kural ? chosenLead() : 'ta', words = texts[lead];
+  const part = `<span class="part">${words.paals[division.number]}, ${esc(nameOf(section, lead))}</span>`;
   let className = 'wall', content, title;
   if (subject.kural) {
     const added = extrasHtml(kural);
     if (added) className += ' detailed';
-    title = `${t.siteName} ${kural.number}${subject.heading ? `<span>${subject.heading}</span>` : ''}`;
-    const lead = chosenLead(), large = lead === 'en' ? popeOf(kural).text.split('\n').map(line => line.trim()) : linesOf(kural);
+    const day = subject.today?.toLocaleDateString(lead === 'en' ? 'en-IN' : 'ta', { day: 'numeric', month: 'long' });
+    title = `${words.siteName} ${kural.number}${day ? `<span>${words.today}, ${day}</span>` : ''}`;
+    const large = lead === 'en' ? popeOf(kural).text.split('\n').map(line => line.trim()) : linesOf(kural);
     content = `${art === 'letters' ? `<p class="poster" lang="${lead}" data-layout="${layout}" data-lines="${esc(JSON.stringify(large))}"></p>` : `<p class="verse" lang="${lead}">${verse(large)}</p>`}
-      <div class="about"><h1>${esc(nameOf(chapter))} ${part}</h1><div class="extras">${added}</div></div>`;
+      <div class="about"><h1>${esc(nameOf(chapter, lead))} ${part}</h1><div class="extras">${added}</div></div>`;
   } else {
     className += ' decade';
-    title = `${t.siteName} ${kurals[0].number}–${kurals.at(-1).number}`;
-    content = `<div class="about"><h1>${esc(nameOf(chapter))} ${part}</h1></div>
+    title = `${words.siteName} ${kurals[0].number}–${kurals.at(-1).number}`;
+    content = `<div class="about"><h1>${esc(nameOf(chapter, lead))} ${part}</h1></div>
       <ol class="couplets" lang="ta">${kurals.map(k => `<li><b>${k.number}</b><p>${verse(linesOf(k))}</p></li>`).join('')}</ol>`;
   }
-  return `<div class="${className}" data-bg="${art}" data-tint="${tint}"${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${font}" data-shadow="${chosenShadow()}">
+  return `<div class="${className}" lang="${lead}" data-bg="${art}" data-tint="${tint}"${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${font}" data-shadow="${chosenShadow()}">
     <p class="title">${title}</p><div class="scene">${wallpapers.find(w => w.id === art).draw()}</div>${content}</div>`;
 }
 
@@ -508,17 +508,12 @@ function wireView(subject) {
 
 /* ---------- Saving and sharing ---------- */
 
-// Width and height in pixels
-const sizes = {
-  story: [1080, 1920], square: [1080, 1080], tall: [1080, 1350], wide: [1200, 675],
-  phone: [1170, 2532], tablet: [2048, 2732], computer: [1920, 1080], laptop: [2560, 1600], ultrawide: [3440, 1440], large: [3840, 2160], kindle: [1072, 1448]
-};
 const MIN_SIDE = 200, MAX_SIDE = 4096;
 
 // The wallpaper laid out at a comfortable reading size in the shape asked for. If the text
 // cannot fit, it is laid out larger, which makes everything smaller in the finished picture
 function makeShot(subject, look, width, height, holder) {
-  const shot = Object.assign(document.createElement('div'), { className: 'shot', lang: language, innerHTML: `<div class="stage">${wallHtml(subject, look)}</div>` });
+  const shot = Object.assign(document.createElement('div'), { className: 'shot', innerHTML: `<div class="stage">${wallHtml(subject, look)}</div>` });
   shot.dataset.grey = chosenGrey();
   holder.replaceChildren(shot);
   const wall = shot.querySelector('.wall');
@@ -551,7 +546,7 @@ async function makeFiles(subjects, look, width, height, format, name) {
   const file = (blob, end) => new File([blob], `${name}${end}`, { type: blob.type });
   if (format === 'pdf') return [file(await makePdf(canvases, grey), '.pdf')];
   if (format === 'pptx') return [file(await makePptx(canvases, subjects.map(caption), grey), '.pptx')];
-  const blobs = await Promise.all(canvases.map(canvas => canvasBlob(canvas)));
+  const blobs = await Promise.all(canvases.map(canvas => pngOf(canvas, grey)));
   return blobs.map((blob, i) => file(blob, blobs.length > 1 ? `-${subjects[i].kural.number}.png` : '.png'));
 }
 
@@ -561,7 +556,7 @@ function saveFile(file) {
   setTimeout(() => URL.revokeObjectURL(link.href), 60000);
 }
 
-function openShare({ kural, kurals, heading }, look) {
+function openShare({ kural, kurals }, look) {
   const chapter = kurals[0].chapter;
   const saved = Object.fromEntries(new URLSearchParams(localStorage.getItem('share') || ''));
   const screenSize = [screen.width, screen.height].map(side => Math.min(MAX_SIDE, Math.round(side * devicePixelRatio)));
@@ -843,7 +838,9 @@ function offerInstall() {
 }
 
 document.documentElement.lang = language;
-t = await (await fetch(`/messages/${language}.json`)).json();
+const [ta, en] = await Promise.all(['ta', 'en'].map(async name => (await fetch(`/messages/${name}.json`)).json()));
+texts = { ta, en };
+t = texts[language];
 drawFrame();
 offerInstall();
 await show();

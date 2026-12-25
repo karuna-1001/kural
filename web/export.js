@@ -1,4 +1,5 @@
 // Turns a wallpaper on the page into image, PDF and PowerPoint files, all in the browser
+import { encodePng } from './png.js';
 
 const text = async (url) => {
   const res = await fetch(url);
@@ -61,7 +62,11 @@ export async function drawImage(element, width, height, greys) {
   return canvas;
 }
 
-export const canvasBlob = (canvas, type = 'image/png') => new Promise((resolve, reject) =>
+export const pngOf = (canvas, greys) => {
+  const { width, height } = canvas;
+  return encodePng(canvas.getContext('2d').getImageData(0, 0, width, height).data, width, height, greys);
+};
+const canvasBlob = (canvas, type) => new Promise((resolve, reject) =>
   canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('The image is too large')), type, 0.93));
 const bytesOf = async (blob) => new Uint8Array(await blob.arrayBuffer());
 
@@ -179,7 +184,7 @@ export async function makePptx(canvases, captions, greys) {
   const [cx, cy] = [canvases[0].width * 9525, canvases[0].height * 9525]; // pixels to the unit Office uses
   const slides = canvases.map((_, i) => i + 1);
   const [ending, type] = greys ? ['png', 'image/png'] : ['jpeg', 'image/jpeg'];
-  const pictures = await Promise.all(canvases.map(canvas => canvasBlob(canvas, type)));
+  const pictures = await Promise.all(canvases.map(canvas => greys ? pngOf(canvas, greys) : canvasBlob(canvas, type)));
   const part = (name, kind) => `<Override PartName="/ppt/${name}.xml" ContentType="application/vnd.openxmlformats-officedocument.${kind}+xml"/>`;
   return makeZip([
     ['[Content_Types].xml', `${XML}<Types xmlns="${OFFICE}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
