@@ -519,6 +519,104 @@ export function lettering(layout, lines, width, room) {
   return best || lettering('block', lines, width, room); // when no word is long enough to be the big one
 }
 
+/* ---------- Soft shapes and lines ---------- */
+
+// A smooth curve through the points, closed or open
+function smooth(points, closed) {
+  const at = (i) => points[closed ? (i + points.length) % points.length : Math.max(0, Math.min(points.length - 1, i))];
+  const parts = range(points.length - (closed ? 0 : 1)).map(i => {
+    const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    return `C${n1(b[0] + (c[0] - a[0]) / 6)} ${n1(b[1] + (c[1] - a[1]) / 6)} ${n1(c[0] - (d[0] - b[0]) / 6)} ${n1(c[1] - (d[1] - b[1]) / 6)} ${n1(c[0])} ${n1(c[1])}`;
+  });
+  return `M${n1(points[0][0])} ${n1(points[0][1])}${parts.join('')}${closed ? 'Z' : ''}`;
+}
+// A round shape with an uneven edge; the seed gives its form
+const pebble = (x, y, r, seed, uneven = 1) => smooth(range(12).map(i => {
+  const a = i * Math.PI / 6, far = r * (1 + uneven * (0.1 * Math.sin(2 * a + seed) + 0.07 * Math.sin(3 * a + seed * 2.3)));
+  return [x + far * Math.cos(a), y + far * Math.sin(a)];
+}), true);
+
+// Hills one behind another. Each is a wave: height, how steep, where it starts
+const hills = () => svg('hills', '0 0 7200 700', [[90, 80, 0.4], [230, 92, 1.5], [340, 84, 2.9], [470, 74, 4.4]].map(([y, high, start], i) =>
+  `<path class="h${i + 1}" d="${smooth(range(61).map(k => [k * 120, y + high * Math.sin(k * 0.62 + start) + high * 0.35 * Math.sin(k * 0.27 + start * 2)]), false)}V720H0Z"/>`).join(''));
+
+// Lines of equal height, as on a map. The land is a sum of waves, looked at on a grid
+let contourLines;
+function contours() {
+  if (contourLines) return contourLines;
+  const STEP = 25, COLUMNS = 64, ROWS = 40;
+  const height = (x, y) => Math.sin(x * 0.0061 + 1.3 * Math.sin(y * 0.0052)) + Math.sin(y * 0.0083 + 1.1 * Math.sin(x * 0.0047 + 1)) + 0.55 * Math.sin((x + y) * 0.0088 + 2);
+  const heights = range(ROWS + 1).map(r => range(COLUMNS + 1).map(c => height(c * STEP, r * STEP)));
+  const lines = [];
+  for (let level = -2.1; level < 2.3; level += 0.22) {
+    // Where the level crosses the sides of the squares, and which crossings each square joins
+    const places = new Map(), joined = new Map();
+    const cross = (c, r, down) => {
+      const a = heights[r][c], b = down ? heights[r + 1][c] : heights[r][c + 1], part = (level - a) / (b - a), key = `${c} ${r} ${down}`;
+      places.set(key, [(c + (down ? 0 : part)) * STEP, (r + (down ? part : 0)) * STEP]);
+      return key;
+    };
+    const differ = (a, b) => (a > level) !== (b > level);
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLUMNS; c++) {
+      const [a, b, d, e] = [heights[r][c], heights[r][c + 1], heights[r + 1][c + 1], heights[r + 1][c]], found = [];
+      if (differ(a, b)) found.push(cross(c, r, 0));
+      if (differ(b, d)) found.push(cross(c + 1, r, 1));
+      if (differ(e, d)) found.push(cross(c, r + 1, 0));
+      if (differ(a, e)) found.push(cross(c, r, 1));
+      for (let i = 0; i + 1 < found.length; i += 2) {
+        for (const [from, to] of [[found[i], found[i + 1]], [found[i + 1], found[i]]]) joined.set(from, [...(joined.get(from) || []), to]);
+      }
+    }
+    // Lines that end at the border first, then the closed ones
+    const left = new Set([...joined.keys()].sort((a, b) => joined.get(a).length - joined.get(b).length));
+    for (const start of left) {
+      const line = [];
+      for (let key = start; key; key = joined.get(key).find(next => left.has(next))) {
+        left.delete(key);
+        line.push(places.get(key));
+      }
+      const closed = joined.get(start).length === 2;
+      if (line.length > 3) lines.push(smooth(line.filter((_, i) => i % 2 === 0 || (!closed && i === line.length - 1)), closed));
+    }
+  }
+  contourLines = svg('contours', '0 0 1600 1000', `<path d="${lines.join('')}"/>`);
+  return contourLines;
+}
+
+// Flowers and leaves in line, each standing on 0,0
+const ribbed = (length, w) => `<path class="leafy" d="M0 0C${-w} ${n1(-length * 0.3)} ${n1(-w * 0.85)} ${n1(-length * 0.72)} 0 ${-length}C${n1(w * 0.85)} ${n1(-length * 0.72)} ${w} ${n1(-length * 0.3)} 0 0Z"/>
+  <path class="hairs" d="M0 0V${n1(-length * 0.88)}${[0.2, 0.38, 0.56].map(y => [-1, 1].map(side =>
+    `M0 ${n1(-length * y)}Q${n1(side * w * 0.3)} ${n1(-length * (y + 0.06))} ${n1(side * w * 0.55)} ${n1(-length * (y + 0.18))}`).join('')).join('')}"/>`;
+// A stem that bends to one side, with leaves in turn left and right
+const branch = (long, bend, leaves, size, top = '') => {
+  const spot = (t) => [bend * t * t, -long * t], turn = (t) => Math.atan2(2 * bend * t, long) * 180 / Math.PI;
+  return `<path d="M0 0Q0 ${n1(-long / 2)} ${bend} ${-long}"/>${range(leaves).map(i => {
+    const t = 0.24 + 0.7 * i / leaves, side = i % 2 ? 1 : -1;
+    return place(...spot(t), n1(1.1 - 0.35 * t), ribbed(size, size * 0.3), n1(turn(t) + side * 48));
+  }).join('')}${place(...spot(1), 1, top || ribbed(size, size * 0.3), n1(turn(1)))}`;
+};
+const wavyPetal = (long, w) => `<path class="soft" d="M0 0C${n1(-0.9 * w)} ${n1(-0.25 * long)} ${n1(-1.1 * w)} ${n1(-0.8 * long)} ${n1(-0.55 * w)} ${n1(-0.97 * long)}C${n1(-0.3 * w)} ${n1(-1.05 * long)} ${n1(-0.14 * w)} ${-long} 0 ${n1(-0.93 * long)}C${n1(0.16 * w)} ${n1(-1.02 * long)} ${n1(0.3 * w)} ${n1(-1.04 * long)} ${n1(0.55 * w)} ${n1(-0.96 * long)}C${n1(1.1 * w)} ${n1(-0.8 * long)} ${n1(0.9 * w)} ${n1(-0.25 * long)} 0 0Z"/>
+  <path class="hairs" d="${[-0.62, -0.36, -0.12, 0.14, 0.38, 0.64].map((x, i) => `M${n1(x * w * 0.3)} ${n1(-0.3 * long)}Q${n1(x * w * 0.95)} ${n1(-0.55 * long)} ${n1(x * w)} ${n1(-(i % 2 ? 0.86 : 0.74) * long)}`).join('')}"/>`;
+const peony = () => around(7, wavyPetal(100, 46)) + around(6, wavyPetal(76, 36), 0.4) + around(5, wavyPetal(50, 26), 0.2) +
+  around(14, '<path d="M0 -4V-17"/><circle class="solid" cy="-19" r="1.8"/>') + '<circle class="heart" r="6"/>';
+const fanFlower = () => `<path class="soft" d="M0 0C-26-8-44-30-42-54-36-66-26-66-20-58-16-72-4-74 2-62 10-74 24-70 25-57 34-63 42-56 41-46 38-24 22-6 0 0Z"/>
+  <path class="hairs" d="M0-4Q-20-22-31-50M0-4Q-12-28-17-56M0-4Q-4-30-6-58M0-4Q5-30 9-58M0-4Q14-28 23-54M0-4Q22-22 34-46"/><path class="leafy" d="M0 4C-9 2-11-6-9-12L0-6 9-12C11-6 9 2 0 4Z"/>`;
+// Seeds scattered from a middle, smaller further out
+const seeds = (className) => svg(`seeds ${className}`, '-60 -60 120 120', range(34).map(i => {
+  const a = i * 2.4, far = 9.2 * Math.sqrt(i);
+  return `<circle cx="${n1(far * Math.cos(a))}" cy="${n1(far * Math.sin(a))}" r="${n1(4.6 - i * 0.09)}"/>`;
+}).join(''));
+const blob = (className, seed, uneven) => svg(`blob ${className}`, '-120 -120 240 240', `<path d="${pebble(0, 0, 100, seed, uneven)}"/>`);
+
+const bouquet = () => place(150, 300, 1.05, branch(250, -90, 6, 74), -14) + place(330, 250, 1, branch(230, 60, 6, 70), 4) + place(470, 330, 0.95, branch(250, 80, 6, 70), 26) +
+  place(250, 430, 0.9, branch(170, -20, 4, 62), -4) + place(300, 380, 1.5, peony(), 10) + place(510, 440, 1.15, peony(), 40) + place(130, 440, 0.95, peony(), -20);
+const meadow = () => place(70, 480, 1, branch(250, 60, 5, 62, fanFlower()), -10) + place(150, 480, 0.9, branch(170, -30, 3, 60, fanFlower()), 2) +
+  place(250, 480, 1.1, branch(300, 70, 6, 62, fanFlower()), 0) + place(360, 480, 0.95, branch(210, -50, 4, 60, fanFlower()), 12) + place(430, 480, 0.8, branch(150, 40, 3, 60, fanFlower()), 6);
+// Long thin loops that come in from the right and from below, clear of the words
+const loops = (className) => svg(`loops ${className}`, '0 0 600 600', `<path d="M900 40C600-30 350 110 340 290 330 470 590 520 900 400M900 80C640 20 400 140 390 290 380 430 610 470 900 350M60 900C20 560 110 270 270 280 430 290 460 560 400 900M100 900C70 590 150 330 270 335 390 340 410 590 350 900"/>`);
+
+/* ---------- The wallpapers ---------- */
+
 export const wallpapers = [
   {
     id: 'mandala',
@@ -533,6 +631,7 @@ export const wallpapers = [
     id: 'sandal',
     draw: () => wash('w1') + wash('w2') + ['m1', 'm2', 'm3', 'm4', 'm5'].map(flowerMandala).join('') + drops('gold', speckles)
   },
+  { id: 'hills', draw: () => orb() + hills() },
   {
     id: 'peacock',
     draw: () => svg('bird-one one', '-108 -300 462 310', peacock()) + svg('feathers two', '0 0 500 500',
@@ -544,6 +643,7 @@ export const wallpapers = [
       lotus(118, 190, 0.95, -8) + lotus(80, 400, 2, 14) + lotus(300, 372, 0.6, 6)) + drops('red', lowSpeckles.slice(0, 7))
   },
   { id: 'valluvar', draw: () => `<div class="art">${lotusKolam()}${valluvar()}</div>` },
+  { id: 'contour', draw: contours },
   {
     id: 'kolam',
     draw: () => pulliKolam('k1 one', [1, 3, 5, 7, 9, 7, 5, 3, 1], (x, y) => Math.abs(x) + Math.abs(y) === 2.5) + pulliKolam('k2 one', [1, 3, 5, 3, 1]) +
@@ -557,6 +657,10 @@ export const wallpapers = [
     id: 'lamp',
     draw: () => svg('lamps one', '-120 -440 240 440', brassLamp()) +
       svg('lamps two', '0 0 5200 130', range(26).map(i => place(100 + i * 200, 104, 1, clayLamp())).join(''))
+  },
+  {
+    id: 'shapes',
+    draw: () => blob('b1', 0.6) + blob('b2', 2.2) + blob('b3', 4) + blob('b4', 5.2) + seeds('s1') + seeds('s2') + svg('meadow', '0 0 480 480', meadow())
   },
   {
     id: 'mango',
@@ -575,6 +679,10 @@ export const wallpapers = [
       svg('grove two', '0 0 900 330', [[70, .5, 330, 2], [215, .72, 300, -2], [380, .45, 360, 0], [520, .6, 330, 3], [700, .8, 310, -2], [830, .5, 340, 2]].map(([x, k, h, lean]) => place(x, 330, k, palmyra(h, lean))).join(''))
   },
   {
+    id: 'flora',
+    draw: () => wash('w1') + wash('w2') + svg('bouquet', '0 0 640 520', bouquet())
+  },
+  {
     id: 'letters',
     draw: () => [['c1', 0], ['c2', 180]].map(([c, turn]) => svg(`corner two ${c}`, '0 0 300 300',
       `<g transform="rotate(${turn} 150 150)">${place(66, 66, 1, blossom(44))}${place(112, 66, 0.9, tendril(), 24)}<g transform="matrix(0 1 1 0 0 0)">${place(112, 66, 0.9, tendril(), 24)}</g>${[-90, -45, 0, 45].map(a => place(66 + 50 * Math.cos((a + 45) * Math.PI / 180), 66 + 50 * Math.sin((a + 45) * Math.PI / 180), 0.8, flameLeaf, a + 135)).join('')}</g>`)).join('')
@@ -582,6 +690,10 @@ export const wallpapers = [
   {
     id: 'vine',
     draw: () => svg('creeper one', '-110 -112 4400 224', creeper(20)) + ['side-1', 'side-2'].map(side => svg(`creeper two ${side}`, '-112 -110 224 11000', `<g transform="matrix(0 1 1 0 0 0)">${creeper(50)}</g>`)).join('')
+  },
+  {
+    id: 'rings',
+    draw: () => blob('b1', 1.2, 0.5) + blob('b2', 3.1, 0.6) + blob('b3', 0.2, 0.5) + blob('b4', 4.4, 0.7) + blob('b5', 2.5, 0.4) + loops('one') + loops('two')
   },
   {
     id: 'twins',
@@ -603,14 +715,14 @@ export const kuralOn = (year, month, date) => (Math.floor(Date.UTC(year, month, 
 export const tints = ['sandal', 'turmeric', 'leaf', 'indigo', 'dusk', 'palm', 'kumkum', 'night'];
 
 // A whole number gives one mix of art, colours and place, always the same one. Neighbouring
-// numbers differ in art and colours, and 480 in a row are all different. layout is for the lettering
+// numbers differ in art and colours, and 640 in a row are all different. layout is for the lettering
 export const mix = (seed) => {
-  const place = seed + Math.floor(seed / (wallpapers.length * tints.length));
+  const round = Math.floor(seed / wallpapers.length), place = seed + round + Math.floor(seed / (wallpapers.length * tints.length));
   return {
     art: wallpapers[seed % wallpapers.length].id,
-    tint: tints[seed * 3 % tints.length],
+    tint: tints[(seed * 3 + 3 - Math.floor(round / 2) % 4) % tints.length],
     flip: place % 2 === 1,
     alt: (place >> 1) % 2 === 1,
-    layout: layouts[Math.floor(seed / wallpapers.length) % layouts.length]
+    layout: layouts[round % layouts.length]
   };
 };

@@ -85,7 +85,7 @@ function resolve(value, vars) {
 
 const length = (value, base) => value === undefined || value === 'auto' ? undefined : Function(`return ${value
   .replace(/([\d.]+)cqw/g, (_, n) => n * WIDTH / 100).replace(/([\d.]+)cqh/g, (_, n) => n * HEIGHT / 100)
-  .replace(/([\d.]+)%/g, (_, n) => n * base / 100).replace(/min\(/g, 'Math.min(')}`)();
+  .replace(/([\d.]+)%/g, (_, n) => n * base / 100).replace(/(min|max)\(/g, 'Math.$1(')}`)();
 
 const PAINT = /^(fill|stroke|stroke-(width|linecap|linejoin|dasharray)|opacity|stop-color)$/;
 // The drawing tool crashes the whole server on a shape with opacity that lies outside the picture.

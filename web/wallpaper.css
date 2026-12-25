@@ -248,8 +248,8 @@
 .two { display: none; }
 [data-alt] .two { display: block; }
 [data-alt] .one { display: none; }
-.wall:is([data-bg="gopuram"], [data-bg="palmyra"], [data-bg="peacock"], [data-bg="kolam"], [data-bg="lamp"], [data-bg="mango"], [data-bg="vine"], [data-bg="twins"]) { justify-content: flex-start; padding-top: 11cqh; }
-:is([data-bg="gopuram"], [data-bg="palmyra"], [data-bg="peacock"], [data-bg="kolam"], [data-bg="lamp"], [data-bg="mango"], [data-bg="vine"], [data-bg="twins"]).detailed .about { max-width: 58cqw; }
+.wall:is([data-bg="gopuram"], [data-bg="palmyra"], [data-bg="peacock"], [data-bg="kolam"], [data-bg="lamp"], [data-bg="mango"], [data-bg="vine"], [data-bg="twins"], [data-bg="hills"], [data-bg="contour"], [data-bg="shapes"], [data-bg="flora"], [data-bg="rings"]) { justify-content: flex-start; padding-top: 11cqh; }
+:is([data-bg="gopuram"], [data-bg="palmyra"], [data-bg="peacock"], [data-bg="kolam"], [data-bg="lamp"], [data-bg="mango"], [data-bg="vine"], [data-bg="twins"], [data-bg="hills"], [data-bg="contour"], [data-bg="shapes"], [data-bg="flora"], [data-bg="rings"]).detailed .about { max-width: 58cqw; }
 
 /* கோபுரம், பனை: a temple tower or palmyra palms before the sun */
 .orb { width: 34cqh; right: 24cqw; bottom: 15cqh; fill: var(--sun); opacity: .8; }
@@ -325,6 +325,56 @@
 .detailed .scene :is(.mangoes.two, .creeper.one) { height: 15cqh; }
 .detailed .scene .pair.two { height: 26cqh; }
 
+/* குன்றுகள்: soft hills, with the sun behind them in the second arrangement */
+.hills { height: 62cqh; left: -30cqh; bottom: 0; }
+.hills .h1 { fill: color-mix(in srgb, var(--wash) 38%, var(--wall)); }
+.hills .h2 { fill: color-mix(in srgb, var(--wash) 78%, var(--wall)); }
+.hills .h3 { fill: color-mix(in srgb, var(--sun) 34%, var(--wall)); }
+.hills .h4 { fill: color-mix(in srgb, var(--green) 52%, var(--wall)); }
+[data-bg="hills"] .orb { display: none; }
+[data-bg="hills"][data-alt] .orb { display: block; width: 26cqh; right: 16cqw; bottom: 25cqh; }
+.wall[data-bg="hills"][data-alt] .hills { height: 50cqh; left: -110cqh; }
+
+/* நில வரைகள்: lines of equal height, as on a map */
+.contours { width: max(100cqw, 160cqh); left: 0; top: 0; fill: none; stroke: var(--line-art); stroke-width: 2.4; stroke-linejoin: round; opacity: .42; }
+.wall[data-bg="contour"][data-alt] .contours { width: max(150cqw, 240cqh); left: -30cqw; top: -20cqh; }
+
+/* வடிவங்கள், மலர்க்கொத்து, வளையங்கள்: soft shapes under flowers or loops drawn in line */
+.blob { fill: color-mix(in srgb, var(--bloom) 26%, var(--wall)); }
+.blob.b2 { fill: color-mix(in srgb, var(--green) 30%, var(--wall)); }
+.blob.b3 { fill: color-mix(in srgb, var(--sun) 40%, var(--wall)); }
+.blob.b4 { fill: color-mix(in srgb, var(--line-art) 38%, var(--wall)); }
+[data-bg="shapes"] .b1 { width: 74cqh; left: -34cqh; top: -36cqh; }
+[data-bg="shapes"] .b2 { width: 70cqh; right: -24cqh; top: 48cqh; }
+[data-bg="shapes"] .b3 { width: 34cqh; right: 40cqh; top: 54cqh; }
+[data-bg="shapes"] .b4 { width: 56cqh; right: -26cqh; top: -30cqh; }
+.seeds { fill: var(--field); opacity: .75; }
+.seeds.s1 { width: 13cqh; right: 66cqh; bottom: 8cqh; }
+.seeds.s2 { width: 13cqh; right: 5cqh; top: 38cqh; }
+.wall[data-bg="shapes"][data-alt] .b1 { left: -20cqh; top: 62cqh; }
+.wall[data-bg="shapes"][data-alt] .b3 { right: 8cqh; top: 30cqh; }
+.wall[data-bg="shapes"][data-alt] .s2 { right: 44cqh; top: 58cqh; }
+:is(.meadow, .bouquet) { fill: none; stroke: var(--field); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.meadow { height: 58cqh; right: 3cqw; bottom: -1cqh; }
+.soft { fill: color-mix(in srgb, var(--bloom) 16%, var(--wall)); }
+.leafy { fill: color-mix(in srgb, var(--green) 20%, var(--wall)); }
+.meadow :is(.soft, .leafy) { opacity: .8; }
+.bouquet .solid { fill: var(--field); stroke: none; }
+.bouquet { height: 72cqh; right: -5cqh; bottom: -9cqh; }
+.wall[data-bg="flora"][data-alt] .bouquet { height: 92cqh; right: -34cqh; bottom: -26cqh; }
+[data-bg="flora"] .w1 { width: 104cqh; right: -26cqh; bottom: -40cqh; fill: color-mix(in srgb, var(--bloom) 45%, var(--wall)); }
+[data-bg="flora"] .w2 { width: 84cqh; left: -30cqh; top: -44cqh; opacity: .4; }
+[data-bg="rings"] .blob { opacity: .6; }
+[data-bg="rings"] .b1 { width: 78cqh; right: -22cqh; bottom: -26cqh; }
+[data-bg="rings"] .b2 { width: 62cqh; right: 36cqh; bottom: -30cqh; }
+[data-bg="rings"] .b3 { width: 38cqh; right: 28cqh; bottom: 12cqh; }
+[data-bg="rings"] .b4 { width: 66cqh; right: -30cqh; top: -34cqh; }
+[data-bg="rings"] .b5 { width: 70cqh; left: -36cqh; top: -30cqh; opacity: .35; }
+.loops { fill: none; stroke: var(--field); stroke-width: 2.2; stroke-linecap: round; }
+.loops.one { height: 62cqh; right: 0; bottom: -4cqh; }
+.loops.two { height: 88cqh; right: 0; bottom: -38cqh; }
+.detailed .scene :is(.meadow, .bouquet) { height: 44cqh; }
+
 /* எழுத்தோவியம்: the words as a lettering poster. app.js sets its rows, which take turns with
    typefaces and shades. --text names those typefaces, so that saved pictures have them */
 [data-bg="letters"] { --text: "Anek Tamil", "Noto Sans Tamil", "Noto Serif Tamil", "Arima", "Baloo Thambi 2", "Catamaran", "Kavivanar"; --pop: color-mix(in srgb, var(--bloom) 80%, var(--first)); }
@@ -358,8 +408,8 @@
 @container (min-aspect-ratio: 1001/1000) {
   [data-bg="lotus"][data-flip] .about { align-self: flex-start; }
   [data-bg="lotus"][data-flip] h1 { text-align: start; }
-  :is([data-bg="pond"], [data-bg="sandal"], [data-bg="gopuram"], [data-bg="palmyra"], [data-bg="peacock"], [data-bg="kolam"], [data-bg="lamp"], [data-bg="mango"], [data-bg="vine"], [data-bg="twins"])[data-flip] .about { align-self: flex-end; }
-  :is([data-bg="pond"], [data-bg="sandal"], [data-bg="gopuram"], [data-bg="palmyra"], [data-bg="peacock"], [data-bg="kolam"], [data-bg="lamp"], [data-bg="mango"], [data-bg="vine"], [data-bg="twins"])[data-flip] h1 { text-align: end; }
+  :is([data-bg="pond"], [data-bg="sandal"], [data-bg="gopuram"], [data-bg="palmyra"], [data-bg="peacock"], [data-bg="kolam"], [data-bg="lamp"], [data-bg="mango"], [data-bg="vine"], [data-bg="twins"], [data-bg="hills"], [data-bg="contour"], [data-bg="shapes"], [data-bg="flora"], [data-bg="rings"])[data-flip] .about { align-self: flex-end; }
+  :is([data-bg="pond"], [data-bg="sandal"], [data-bg="gopuram"], [data-bg="palmyra"], [data-bg="peacock"], [data-bg="kolam"], [data-bg="lamp"], [data-bg="mango"], [data-bg="vine"], [data-bg="twins"], [data-bg="hills"], [data-bg="contour"], [data-bg="shapes"], [data-bg="flora"], [data-bg="rings"])[data-flip] h1 { text-align: end; }
   .wall[data-bg="valluvar"][data-flip] { grid-template-columns: 1fr auto; }
   [data-bg="valluvar"][data-flip] .art { grid-area: 2 / 2; }
   [data-bg="valluvar"][data-flip] .about { grid-area: 2 / 1; justify-self: start; }
@@ -447,6 +497,31 @@
   .detailed .scene .mangoes.one { height: min(26cqh, 60cqw); }
   .detailed .scene .pair.two { height: min(18cqh, 32cqw); }
   .detailed .scene :is(.mangoes.two, .creeper.one) { height: 11cqh; }
+  .hills { height: 44cqh; }
+  [data-bg="hills"][data-alt] .orb { width: min(40cqw, 24cqh); right: 14cqw; bottom: 26cqh; }
+  .wall[data-bg="hills"][data-alt] .hills { height: 36cqh; left: -80cqh; }
+  [data-bg="shapes"] .b1 { width: 84cqw; left: -36cqw; top: -30cqw; }
+  [data-bg="shapes"] .b2 { width: 96cqw; right: -30cqw; top: 66cqh; }
+  [data-bg="shapes"] .b3 { width: min(40cqw, 24cqh); right: 48cqw; top: 66cqh; }
+  [data-bg="shapes"] .b4 { width: 60cqw; right: -30cqw; top: 22cqh; }
+  .seeds.s1 { width: 18cqw; right: 76cqw; bottom: 6cqh; }
+  .seeds.s2 { width: 18cqw; right: 5cqw; top: 58cqh; }
+  .wall[data-bg="shapes"][data-alt] .b1 { left: -30cqw; top: 58cqh; }
+  .wall[data-bg="shapes"][data-alt] .b3 { right: 8cqw; top: 60cqh; }
+  .wall[data-bg="shapes"][data-alt] .s2 { right: 50cqw; top: 62cqh; }
+  .meadow { height: min(36cqh, 92cqw); }
+  .bouquet { height: min(42cqh, 88cqw); right: -6cqw; bottom: -4cqh; }
+  .wall[data-bg="flora"][data-alt] .bouquet { height: min(46cqh, 108cqw); right: -34cqw; bottom: -8cqh; }
+  [data-bg="flora"] .w1 { width: 150cqw; right: -50cqw; bottom: -14cqh; }
+  [data-bg="flora"] .w2 { width: 120cqw; left: -50cqw; top: -14cqh; }
+  [data-bg="rings"] .b1 { width: 92cqw; right: -34cqw; bottom: -10cqh; }
+  [data-bg="rings"] .b2 { width: 84cqw; right: 46cqw; bottom: -6cqh; }
+  [data-bg="rings"] .b3 { width: 50cqw; right: 26cqw; bottom: 20cqh; }
+  [data-bg="rings"] .b4 { width: 90cqw; right: -44cqw; top: 4cqh; }
+  [data-bg="rings"] .b5 { width: 80cqw; left: -40cqw; top: -20cqw; }
+  .loops.one { height: min(84cqw, 44cqh); bottom: 0; }
+  .loops.two { height: min(120cqw, 62cqh); bottom: -26cqh; }
+  .detailed .scene :is(.meadow, .bouquet) { height: min(26cqh, 60cqw); }
   .poster { width: 88cqw; height: calc(76cqh * var(--fit, 1)); }
   .corner { width: 26cqw; }
   .wall[data-bg="letters"] h1 .part { display: block; margin: 0; }
@@ -541,7 +616,7 @@
   .kolam circle { fill: var(--lines); opacity: 1; }
   .art .sun { fill: var(--tone); }
   .valluvar { --figure: #000; stroke: #000; --skin: #fff; --cloth: #fff; --leaf: #fff; }
-  .wall.wall:is([data-bg="gopuram"], [data-bg="palmyra"], [data-bg="peacock"], [data-bg="lamp"], [data-bg="mango"], [data-bg="vine"], [data-bg="twins"]) { --sun: var(--tone); --green: var(--dark-tone); --bloom: var(--dark-tone); --green-edge: #000; --figure: #000; }
+  .wall.wall:is([data-bg="gopuram"], [data-bg="palmyra"], [data-bg="peacock"], [data-bg="lamp"], [data-bg="mango"], [data-bg="vine"], [data-bg="twins"], [data-bg="hills"], [data-bg="contour"], [data-bg="shapes"], [data-bg="flora"], [data-bg="rings"]) { --sun: var(--tone); --green: var(--dark-tone); --bloom: var(--dark-tone); --green-edge: #000; --figure: #000; }
   .wall .land .far { fill: var(--wall); stroke: var(--lines); }
   .wall .land .near { fill: var(--tone); stroke: #000; }
   .orb { stroke: #000; }

@@ -141,7 +141,7 @@ English at the top; its text is in `web/messages/`. The kurals stay in Tamil in 
 | `/wallpaper/adhikaram/{number}` | The ten kurals of a chapter filling the screen |
 
 The wallpaper art is drawn in `web/wallpapers.js`; its colour sets and places are in
-`web/wallpaper.css`. Each kural's number picks one of 480 mixes of art, colours and place, so a
+`web/wallpaper.css`. Each kural's number picks one of 640 mixes of art, colours and place, so a
 kural looks the same to everyone. The palette button gives another background, colours, lettering
 layout and typeface, and sets those four to “any” in the settings.
 The buttons on the wallpaper go to the kural before, the one after or a random one, give a new look,
