@@ -24,10 +24,11 @@ button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--turmeric); outline-offset: 2px; }
 main:focus { outline: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.wrap, .top, .foot { width: min(68rem, 100% - 2.5rem); margin-inline: auto; }
+.wrap, .top, .foot { width: calc(100% - 2.5rem); margin-inline: auto; }
+.wrap { max-width: 68rem; }
 
 /* Header and search */
-.top { display: flex; align-items: center; gap: .75rem 2rem; padding-block: 1rem; flex-wrap: wrap; }
+.top { display: flex; align-items: center; gap: .75rem 2rem; padding-block: .75rem; flex-wrap: wrap; }
 .name { font: 700 1.6rem/1.3 var(--kural); text-decoration: none; }
 .search { display: flex; flex: 1 1 20rem; max-width: 34rem; margin-inline-start: auto; }
 .search input {
@@ -43,34 +44,74 @@ main:focus { outline: none; }
 .hint { flex-basis: 100%; text-align: end; color: light-dark(#a01f3c, #f5a0b1); }
 .hint:empty { display: none; }
 
-/* The kural, full width in the colour of its பால் */
-.field { background: var(--field); color: #fff; padding-block: clamp(2rem, 6vw, 4.5rem) clamp(1.5rem, 4vw, 2.5rem); }
-.where { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; align-items: baseline; }
-.where h1 { font: 600 1.25rem/1.5 var(--kural); }
-.where a { text-underline-offset: .25em; text-decoration-thickness: 1px; }
-.verse {
-  font: 600 clamp(1.05rem, 4.75vw, 3.35rem)/1.65 var(--kural);
-  font-stretch: 85%; white-space: nowrap; margin-block: clamp(1.25rem, 4vw, 2.75rem);
+/* Reader: the chapter's ten kurals on the left, the selected one on the right */
+.reader main { display: grid; gap: 1rem; grid-template: "pick" "view" "ten" / minmax(0, 1fr); width: calc(100% - 2.5rem); margin-inline: auto; }
+.pick { grid-area: pick; display: flex; gap: .4rem; }
+.pick select {
+  flex: 1; min-width: 0; height: 2.75rem; padding: 0 .6rem; font: 600 1.05rem var(--kural); color: var(--ink);
+  background: var(--ground); border: 2px solid var(--accent); border-radius: 6px;
 }
-/* Second line set in, as kurals are printed */
-.verse span { display: block; }
-.verse span + span { padding-inline-start: 1.6em; }
-.tools { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
-.field button, .step a {
-  min-height: 2.75rem; padding: .4rem 1rem; background: transparent; color: #fff;
-  border: 1px solid rgb(255 255 255 / .6); border-radius: 6px;
-}
-.field button:hover, .step a:hover { background: rgb(255 255 255 / .14); }
-.forms { display: flex; }
-.forms button:first-child { border-radius: 6px 0 0 6px; }
-.forms button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
-.field .forms [aria-pressed="true"] { background: #fff; color: var(--field); font-weight: 600; }
-.step { display: flex; gap: .5rem; flex-wrap: wrap; }
-.step a { display: inline-flex; align-items: center; text-decoration: none; }
+.ten { grid-area: ten; position: relative; }
+.view { grid-area: view; display: grid; grid-template-rows: 1fr auto; min-width: 0; position: relative; }
+.stage { height: clamp(22rem, 72svh, 60rem); }
 
-.examples { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; padding-block: 1.25rem; border-bottom: 1px solid var(--line); }
-.examples span { color: var(--quiet); }
-.examples a { text-underline-offset: .25em; }
+.icon {
+  display: inline-grid; place-items: center; flex: none; position: relative; width: 2.75rem; height: 2.75rem; padding: 0;
+  background: var(--ground); color: var(--ink); border: 0; border-radius: 6px; cursor: pointer; list-style: none; text-decoration: none;
+}
+.icon:is(a, button, summary):hover, .settings[open] > .icon { background: light-dark(#e6ebe7, #2c3631); }
+span.icon { opacity: .3; cursor: default; }
+.icon svg { width: 1.4rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.icon::-webkit-details-marker { display: none; }
+[data-said]::after {
+  content: attr(data-said); position: absolute; bottom: calc(100% + .4rem); left: 50%; translate: -50%; z-index: 3;
+  padding: .2rem .7rem; white-space: nowrap; background: var(--ink); color: var(--ground); border-radius: 6px;
+}
+
+.controls { display: flex; justify-content: flex-end; gap: .25rem; padding-block: .4rem; position: relative; transition: opacity .4s; }
+.settings form {
+  position: absolute; z-index: 4; right: 0; bottom: calc(100% + .25rem); width: min(23rem, 100%); max-height: min(30rem, 68svh); overflow-y: auto;
+  padding: 1rem 1.1rem; background: var(--ground); color: var(--ink); border-radius: 8px; box-shadow: 0 0 0 1px var(--line), 0 .5rem 2rem rgb(0 0 0 / .25);
+}
+.settings fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .75rem; margin: 0; padding: 0; border: 0; }
+.settings fieldset + fieldset { margin-top: .8rem; }
+.settings legend { padding: 0; font-weight: 600; }
+.settings label { display: flex; align-items: center; gap: .5rem; min-height: 2.25rem; font-size: .92rem; line-height: 1.4; cursor: pointer; }
+.settings input { width: 1.1rem; height: 1.1rem; margin: 0; flex: none; accent-color: light-dark(#1d6142, #7fcfa5); }
+
+/* Some buttons carry a word where there is room */
+.icon:has(span) { width: auto; padding-inline: .7rem; grid-auto-flow: column; gap: .5rem; }
+
+/* On for the traditional form, off for the easy one */
+.settings .greys { grid-template-columns: 1.6fr 1fr 1fr 1fr; }
+.settings :is(.one, .switch) { grid-template-columns: 1fr; }
+.settings .switch { border-top: 1px solid var(--line); padding-top: .4rem; }
+.switch label { justify-content: space-between; flex-direction: row-reverse; font-weight: 600; font-size: 1rem; }
+.settings .switch input { appearance: none; width: 2.75rem; height: 1.5rem; border-radius: 1rem; background: var(--quiet); cursor: pointer; }
+.switch input::before { content: ""; display: block; width: 1.1rem; height: 1.1rem; margin: .2rem; border-radius: 50%; background: var(--ground); transition: translate .15s; }
+.settings .switch input:checked { background: light-dark(#1d6142, #7fcfa5); }
+.switch input:checked::before { translate: 1.25rem; }
+
+/* The wallpaper filling the window */
+.filled :is(.top, .foot) { display: none; }
+.filled .view { position: fixed; inset: 0; display: block; }
+.filled .stage { height: 100%; }
+.filled .controls { position: absolute; right: 1rem; bottom: 1rem; left: 1rem; padding: 0; pointer-events: none; }
+.filled .controls > * { pointer-events: auto; }
+.filled .icon { box-shadow: 0 1px 6px rgb(0 0 0 / .3); }
+.filled .icon:is(span) { opacity: 1; color: var(--line); }
+.filled .idle { cursor: none; }
+.filled .idle .controls:not(:focus-within, :has([open])) { opacity: 0; }
+
+.filled .view:not([data-grey="colour"]) .controls { transition: none; }
+.filled .view:not([data-grey="colour"]) .icon { background: #fff; color: #000; box-shadow: 0 0 0 2px #000; }
+
+@media (min-width: 56rem) {
+  body.reader { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: max(100svh, 34rem); }
+  .reader main { gap: .75rem 1.5rem; grid-template: "pick view" auto "ten view" minmax(0, 1fr) / clamp(20rem, 28vw, 27rem) minmax(0, 1fr); min-height: 0; }
+  .ten { overflow-y: auto; }
+  .stage { height: auto; }
+}
 
 /* Lists of kurals */
 .block { padding-block: 2.5rem; }
@@ -83,11 +124,14 @@ main:focus { outline: none; }
 .lines span { display: block; }
 .lines span + span { padding-inline-start: 1.6em; }
 .kurals small { grid-column: 2; font-size: .9rem; color: var(--quiet); }
-.kurals [aria-current] { box-shadow: inset 5px 0 var(--accent); }
-.kurals [aria-current] { padding-inline-start: 1.1rem; }
+.ten .kurals a { grid-template-columns: 2.75rem 1fr; gap: 0; padding: .55rem .5rem; }
+.ten .kurals b { font-size: 1.05rem; }
+.ten .lines { font-size: 1rem; line-height: 1.55; font-stretch: 82%; }
+.ten .lines span + span { padding-inline-start: 1em; }
+.kurals [aria-current] { background: light-dark(#eef2ef, #232b27); box-shadow: inset 5px 0 var(--accent); }
 mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-inline: .12em; }
 
-/* பால் filter and tabs */
+/* பால் filter */
 .paals { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1.25rem; }
 .paals button {
   min-height: 2.75rem; padding: .3rem 1.1rem; background: transparent;
@@ -97,35 +141,21 @@ mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-
 .paals [aria-pressed="true"] { background: var(--field); color: #fff; border-color: var(--field); }
 .paals button[data-paal="0"][aria-pressed="true"] { color: var(--ground); }
 
-.iyal { padding-block: 1.25rem; border-top: 1px solid var(--line); display: grid; grid-template-columns: 11rem 1fr; gap: .5rem 1.5rem; }
-.iyal h3 { font: 600 1.2rem/1.6 var(--kural); color: var(--accent); }
-.iyal ul { columns: 16rem; column-gap: 2rem; }
-.iyal li { break-inside: avoid; }
-.iyal a { display: grid; grid-template-columns: 2.5rem 1fr; padding-block: .4rem; text-decoration: none; }
-.iyal a:hover span { text-decoration: underline; text-underline-offset: .25em; }
-.iyal i { font-style: normal; color: var(--quiet); font-variant-numeric: tabular-nums; }
-.iyal small { grid-column: 2; color: var(--quiet); font-size: .85rem; line-height: 1.4; }
-
 .notice { padding-block: 1.5rem; max-width: 40rem; }
 .notice p + p { color: var(--quiet); }
 .plain { min-height: 2.75rem; margin-top: 1.25rem; padding: .3rem 1.2rem; background: transparent; border: 2px solid currentColor; border-radius: 6px; font-weight: 600; }
-.foot { display: flex; gap: 1.5rem; padding-block: 1.5rem 2.5rem; border-top: 1px solid var(--line); color: var(--quiet); }
+.foot { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; padding-block: .75rem; font-size: .9rem; color: var(--quiet); }
+.foot p { margin-inline-start: auto; }
+.foot a { text-underline-offset: .25em; }
 
 @media (max-width: 40rem) {
-  .wrap, .top, .foot { width: calc(100% - 2rem); }
+  .wrap, .top, .foot, .reader main { width: calc(100% - 2rem); }
   .search { flex-basis: 100%; }
   .hint { text-align: start; }
-  .verse { font-stretch: 75%; }
-  .verse span + span, .lines span + span { padding-inline-start: 1em; }
-  h1.verse { white-space: normal; }
+  .lines span + span { padding-inline-start: 1em; }
   .kurals a { grid-template-columns: 1fr; gap: 0; }
   .kurals small { grid-column: 1; }
+  .icon:has(span) { width: 2.75rem; padding: 0; }
+  .icon span { display: none; }
   .lines { font-stretch: 75%; }
-  .step { width: 100%; }
-  .step a { flex: 1; justify-content: center; }
-  .step button, .step .last { order: 1; }
-  .iyal { grid-template-columns: 1fr; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .field { transition: background-color .35s; }
 }
