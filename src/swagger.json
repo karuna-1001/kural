@@ -22,7 +22,9 @@
   "paths": {
     "/api/couplets": {
       "get": {
-        "tags": ["Couplets"],
+        "tags": [
+          "Couplets"
+        ],
         "summary": "Get all couplets",
         "description": "Returns a paginated list of all couplets with their translations and metadata",
         "parameters": [
@@ -46,6 +48,16 @@
               "maximum": 100,
               "default": 10
             }
+          },
+          {
+            "name": "translators",
+            "in": "query",
+            "description": "Comma-separated translator ids (see /api/translators). Only their translations and commentaries are returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "gupope,parimelazhagar"
+            }
           }
         ],
         "responses": {
@@ -58,6 +70,116 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/couplets/search": {
+      "get": {
+        "tags": [
+          "Couplets"
+        ],
+        "summary": "Search couplets",
+        "description": "Finds couplets containing the search text in either form of the Tamil text, the chapter name (Tamil, transliterated or English), English translations or Tamil commentaries. The text is matched literally, ignoring case. A search of several words also matches across both lines and ignores how the words are spaced. All filters are optional and combine.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Text to find",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "in",
+            "in": "query",
+            "description": "verse searches only the couplets and chapter names; all also searches translations and commentaries",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "verse",
+                "all"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "description": "Division (paal) number",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            }
+          },
+          {
+            "name": "section",
+            "in": "query",
+            "description": "Section (iyal) number",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9
+            }
+          },
+          {
+            "name": "chapter",
+            "in": "query",
+            "description": "Chapter (adhikaram) number",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 133
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number for pagination",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Number of items per page",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          },
+          {
+            "name": "translators",
+            "in": "query",
+            "description": "Comma-separated translator ids (see /api/translators). Only their translations and commentaries are returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "gupope,parimelazhagar"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching couplets, with pagination and the filters applied"
+          },
+          "400": {
+            "description": "Invalid parameters"
           }
         }
       }
@@ -77,6 +199,16 @@
               "minimum": 1,
               "maximum": 1330
             }
+          },
+          {
+            "name": "translators",
+            "in": "query",
+            "description": "Comma-separated translator ids (see /api/translators). Only their translations and commentaries are returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "gupope,parimelazhagar"
+            }
           }
         ],
         "responses": {
@@ -89,6 +221,215 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/translators": {
+      "get": {
+        "tags": [
+          "Translators"
+        ],
+        "summary": "List translators and commentators",
+        "description": "Returns translators grouped by language. Use an id with the translators parameter.",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "Return only this language",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "hi",
+                "ta"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Translators grouped by language"
+          },
+          "400": {
+            "description": "Invalid parameters"
+          }
+        }
+      }
+    },
+    "/api/chapters": {
+      "get": {
+        "tags": [
+          "Chapters"
+        ],
+        "summary": "Get the whole hierarchy",
+        "description": "The 3 divisions, each with its sections, each with its chapters, in order.",
+        "responses": {
+          "200": {
+            "description": "Divisions with nested sections and chapters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "divisions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/wallpaper": {
+      "get": {
+        "tags": [
+          "Wallpaper"
+        ],
+        "summary": "Get a wallpaper of a kural",
+        "description": "A PNG picture. Without colour or background, the kural has the same look as on the website.",
+        "parameters": [
+          {
+            "name": "kural",
+            "in": "query",
+            "description": "today (the date is India's), random, or a number from 1 to 1330",
+            "schema": {
+              "type": "string",
+              "default": "today"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "A named size",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "story",
+                "square",
+                "tall",
+                "wide",
+                "phone",
+                "tablet",
+                "computer",
+                "laptop",
+                "ultrawide",
+                "large",
+                "kindle"
+              ],
+              "default": "computer"
+            }
+          },
+          {
+            "name": "width",
+            "in": "query",
+            "description": "Width in pixels, with height and instead of size",
+            "schema": {
+              "type": "integer",
+              "minimum": 200,
+              "maximum": 3840
+            }
+          },
+          {
+            "name": "height",
+            "in": "query",
+            "description": "Height in pixels. One side can be at most 3 times the other",
+            "schema": {
+              "type": "integer",
+              "minimum": 200,
+              "maximum": 3840
+            }
+          },
+          {
+            "name": "colour",
+            "in": "query",
+            "description": "A colour set, or grey for 16 greys (e-ink)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sandal",
+                "turmeric",
+                "leaf",
+                "indigo",
+                "dusk",
+                "palm",
+                "kumkum",
+                "night",
+                "grey"
+              ]
+            }
+          },
+          {
+            "name": "background",
+            "in": "query",
+            "description": "The art",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "mandala",
+                "gopuram",
+                "sandal",
+                "hills",
+                "peacock",
+                "lotus",
+                "valluvar",
+                "contour",
+                "kolam",
+                "pond",
+                "lamp",
+                "shapes",
+                "mango",
+                "kumkum",
+                "palmyra",
+                "flora",
+                "letters",
+                "vine",
+                "rings",
+                "twins"
+              ]
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "description": "1 to save the file instead of showing it",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The picture",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters"
+          },
+          "429": {
+            "description": "More than 100 in an hour"
+          },
+          "503": {
+            "description": "Too many pictures are being drawn"
           }
         }
       }
@@ -123,7 +464,14 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "The original Tamil couplet lines"
+                "description": "The Tamil couplet lines, with words split for easy reading"
+              },
+              "tamil_traditional": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The Tamil couplet lines in traditional spelling, with words joined and divided at the metrical feet"
               },
               "tamil_explanation": {
                 "type": "string",
@@ -150,6 +498,10 @@
                         },
                         "year": {
                           "type": "integer"
+                        },
+                        "translator_id": {
+                          "type": "string",
+                          "description": "Translator id, as listed by /api/translators"
                         }
                       }
                     }

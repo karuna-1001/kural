@@ -1,0 +1,76 @@
+const request = require('./request');
+const { kuralOn } = require('../src/preview/draw');
+
+const get = (query) => request.get(`/api/wallpaper${query}`);
+const shape = ({ body }) => ({ width: body.readUInt32BE(16), height: body.readUInt32BE(20), bits: body[24], greys: body[25] === 0 });
+
+describe('GET /api/wallpaper', () => {
+  test('gives the kural of the day in India, until midnight there', async () => {
+    const res = await get('');
+    const [year, month, date] = new Date(Date.now() + 5.5 * 36e5).toISOString().split(/[-T]/).map(Number);
+    expect([res.status, res.type]).toEqual([200, 'image/png']);
+    expect(res.headers['content-disposition']).toBe(`inline; filename="kural-${kuralOn(year, month - 1, date)}-1920x1080.png"`);
+    expect(+res.headers['cache-control'].match(/max-age=(\d+)/)[1]).toBeLessThanOrEqual(86400);
+  });
+
+  test('gives a kural in the size, background and colours asked for', async () => {
+    const res = await get('?kural=33&size=phone&background=lotus&colour=indigo&download=1');
+    expect(shape(res)).toEqual({ width: 1170, height: 2532, bits: 8, greys: false });
+    expect(res.headers['content-disposition']).toBe('attachment; filename="kural-33-1170x2532-indigo.png"');
+    expect(res.body.length).toBeLessThan(400000);
+  });
+
+  test('gives sixteen greys, 4 bits each, also in an odd width', async () => {
+    expect(shape(await get('?kural=1&width=601&height=800&colour=grey'))).toEqual({ width: 601, height: 800, bits: 4, greys: true });
+  });
+
+  test('a random kural is not kept by browsers', async () => {
+    const res = await get('?kural=random&width=300&height=300');
+    expect([res.status, res.headers['cache-control']]).toEqual([200, 'no-store']);
+  });
+
+  test.each(['kural=0', 'kural=1331', 'kural=x', 'kural=1&kural=2', 'size=huge', 'width=500', 'size=phone&width=500&height=500', 'width=100&height=100',
+    'width=3841&height=2000', 'width=3000&height=3000', 'width=2000&height=300', 'colour=pink', 'background=cat', 'colour=grey&colour=leaf'
+  ])('refuses %s', async (query) => {
+    const res = await get(`?${query}`);
+    expect([res.status, res.body.error]).toEqual([400, 'Validation failed']);
+  });
+
+  test('in a rush, equal pictures are drawn once and the rest wait or are turned away', async () => {
+    const same = await Promise.all(Array.from({ length: 10 }, () => get('?kural=7&width=400&height=400')));
+    expect(same.every(res => res.status === 200)).toBe(true);
+    const { pictureOf } = require('../src/preview/pictures');
+    const drawing = { lines: ['அறம்'], label: [], width: 300, height: 300 };
+    const many = await Promise.allSettled(Array.from({ length: 70 }, (_, seed) => pictureOf({ ...drawing, seed })));
+    const refused = many.filter(r => r.status === 'rejected');
+    expect(refused).toHaveLength(9); // one is drawn and 60 wait
+    expect(refused.every(r => r.reason.status === 503)).toBe(true);
+    expect(await pictureOf({ ...drawing, seed: 99 })).toBeInstanceOf(Buffer); // and it goes on afterwards
+  });
+});
+
+test('when the drawing process stops, only the picture being drawn is lost', async () => {
+  const childProcess = require('child_process');
+  const helpers = [], { fork } = childProcess;
+  childProcess.fork = (...args) => helpers[helpers.push(fork(...args)) - 1];
+  let pictures;
+  jest.isolateModules(() => { pictures = require('../src/preview/pictures'); });
+  const drawing = { lines: ['பொருள்'], label: [], seed: 1, width: 300 };
+  const lost = expect(pictures.pictureOf({ ...drawing, height: 300 })).rejects.toThrow('could not be drawn');
+  const next = pictures.pictureOf({ ...drawing, height: 301 }); // waits for the first
+  await new Promise(done => setImmediate(done));
+  helpers[0].kill('SIGKILL');
+  await lost;
+  expect(await next).toBeInstanceOf(Buffer);
+  expect(helpers).toHaveLength(2);
+  childProcess.fork = fork;
+});
+
+test('the API documentation lists every size, colour and background', () => {
+  const { arts, sizes, tints } = require('../src/preview/draw');
+  const { parameters } = require('../src/swagger.json').paths['/api/wallpaper'].get;
+  const listed = (name) => parameters.find(p => p.name === name).schema.enum;
+  expect(listed('size')).toEqual(Object.keys(sizes));
+  expect(listed('colour')).toEqual([...tints, 'grey']);
+  expect(listed('background')).toEqual(arts);
+});

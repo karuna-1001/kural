@@ -43,21 +43,24 @@ let divisionsData;
 let sectionsData;
 let chaptersData;
 let coupletsData;
+let traditionalData;
 let translationsData = {};
 let translatorsMetadata = [];
 
 async function loadMetadata() {
-  const [divisionsFile, sectionsFile, chaptersFile, coupletsFile] = await Promise.all([
+  const [divisionsFile, sectionsFile, chaptersFile, coupletsFile, traditionalFile] = await Promise.all([
     fs.readFile(path.join(DATA_DIR, 'divisions.yml'), 'utf8'),
     fs.readFile(path.join(DATA_DIR, 'sections.yml'), 'utf8'),
     fs.readFile(path.join(DATA_DIR, 'chapters.yml'), 'utf8'),
-    fs.readFile(path.join(DATA_DIR, 'couplets.yml'), 'utf8')
+    fs.readFile(path.join(DATA_DIR, 'couplets.yml'), 'utf8'),
+    fs.readFile(path.join(DATA_DIR, 'couplets-traditional.yml'), 'utf8')
   ]);
 
   divisionsData = yaml.load(divisionsFile).divisions;
   sectionsData = yaml.load(sectionsFile).sections;
   chaptersData = yaml.load(chaptersFile).chapters;
   coupletsData = yaml.load(coupletsFile).couplets;
+  traditionalData = yaml.load(traditionalFile).couplets;
 
   console.log('Loaded divisions, sections, chapters, and couplets metadata');
   console.log(`Total couplets loaded: ${Object.keys(coupletsData).length}`);
@@ -118,11 +121,14 @@ async function loadTranslations() {
 
 async function processCouplet(coupletNumber, coupletLines) {
   try {
-    console.log(`Processing couplet ${coupletNumber}`);
-
     // Validate couplet data (should be array of 2 lines)
     if (!Array.isArray(coupletLines) || coupletLines.length !== 2) {
       throw new Error(`Invalid couplet data for ${coupletNumber}: Expected array of 2 lines`);
+    }
+
+    const traditionalLines = traditionalData[coupletNumber];
+    if (!Array.isArray(traditionalLines) || traditionalLines.length !== 2) {
+      throw new Error(`Invalid traditional text for ${coupletNumber}: Expected array of 2 lines`);
     }
 
     // Find which chapter this couplet belongs to by checking couplet_range
@@ -157,6 +163,7 @@ async function processCouplet(coupletNumber, coupletLines) {
 
         if (lang === 'ta') {
           tamilInterpretations.push({
+            translator_id: translatorId,
             text: coupletTranslation.text,
             author: translatorData.translator.name,
             year: translatorData.translator.year
@@ -167,6 +174,7 @@ async function processCouplet(coupletNumber, coupletLines) {
           }
 
           translations[lang].push({
+            translator_id: translatorId,
             text: coupletTranslation.text,
             explanation: coupletTranslation.explanation || '',
             author: translatorData.translator.name,
@@ -179,6 +187,7 @@ async function processCouplet(coupletNumber, coupletLines) {
     const enrichedCouplet = {
       number: parseInt(coupletNumber),
       tamil: coupletLines,
+      tamil_traditional: traditionalLines,
       division: {
         number: divisionNumber,
         ...divisionData

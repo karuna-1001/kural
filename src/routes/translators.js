@@ -1,27 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const Datastore = require('nedb');
-const path = require('path');
+const db = require('../db');
 const { validateLanguage } = require('../middleware/validators');
-
-// Monkey patch for Node.js >= 15
-const util = require('util');
-if (!util.isDate && typeof util.types?.isDate === 'function') {
-  util.isDate = util.types.isDate;
-}
-
-const dbPath = path.join(__dirname, '../../data/thirukkural.db');
-const db = new Datastore({
-  filename: dbPath,
-  autoload: true,
-  serialize: (obj) => JSON.stringify(obj, (key, value) =>
-    value instanceof Date ? value.toISOString() : value
-  ),
-  deserialize: (str) => JSON.parse(str, (key, value) =>
-    typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z$/.test(value)
-      ? new Date(value) : value
-  )
-});
 
 // Get all available translators
 router.get('/', validateLanguage, async (req, res, next) => {
@@ -46,7 +26,7 @@ router.get('/', validateLanguage, async (req, res, next) => {
         Object.entries(couplet.translations).forEach(([language, translations]) => {
           translations.forEach(translation => {
             if (translation.author) {
-              const id = translation.author.toLowerCase().replace(/[^a-z0-9]/g, '');
+              const id = translation.translator_id;
               if (!translatorsMap[language].has(id)) {
                 translatorsMap[language].set(id, {
                   id: id,
@@ -64,7 +44,7 @@ router.get('/', validateLanguage, async (req, res, next) => {
       if (couplet.tamil_interpretations) {
         couplet.tamil_interpretations.forEach(interpretation => {
           if (interpretation.author) {
-            const id = interpretation.author.toLowerCase().replace(/[^a-z0-9]/g, '');
+            const id = interpretation.translator_id;
             if (!translatorsMap.ta.has(id)) {
               translatorsMap.ta.set(id, {
                 id: id,

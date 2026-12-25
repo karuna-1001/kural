@@ -91,7 +91,7 @@ curl https://thirukkural-api.onrender.com/api/couplets/search?section=1
 curl https://thirukkural-api.onrender.com/api/couplets/search?chapter=1
 ```
 
-Rate Limit: 100 requests per hour per IP address.
+Rate Limit: 1000 requests per hour per IP address.
 
 ## Getting Started
 
@@ -124,6 +124,52 @@ The server will start on http://localhost:3000
 
 Visit http://localhost:3000/api-docs to view the Swagger documentation.
 
+## Website
+
+The same server also serves a website at `/` for reading and searching the kurals. It is plain
+HTML, CSS and JavaScript in `web/`, with no build step, and it gets everything from the API
+below. The interface is in Tamil, with a switch to
+English at the top; its text is in `web/messages/`. The kurals stay in Tamil in both.
+
+| Address | Page |
+|---|---|
+| `/` | Kural of the day, with the rest of its chapter |
+| `/kural/{number}` | One kural, with the rest of its chapter |
+| `/adhikaram/{number}` | The ten kurals of a chapter |
+| `/search?q=` | Search results |
+| `/wallpaper/{number}` | One kural filling the screen. `/wallpaper` picks one at random |
+| `/wallpaper/adhikaram/{number}` | The ten kurals of a chapter filling the screen |
+
+The header has a theme for the website: as the device is, light, dark, palm leaf or midnight.
+
+The wallpaper art is drawn in `web/wallpapers.js`; its colour sets and places are in
+`web/wallpaper.css`. Each kural's number picks one of 640 mixes of art, colours and place, so a
+kural looks the same to everyone. The palette button gives another background, colours, lettering
+layout and typeface, and sets those four to “any” in the settings.
+The buttons on the wallpaper go to the kural before, the one after or a random one, give a new look,
+share, and fill the window or screen. The settings, under the gear, switch between one
+kural and its whole chapter, and choose the background, colours, typeface, text shadow, lettering
+layout and e-ink greys. Parimelazhagar's commentary and the 1886 English translations can be shown
+under the kural, or G.U. Pope's English verse in large letters with the Tamil kural under it.
+
+When a link is shared, WhatsApp and others show the kural's wallpaper with its title. The server
+draws that picture at `/preview/kural/{number}.png` and `/preview/adhikaram/{number}.png`
+(`src/preview/draw.js`), from the same art and colours, with `@resvg/resvg-js`. That runs in a process of its
+own, because it can crash. Its font, Anek Tamil,
+is under the SIL Open Font License (`src/preview/OFL.txt`).
+
+In the share window, pick a screen size or drag the corner of the preview to set the picture's
+width and height.
+
+The share button saves or shares what is on screen at a chosen size: one kural, a chapter's ten
+kurals on one page, or the ten on separate pages. Files are PNG, PDF or PowerPoint, and
+`web/export.js` makes them in the browser, without a library.
+
+The kural of the day follows the reader's own date and is the same for everyone on that date. The
+site can be added to a phone's home screen (`web/manifest.webmanifest`), and `web/sw.js` keeps the
+pages, fonts, the coming week's kurals and every chapter already read for use without internet.
+Both need HTTPS, except on localhost.
+
 ## API Endpoints
 
 ### 1. Get All Couplets
@@ -143,12 +189,38 @@ Returns detailed information about a specific couplet (1-1330).
 GET /api/couplets/search
 ```
 Search couplets with multiple filter options:
-- `q`: Search term in text/translations
+- `q`: Search term in the text, chapter names or translations
+- `in`: `verse` searches only the kurals and chapter names; `all` (default) also searches translations and commentaries
 - `division`: Filter by division number (1-3)
 - `section`: Filter by section number (1-9)
 - `chapter`: Filter by chapter number (1-133)
 - `page`: Page number for pagination
 - `limit`: Results per page (max 100)
+
+### 4. Get All Chapters
+```http
+GET /api/chapters
+```
+Returns the 3 divisions with their sections and 133 chapters nested inside.
+
+### 5. Get a Wallpaper
+```http
+GET /api/wallpaper?kural=today&size=phone&colour=indigo
+```
+Returns a PNG picture of a kural, without any of the website's extra texts.
+
+| Parameter | Values |
+|---|---|
+| `kural` | `today` (default; the date is India's), `random`, or a number from 1 to 1330 |
+| `size` | `computer` (default), `laptop`, `ultrawide`, `large`, `phone`, `tablet`, `kindle`, `story`, `square`, `tall`, `wide` |
+| `width`, `height` | A size of your own, instead of `size`: 200 to 3840 pixels a side |
+| `colour` | `sandal`, `turmeric`, `leaf`, `indigo`, `dusk`, `palm`, `kumkum`, `night`, or `grey` for 16 greys (e-ink) |
+| `background` | Any art of the website, such as `lotus` or `gopuram`. The full list is in `/api-docs` |
+| `download` | `1` to save the file instead of showing it |
+
+Without `colour` or `background`, the kural has the same look as on the website. Pictures have at most 256
+colours, which keeps most of them under 200 KB. Each is drawn once and kept in memory while there is room; browsers may
+keep it too, except a random one. Each visitor can ask for 100 an hour. When too many are being drawn, the answer is 503.
 
 ## Data Structure
 
@@ -159,6 +231,10 @@ Search couplets with multiple filter options:
   "tamil": [
     "அகர முதல எழுத்தெல்லாம் ஆதி",
     "பகவன் முதற்றே உலகு"
+  ],
+  "tamil_traditional": [
+    "அகர முதல வெழுத்தெல்லா மாதி",
+    "பகவன் முதற்றே யுலகு"
   ],
   "tamil_explanation": "string",
   "division": {
