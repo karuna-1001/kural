@@ -65,6 +65,11 @@
     "drewlazarus": "English meaning"
   },
   "anotherKural": "Another kural",
+  "anotherAdhikaram": "Another adhikaram",
+  "previous": "previous",
+  "next": "next",
+  "shadow": "Text shadow",
+  "shadows": { "none": "None", "soft": "Soft", "solid": "Solid", "glow": "Glow" },
   "fullScreen": "Full screen",
   "close": "Close",
   "home": "Home",

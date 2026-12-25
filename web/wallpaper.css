@@ -20,6 +20,7 @@
 .wall .verse span + span { color: var(--second); }
 .wall h1 { margin: 0; font: 700 clamp(1.1rem, 2cqw, 2rem)/1.5 var(--kural); color: var(--label, var(--field)); }
 .wall h1 span { display: block; font-weight: 500; }
+.wall h1 .part { font-size: .85em; font-weight: 400; }
 
 /* The colour sets. --wall is the ground, --first and --second a darker and a lighter shade for the
    two lines, --field the label, --line-art the patterns; the rest colour the flowers and the sky */
@@ -38,6 +39,13 @@
 [data-font="baloo"] { --kural: "Baloo Thambi 2", sans-serif; }
 [data-font="arima"] { --kural: "Arima", sans-serif; }
 [data-font="kavivanar"] { --kural: "Kavivanar", cursive; }
+
+/* Shadows to choose for the kural's words: a soft one, a printed one, or a glow. Not on e-ink */
+[data-shadow="soft"] { --cast: 0 .05em .14em rgb(0 0 0 / .42); }
+[data-shadow="solid"] { --cast: .055em .055em 0 color-mix(in srgb, var(--shade, var(--line-art)) 55%, var(--wall)); }
+[data-shadow="glow"] { --cast: 0 0 .1em #fff, 0 0 .4em #fff, 0 0 .7em var(--sun); }
+[data-shadow="glow"]:is([data-tint="kumkum"], [data-tint="night"]) { --cast: 0 0 .25em var(--shade), 0 0 .5em var(--sun); }
+:is(.verse, .poster .row, .couplets p, .decade h1) { text-shadow: var(--cast, none); }
 
 /* Added commentary and translations, on a soft patch of the ground so the art stays behind them.
    --patch is the ground as it looks with paper grain or a gradient on it */
@@ -304,7 +312,7 @@
 [data-bg="letters"] { --text: "Anek Tamil", "Noto Sans Tamil", "Noto Serif Tamil", "Arima", "Baloo Thambi 2", "Catamaran", "Kavivanar"; --pop: color-mix(in srgb, var(--bloom) 80%, var(--first)); }
 .wall[data-bg="letters"] { align-items: center; gap: 2cqh; padding: 5cqh 6cqw; }
 [data-bg="letters"] h1 { text-align: center; }
-[data-bg="letters"] h1 span { display: inline; margin-inline-start: .8em; }
+[data-bg="letters"] h1 span { display: inline-block; margin-inline-start: .8em; }
 .poster {
   position: relative; z-index: 1; margin: 0; width: 70cqw; height: calc(78cqh * var(--fit, 1)); flex: none;
   display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; white-space: nowrap; color: var(--first);
@@ -324,7 +332,7 @@
 .corner.c1 { left: 1cqh; top: 1cqh; }
 .corner.c2 { right: 1cqh; bottom: 1cqh; }
 .wall[data-bg="letters"].detailed { display: grid; grid-template: minmax(0, 1fr) / auto 1fr; align-items: center; gap: 4cqw; padding: 6cqh 5cqw; }
-.detailed .poster { width: 46cqw; height: 84cqh; }
+.detailed .poster { width: 46cqw; height: calc(84cqh * var(--fit, 1)); }
 [data-bg="letters"].detailed h1 { text-align: start; }
 
 /* Mirrored. The label moves to the side the art has left */
@@ -423,6 +431,7 @@
   .detailed .scene :is(.mangoes.two, .creeper.one) { height: 11cqh; }
   .poster { width: 88cqw; height: calc(76cqh * var(--fit, 1)); }
   .corner { width: 26cqw; }
+  .wall[data-bg="letters"] h1 .part { display: block; margin: 0; }
   .wall[data-bg="letters"].detailed { display: flex; gap: 2cqh; }
   .detailed .poster { width: 88cqw; height: calc(52cqh * var(--fit, 1)); }
   .pulli.k1 { height: min(56cqh, 104cqw); right: -24cqw; bottom: -10cqh; }
@@ -447,7 +456,7 @@
 .decade.decade h1 { text-align: start; font-size: calc(min(3.6cqw, 6.5cqh) * var(--fit, 1)); line-height: 1.35; color: var(--first); }
 .decade .about::before { inset: 0 -1rem; }
 .detailed h1 { position: relative; z-index: 1; }
-.decade h1 span { font-size: .55em; color: var(--label, var(--field)); }
+.decade.decade h1 span { font-size: .55em; color: var(--label, var(--field)); }
 .couplets {
   position: relative; z-index: 1; isolation: isolate; display: grid; grid: repeat(5, auto) / auto-flow max-content; justify-content: start; gap: 2.4cqh 3.5cqw; max-width: 100%;
   font: 600 var(--size)/1.5 var(--kural); font-stretch: 85%; white-space: nowrap; color: var(--first);
@@ -492,6 +501,7 @@
     .wash { display: none; }
   }
   .wall:not([data-bg="valluvar"])::before { content: none; }
+  .wall { --cast: none; }
   /* A rim of the ground keeps the letters clear of the line art */
   .verse, h1 { -webkit-text-stroke: .2em var(--wall); paint-order: stroke fill; }
   .extras cite { opacity: 1; }

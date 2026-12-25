@@ -108,7 +108,7 @@ const paalButtons = (divisions, selected, withAll) => `<div class="paals" role="
 
 const notice = (...lines) => `<div class="notice wrap">${lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>`;
 
-/* ---------- Pages: each returns { title, html, ready } ---------- */
+/* ---------- Pages: each returns { title, html, ready }, and the reader its settings for the top of the page ---------- */
 
 // The reader: a chapter's ten kurals beside the selected one
 async function readerPage(number, { heading, title, ten = false } = {}) {
@@ -122,6 +122,7 @@ async function readerPage(number, { heading, title, ten = false } = {}) {
   return {
     title: title || (ten ? `${t.adhikaram} ${chapterNumber}: ${nameOf(kural.chapter)}` : `${t.kural} ${number}: ${kural.tamil[0]}`),
     layout: 'reader',
+    settings: settingsHtml(ten),
     html: `<div class="pick" data-paal="${kural.division.number}">
         ${paalButtons(divisions, paal.number)}
         <select aria-label="${t.adhikaram}">${paal.sections.map(sec =>
@@ -271,6 +272,8 @@ const chosenGrey = () => greys.find(g => g === localStorage.getItem('grey')) || 
 // The typefaces are named in wallpaper.css, and loaded only when one is on screen
 const fonts = ['anek', 'serif', 'catamaran', 'baloo', 'arima', 'kavivanar'];
 const chosenFont = () => fonts.find(f => f === localStorage.getItem('font')) || fonts[0];
+const shadows = ['none', 'soft', 'solid', 'glow'];
+const chosenShadow = () => shadows.find(s => s === localStorage.getItem('shadow')) || shadows[0];
 const chosenExtras = () => (localStorage.getItem('extras') || '').split(' ');
 
 // Parimelazhagar's commentary reads "words of the kural = meaning; words = meaning"
@@ -284,12 +287,16 @@ function extrasHtml(kural) {
   }).join('');
 }
 
+const BAR = 56; // the height of the buttons on the wallpaper
 // Shrinks the wallpaper's text until all of it fits inside the padding. If it would get too
 // small to read, as on a phone held sideways, the text scrolls instead
 function fitWall(wall) {
   const art = wall.querySelector('.art'), ten = wall.querySelector('.couplets');
   const first = wall.querySelector('.scene').nextElementSibling, last = wall.lastElementChild;
   wall.classList.remove('long');
+  wall.style.paddingTop = '';
+  // On the page, the text starts below the row of buttons. A saved picture has none
+  if (!wall.closest('.shot') && parseFloat(getComputedStyle(wall).paddingTop) < BAR) wall.style.paddingTop = `${BAR}px`;
   const { paddingTop, paddingBottom } = getComputedStyle(wall);
   const top = parseFloat(paddingTop) - 1, bottom = wall.clientHeight - parseFloat(paddingBottom) + 1;
   const tooWide = () => {
@@ -330,31 +337,33 @@ const icons = {
   shuffle: icon('<path d="M12 3a9 9 0 1 0 0 18c1.7 0 2.2-1.2 1.5-2.5-.8-1.5.2-3 1.9-3H18a3 3 0 0 0 3-3C21 7 17 3 12 3z"/><circle cx="7.5" cy="11.5" r=".6"/><circle cx="11" cy="7.5" r=".6"/><circle cx="15.7" cy="8.7" r=".6"/>'),
   close: icon('<path d="M5 5l14 14M19 5L5 19"/>')
 };
-const iconLink = (name, href, label, enabled = true, extra = '', text = '') => enabled
-  ? `<a class="icon" href="${href}" title="${label}" aria-label="${label}" ${extra}>${icons[name]}${text}</a>`
+const iconLink = (name, href, label, enabled = true, extra = '') => enabled
+  ? `<a class="icon" href="${href}" title="${label}" aria-label="${label}" ${extra}>${icons[name]}</a>`
   : `<span class="icon" aria-hidden="true">${icons[name]}</span>`;
-const iconButton = (name, label, data, text = '') =>
-  `<button type="button" class="icon" title="${label}" aria-label="${label}" ${data}>${icons[name]}${text}</button>`;
+const iconButton = (name, label, data) =>
+  `<button type="button" class="icon" title="${label}" aria-label="${label}" ${data}>${icons[name]}</button>`;
+
+// A setting is a list between two buttons that go to the choice before or after
+function pickerHtml(name, label, names, options, chosen, className = '') {
+  const step = (by, icon, text) => iconButton(icon, `${label}: ${text}`, `data-step="${by}"`);
+  return `<div class="picker ${className}"><label for="set-${name}">${label}</label><select id="set-${name}" name="${name}">${options.map(id =>
+    `<option value="${id}"${id === chosen ? ' selected' : ''}>${names[id]}</option>`).join('')}</select>${step(-1, 'prev', t.previous)}${step(1, 'next', t.next)}</div>`;
+}
 
 function settingsHtml(ten) {
-  const option = (type, name, value, label, checked) =>
-    `<label><input type="${type}" name="${name}" value="${value}"${checked ? ' checked' : ''}><span>${label}</span></label>`;
   const chosen = chosenExtras();
+  const tick = (name, value, label, checked) =>
+    `<label><input type="checkbox" name="${name}" value="${value}"${checked ? ' checked' : ''}><span>${label}</span></label>`;
   return `<details class="settings"><summary class="icon" title="${t.settings}" aria-label="${t.settings}">${icons.gear}</summary><form>
-    <fieldset><legend>${t.view}</legend>${option('radio', 'view', 'one', t.kural, !ten)}${option('radio', 'view', 'ten', t.adhikaram, ten)}</fieldset>
-    <fieldset><legend>${t.background}</legend>${['random', ...wallpapers.map(w => w.id)].map(id =>
-      option('radio', 'background', id, t.backgrounds[id], id === (chosenArt() || 'random'))).join('')}</fieldset>
-    <fieldset class="layouts"><legend>${t.layout}</legend>${['random', ...layouts].map(id =>
-      option('radio', 'layout', id, t.layouts[id], id === (chosenLayout() || 'random'))).join('')}</fieldset>
-    <fieldset class="tints"><legend>${t.colours}</legend>${['random', ...tints].map(id =>
-      `<input type="radio" name="tint" value="${id}" data-tint="${id}" title="${t.tints[id]}" aria-label="${t.tints[id]}"${id === (chosenTint() || 'random') ? ' checked' : ''}>`).join('')}</fieldset>
-    <fieldset class="fonts"><legend>${t.font}</legend>${fonts.map(f =>
-      option('radio', 'font', f, `<span data-font="${f}">${t.fonts[f]}</span>`, f === chosenFont())).join('')}</fieldset>
-    <fieldset class="greys"><legend>${t.eink}</legend>${['colour', ...greys].map(g =>
-      option('radio', 'grey', g, g === 'colour' ? t.colour : g, g === chosenGrey())).join('')}</fieldset>
-    ${ten ? '' : `<fieldset class="one"><legend>${t.explanation}</legend>${extras.map(({ id }) =>
-      option('checkbox', 'extras', id, t.extras[id], chosen.includes(id))).join('')}</fieldset>`}
-    <fieldset class="switch">${option('checkbox', 'form', 'traditional', t.traditional, form === 'traditional')}</fieldset></form></details>`;
+    ${pickerHtml('view', t.view, { one: t.kural, ten: t.adhikaram }, ['one', 'ten'], ten ? 'ten' : 'one')}
+    ${pickerHtml('background', t.background, t.backgrounds, ['random', ...wallpapers.map(w => w.id)], chosenArt() || 'random')}
+    ${pickerHtml('layout', t.layout, t.layouts, ['random', ...layouts], chosenLayout() || 'random', 'layouts')}
+    ${pickerHtml('tint', t.colours, t.tints, ['random', ...tints], chosenTint() || 'random')}
+    ${pickerHtml('font', t.font, t.fonts, fonts, chosenFont())}
+    ${pickerHtml('shadow', t.shadow, t.shadows, shadows, chosenShadow(), 'shadows')}
+    ${pickerHtml('grey', t.eink, { colour: t.colour, 2: '2', 4: '4', 16: '16' }, ['colour', ...greys], chosenGrey())}
+    ${ten ? '' : `<fieldset><legend>${t.explanation}</legend>${extras.map(({ id }) => tick('extras', id, t.extras[id], chosen.includes(id))).join('')}</fieldset>`}
+    <fieldset class="switch">${tick('form', 'traditional', t.traditional, form === 'traditional')}</fieldset></form></details>`;
 }
 
 // What a wallpaper shows: one kural with the added texts, or a chapter's ten kurals
@@ -362,19 +371,20 @@ function wallHtml(subject, { art, tint, flip, alt, layout }) {
   // In a few greys the second arrangement leaves no clear place for ten kurals, nor these for one
   if (chosenGrey() !== 'colour' && (!subject.kural || ['mandala', 'lotus', 'pond', 'peacock'].includes(art))) alt = false;
   const { kurals, kural = kurals[0] } = subject;
-  const { chapter, division } = kural;
+  const { chapter, section, division } = kural;
+  const part = `<span class="part">${t.paals[division.number]}, ${esc(nameOf(section))}</span>`;
   let className = 'wall', content;
   if (subject.kural) {
     const added = extrasHtml(kural);
     if (added) className += ' detailed';
     content = `${art === 'letters' ? `<p class="poster" lang="ta" data-layout="${layout}" data-lines="${esc(JSON.stringify(linesOf(kural)))}"></p>` : `<p class="verse" lang="ta">${verse(linesOf(kural))}</p>`}
-      <div class="about"><h1>${subject.heading || `${t.siteName} ${kural.number}`}<span>${subject.heading ? `${t.kural} ${kural.number}, ` : ''}${esc(nameOf(chapter))}</span></h1><div class="extras">${added}</div></div>`;
+      <div class="about"><h1>${subject.heading || `${t.siteName} ${kural.number}`}<span>${subject.heading ? `${t.kural} ${kural.number}, ` : ''}${esc(nameOf(chapter))}</span>${part}</h1><div class="extras">${added}</div></div>`;
   } else {
     className += ' decade';
-    content = `<div class="about"><h1>${esc(nameOf(chapter))}<span>${t.siteName} ${kurals[0].number}–${kurals.at(-1).number}</span></h1></div>
+    content = `<div class="about"><h1>${esc(nameOf(chapter))}<span>${t.siteName} ${kurals[0].number}–${kurals.at(-1).number}</span>${part}</h1></div>
       <ol class="couplets" lang="ta">${kurals.map(k => `<li><b>${k.number}</b><p>${verse(linesOf(k))}</p></li>`).join('')}</ol>`;
   }
-  return `<div class="${className}" data-bg="${art}" data-tint="${tint}"${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${chosenFont()}">
+  return `<div class="${className}" data-bg="${art}" data-tint="${tint}"${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${chosenFont()}" data-shadow="${chosenShadow()}">
     <div class="scene">${wallpapers.find(w => w.id === art).draw()}</div>${content}</div>`;
 }
 
@@ -384,19 +394,18 @@ function viewHtml(subject, filled) {
   const number = kural ? kural.number : kurals[0].chapter.number;
   const last = kural ? TOTAL : TOTAL / PER_CHAPTER;
   const page = kural ? '/kural' : '/adhikaram', filledPage = kural ? '/wallpaper' : '/wallpaper/adhikaram';
-  const base = filled ? filledPage : page;
+  const base = filled ? filledPage : page, look = lookFor(seedOf(subject));
   return `<section class="view" data-grey="${chosenGrey()}">
-    <div class="stage">${wallHtml(subject, lookFor(seedOf(subject)))}</div>
-    <div class="controls">
+    <div class="stage">${wallHtml(subject, look)}</div>
+    <div class="controls" data-tint="${look.tint}">
       ${iconLink('prev', `${base}/${number - 1}`, kural ? t.previousKural : t.previousAdhikaram, number > 1, 'rel="prev"')}
       ${iconLink('next', `${base}/${number + 1}`, kural ? t.nextKural : t.nextAdhikaram, number < last, 'rel="next"')}
-      ${filled && kural ? iconLink('random', '/wallpaper', t.anotherKural) : ''}
+      ${iconLink('random', `${base}/${Math.floor(Math.random() * last) + 1}`, kural ? t.anotherKural : t.anotherAdhikaram)}
       ${iconButton('shuffle', t.newLook, 'data-shuffle')}
       ${iconButton('share', t.shareOrSave, 'data-share')}
-      ${settingsHtml(!kural)}
-      ${filled ? '' : iconLink('fill', `${filledPage}/${number}`, t.fillScreen, true, '', `<span>${t.fillScreen}</span>`)}
-      ${document.fullscreenEnabled ? iconButton('full', t.fullScreen, 'data-full', filled ? '' : `<span>${t.fullScreen}</span>`) : ''}
-      ${filled ? iconLink('close', `${page}/${number}`, t.close, true, 'data-close') : ''}
+      ${filled ? '' : iconLink('fill', `${filledPage}/${number}`, t.fillScreen)}
+      ${document.fullscreenEnabled ? iconButton('full', t.fullScreen, 'data-full') : ''}
+      ${filled ? settingsHtml(!kural) + iconLink('close', `${page}/${number}`, t.close, true, 'data-close') : ''}
     </div></section>`;
 }
 
@@ -406,6 +415,7 @@ function wireView(subject) {
   let seed = seedOf(subject), look = lookFor(seed);
   const redraw = () => {
     stage.innerHTML = wallHtml(subject, look);
+    view.querySelector('.controls').dataset.tint = look.tint;
     fitWall(stage.firstElementChild);
   };
   fitWall(stage.firstElementChild);
@@ -415,15 +425,26 @@ function wireView(subject) {
 
   const { kurals, kural } = subject;
   if (kural) lastKural = kural.number;
-  view.querySelector('.settings form').addEventListener('change', async ({ target, currentTarget }) => {
+  const settingsForm = document.querySelector('.settings form');
+  settingsForm.addEventListener('click', ({ target }) => {
+    const button = target.closest('[data-step]');
+    if (!button) return;
+    // “Any” is left for what comes before or after the look on show, so that every press changes something
+    const list = button.parentElement.querySelector('select');
+    const choices = [...list.options].map(o => o.value).filter(value => value !== 'random');
+    const shown = list.value === 'random' ? look[{ background: 'art' }[list.name] || list.name] : list.value;
+    list.value = choices[(choices.indexOf(shown) + +button.dataset.step + choices.length) % choices.length];
+    list.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  settingsForm.addEventListener('change', async ({ target, currentTarget }) => {
     if (target.name === 'view') {
       const number = target.value === 'ten' ? kurals[0].chapter.number : (kurals.find(k => k.number === lastKural) || kurals[0]).number;
       const filled = document.body.classList.contains('filled');
       await go(`${filled ? '/wallpaper' : ''}${target.value === 'ten' ? '/adhikaram' : filled ? '' : '/kural'}/${number}`);
-      const settings = main.querySelector('.settings');
+      const settings = document.querySelector('.settings');
       if (settings) {
         settings.open = true;
-        settings.querySelector('[name="view"]:checked').focus();
+        settings.querySelector('[name="view"]').focus();
       }
       return;
     }
@@ -683,6 +704,7 @@ async function show({ keepScroll = false } = {}) {
 
   document.title = page.title === t.siteName ? t.siteName : `${page.title} | ${t.siteName}`;
   main.innerHTML = page.html;
+  document.querySelector('.gear').innerHTML = page.settings || '';
   document.body.className = page.layout || '';
   if (page.layout !== 'filled' && document.fullscreenElement) document.exitFullscreen();
   page.ready?.();
@@ -711,6 +733,7 @@ function drawFrame() {
   document.body.insertAdjacentHTML('beforeend', `<svg class="sr" aria-hidden="true">${greys.map(greyFilter).join('')}</svg><div class="workshop" aria-hidden="true"></div>`);
   document.querySelector('.top').innerHTML = `<a class="name" href="/">${t.siteName}</a>
     ${language === 'en' ? '<button type="button" class="language" lang="ta">தமிழ்</button>' : '<button type="button" class="language" lang="en">English</button>'}
+    <div class="gear"></div>
     <form class="search" role="search" action="/search">
       <input type="search" name="q" maxlength="100" autocomplete="off" aria-label="${t.searchLabel}" placeholder="${t.searchPlaceholder}">
       <button>${t.searchButton}</button></form>
@@ -751,14 +774,14 @@ document.addEventListener('keydown', (event) => {
 // Escape closes the settings, or else the filled view. So does clicking outside the settings
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
-  const settings = main.querySelector('.settings[open]');
+  const settings = document.querySelector('.settings[open]');
   if (settings) {
     settings.open = false;
     settings.querySelector('summary').focus();
   } else main.querySelector('[data-close]')?.click();
 });
 document.addEventListener('pointerdown', ({ target }) => {
-  const settings = main.querySelector('.settings[open]');
+  const settings = document.querySelector('.settings[open]');
   if (settings && !settings.contains(target)) settings.open = false;
 });
 

@@ -65,6 +65,11 @@
     "drewlazarus": "ஆங்கிலப் பொருள்"
   },
   "anotherKural": "வேறு குறள்",
+  "anotherAdhikaram": "வேறு அதிகாரம்",
+  "previous": "முந்தையது",
+  "next": "அடுத்தது",
+  "shadow": "எழுத்து நிழல்",
+  "shadows": { "none": "இல்லை", "soft": "மென்மை", "solid": "அழுத்தம்", "glow": "ஒளிர்வு" },
   "fullScreen": "முழுத்திரை",
   "close": "மூடு",
   "home": "முகப்பு",

@@ -16,6 +16,8 @@ const findKural = (number) => new Promise((resolve, reject) => {
 const inRange = (text, max) => /^\d{1,4}$/.test(text) && +text >= 1 && +text <= max;
 
 const SITE = 'திருக்குறள்';
+const PAALS = { 1: 'அறம்', 2: 'பொருள்', 3: 'இன்பம்' };
+const partOf = ({ division, section }) => `${PAALS[division.number]}, ${section.name}`;
 const home = {
   title: SITE,
   description: 'ஒவ்வொரு நாளும் ஒரு குறள். 1330 திருக்குறள்களையும் படிக்க, தேட.',
@@ -25,22 +27,22 @@ const home = {
 
 // What a shared link shows. The seeds are those of the website, so the picture has the same look
 async function kuralCard(number) {
-  const { tamil, chapter } = await findKural(number);
+  const kural = await findKural(number), { tamil, chapter } = kural;
   return {
     title: `குறள் ${number}, ${chapter.name}`,
     description: tamil.join(' '),
     picture: `kural/${number}`,
-    drawing: { lines: tamil, label: [`${SITE} ${number}`, chapter.name], seed: number }
+    drawing: { lines: tamil, label: [`${SITE} ${number}`, chapter.name], part: partOf(kural), seed: number }
   };
 }
 async function chapterCard(number) {
   const last = number * PER_CHAPTER, first = last - PER_CHAPTER + 1;
-  const { tamil, chapter } = await findKural(first);
+  const kural = await findKural(first), { tamil, chapter } = kural;
   return {
     title: `${chapter.name}, ${number}-ஆம் அதிகாரம்`,
     description: `${tamil.join(' ')} (${first})`,
     picture: `adhikaram/${number}`,
-    drawing: { lines: [chapter.name], label: [`அதிகாரம் ${number}`, `${SITE} ${first}–${last}`], seed: TOTAL + number }
+    drawing: { lines: [chapter.name], label: [`அதிகாரம் ${number}`, `${SITE} ${first}–${last}`], part: partOf(kural), seed: TOTAL + number }
   };
 }
 async function cardFor(kind, number) {

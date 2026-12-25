@@ -143,8 +143,11 @@ English at the top; its text is in `web/messages/`. The kurals stay in Tamil in 
 The wallpaper art is drawn in `web/wallpapers.js`; its colour sets and places are in
 `web/wallpaper.css`. Each kural's number picks one of 480 mixes of art, colours and place, so a
 kural looks the same to everyone, and the palette button gives another.
-The settings under the gear switch between one kural and its whole chapter, and choose the
-background, colours, typeface, lettering layout and e-ink greys. Parimelazhagar's commentary and the 1886 English translations can be shown under the kural.
+The buttons on the wallpaper go to the kural before, the one after or a random one, give a new look,
+share, and fill the window or screen. The settings, under the gear at the top, switch between one
+kural and its whole chapter, and choose the background, colours, typeface, text shadow, lettering
+layout and e-ink greys. Parimelazhagar's commentary and the 1886 English translations can be shown
+under the kural.
 
 When a link is shared, WhatsApp and others show the kural's wallpaper with its title. The server
 draws that picture at `/preview/kural/{number}.png` and `/preview/adhikaram/{number}.png`

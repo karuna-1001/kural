@@ -171,8 +171,8 @@ function poster(lines, label, layout, vars) {
     ${textAt(footer, (WIDTH - widthOf(footer, LABEL * 0.8)) / 2, HEIGHT * 0.94, LABEL * 0.8, vars['--field'])}`;
 }
 
-// lines: the large words, one or two lines. label: the small ones under them
-function drawSvg({ lines, label, seed }) {
+// lines: the large words, one or two lines. label: the small ones under them. part: smaller still, the paal and iyal
+function drawSvg({ lines, label, part, seed }) {
   const look = mix(seed);
   const vars = {
     ...Object.fromEntries(rules.find(r => r.selector === `[data-tint="${look.tint}"]`).values),
@@ -184,7 +184,7 @@ function drawSvg({ lines, label, seed }) {
   const block = Math.max(...lines.map((line, i) => widthOf(line, 60) + i * INDENT * 60));
   const size = 60 * Math.min(lines.length === 1 ? 1.6 : 1, (WIDTH - 2 * MARGIN) / block);
   const centred = ['mandala', 'kumkum'].includes(look.art);
-  const verseHeight = lines.length * size * 1.5, labelHeight = label.length * LABEL * 1.5;
+  const verseHeight = lines.length * size * 1.5, PART = LABEL * 0.85, labelHeight = label.length * LABEL * 1.5 + (part ? PART * 1.5 : 0);
   const gap = HEIGHT * { lotus: 0.08, valluvar: 0.05 }[look.art] || HEIGHT * 0.04;
   const top = centred ? (HEIGHT - verseHeight - gap - labelHeight) / 2
     : length(styleOf([], look)['padding-top'] ?? '9cqh');
@@ -193,12 +193,12 @@ function drawSvg({ lines, label, seed }) {
   const atEnd = ['lotus', 'valluvar'].includes(look.art) !== look.flip;
   const baseline = 0.68 * 1.5;
 
-  const words = look.art === 'letters' ? poster(lines, label, look.layout, vars) : lines.map((line, i) =>
+  const words = look.art === 'letters' ? poster(lines, part ? [...label, part] : label, look.layout, vars) : lines.map((line, i) =>
     textAt(line, start + i * INDENT * size, top + (i * 1.5 + baseline) * size, size, vars[i ? '--second' : '--first'])).join('') +
-    label.map((line, i) => {
-      const width = widthOf(line, LABEL);
+    (part ? [...label, part] : label).map((line, i) => {
+      const size = i < label.length ? LABEL : PART, width = widthOf(line, size);
       const x = centred ? (WIDTH - width) / 2 : atEnd ? WIDTH - MARGIN - width : MARGIN;
-      return textAt(line, x, top + verseHeight + gap + (i * 1.5 + baseline) * LABEL, LABEL, vars['--field']);
+      return textAt(line, x, top + verseHeight + gap + i * 1.5 * LABEL + baseline * size, size, vars['--field']);
     }).join('');
 
   const shade = vars['--shade'] || vars['--line-art'];

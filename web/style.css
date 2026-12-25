@@ -29,7 +29,7 @@ main:focus { outline: none; }
 .wrap { max-width: 68rem; }
 
 /* Header and search */
-.top { display: flex; align-items: center; gap: .75rem 2rem; padding-block: .75rem; flex-wrap: wrap; }
+.top { position: relative; display: flex; align-items: center; gap: .75rem 2rem; padding-block: .75rem; flex-wrap: wrap; }
 .name { font: 700 1.6rem/1.3 var(--kural); text-decoration: none; }
 .search { display: flex; flex: 1 1 20rem; min-width: 0; max-width: 34rem; }
 .language { margin-inline-start: auto; min-height: 2.75rem; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: .25em; }
@@ -56,7 +56,7 @@ main:focus { outline: none; }
   background: var(--ground); border: 2px solid var(--accent); border-radius: 6px;
 }
 .ten { grid-area: ten; position: relative; }
-.view { grid-area: view; display: grid; grid-template-rows: 1fr auto; min-width: 0; position: relative; }
+.view { grid-area: view; display: grid; min-width: 0; position: relative; }
 .stage { height: clamp(22rem, 72svh, 60rem); }
 
 .icon {
@@ -68,36 +68,38 @@ span.icon { opacity: .3; cursor: default; }
 .icon svg { width: 1.4rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .icon::-webkit-details-marker { display: none; }
 
-.controls { display: flex; justify-content: flex-end; gap: .25rem; padding-block: .4rem; position: relative; transition: opacity .4s; }
+/* The buttons lie on the wallpaper, in its own colours */
+.controls { position: absolute; z-index: 3; inset: .4rem .4rem auto; display: flex; justify-content: flex-end; pointer-events: none; transition: opacity .4s; }
+.controls > * { pointer-events: auto; }
+.controls .icon { background: color-mix(in srgb, var(--wall) 70%, transparent); color: var(--field); border-radius: 0; }
+.controls > .icon:first-child { border-radius: 6px 0 0 6px; }
+.controls > :last-child, .controls > :last-child > .icon { border-radius: 0 6px 6px 0; }
+.controls .icon:is(a, button, summary):hover, .controls .settings[open] > .icon { background: color-mix(in srgb, var(--field) 22%, var(--wall)); }
+.controls span.icon { opacity: 1; }
+.controls span.icon svg { opacity: .35; }
+
+/* Settings, at the top of the page. Each is a list between two buttons */
 .settings form {
-  position: absolute; z-index: 4; right: 0; bottom: calc(100% + .25rem); width: min(23rem, 100%); max-height: min(30rem, 68svh); overflow-y: auto;
-  padding: 1rem 1.1rem; background: var(--ground); color: var(--ink); border-radius: 8px; box-shadow: 0 0 0 1px var(--line), 0 .5rem 2rem rgb(0 0 0 / .25);
+  position: absolute; z-index: 5; right: 0; top: calc(100% + .25rem); width: min(22rem, 100%); max-height: calc(100svh - 6rem); overflow-y: auto;
+  padding: .75rem 1rem 1rem; background: var(--ground); color: var(--ink); border-radius: 8px; box-shadow: 0 0 0 1px var(--line), 0 .5rem 2rem rgb(0 0 0 / .25);
 }
-.settings fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .75rem; margin: 0; padding: 0; border: 0; }
-.settings fieldset + fieldset { margin-top: .8rem; }
-.settings legend { padding: 0; font-weight: 600; }
-.settings label { display: flex; align-items: center; gap: .5rem; min-height: 2.25rem; font-size: .92rem; line-height: 1.4; cursor: pointer; }
+.picker { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; margin-bottom: .45rem; }
+.picker label { grid-column: 1 / -1; font-weight: 600; font-size: .92rem; }
+.picker select {
+  min-width: 0; height: 2.75rem; padding: 0 .6rem; font: 600 1rem var(--kural); color: var(--ink);
+  background: var(--ground); border: 2px solid light-dark(#1d6142, #7fcfa5); border-radius: 6px;
+}
+.settings .picker .icon { background: none; color: var(--ink); border-radius: 6px; }
+.settings .picker .icon:hover { background: light-dark(#e6ebe7, #2c3631); }
+/* Layouts are for the lettering alone, and shadows for screens with colour */
+body:not(:has(.stage .poster)) .layouts, body:has(.view:not([data-grey="colour"])) .shadows { display: none; }
+.settings fieldset { margin: .8rem 0 0; padding: 0; border: 0; }
+.settings legend { padding: 0; font-weight: 600; font-size: .92rem; }
+.settings fieldset label { display: flex; align-items: center; gap: .5rem; min-height: 2.25rem; font-size: .92rem; line-height: 1.4; cursor: pointer; }
 .settings input { width: 1.1rem; height: 1.1rem; margin: 0; flex: none; accent-color: light-dark(#1d6142, #7fcfa5); }
-
-/* Some buttons carry a word where there is room */
-.icon:has(span) { width: auto; padding-inline: .7rem; grid-auto-flow: column; gap: .5rem; }
-
 /* On for the traditional form, off for the easy one */
-.settings .fonts span { font: 600 1.05rem/1.5 var(--kural); }
-.settings .tints { grid-template-columns: repeat(9, 1fr); gap: 0; }
-.settings .tints legend { margin-bottom: .4rem; }
-.settings .tints input {
-  appearance: none; justify-self: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; cursor: pointer; box-shadow: 0 0 0 1px var(--quiet);
-  background: linear-gradient(135deg, var(--wall) 50%, var(--first) 0);
-}
-.settings .tints [value="random"] { background: conic-gradient(#e8714d, #eab53c, #3f8060, #3560aa, #8b386e, #e8714d); }
-.settings .tints input:checked { box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px currentColor; }
-/* Layouts are for the lettering alone */
-.view:not(:has(.poster)) .layouts { display: none; }
-.settings .greys { grid-template-columns: 1.6fr 1fr 1fr 1fr; }
-.settings :is(.one, .switch) { grid-template-columns: 1fr; }
 .settings .switch { border-top: 1px solid var(--line); padding-top: .4rem; }
-.switch label { justify-content: space-between; flex-direction: row-reverse; font-weight: 600; font-size: 1rem; }
+.settings .switch label { justify-content: space-between; flex-direction: row-reverse; font-weight: 600; font-size: 1rem; }
 .settings .switch input { appearance: none; width: 2.75rem; height: 1.5rem; border-radius: 1rem; background: var(--quiet); cursor: pointer; }
 .switch input::before { content: ""; display: block; width: 1.1rem; height: 1.1rem; margin: .2rem; border-radius: 50%; background: var(--ground); transition: translate .15s; }
 .settings .switch input:checked { background: light-dark(#1d6142, #7fcfa5); }
@@ -138,20 +140,16 @@ span.icon { opacity: .3; cursor: default; }
 .filled :is(.top, .foot) { display: none; }
 .filled .view { position: fixed; inset: 0; display: block; }
 .filled .stage { height: 100%; }
-.filled .controls { position: absolute; right: 1rem; bottom: 1rem; left: 1rem; padding: 0; pointer-events: none; }
-.filled .controls > * { pointer-events: auto; }
-.filled .icon { box-shadow: 0 1px 6px rgb(0 0 0 / .3); }
-.filled .icon:is(span) { opacity: 1; color: var(--line); }
 .filled .idle { cursor: none; }
 .filled .idle .controls:not(:focus-within, :has([open])) { opacity: 0; }
 
-.filled .view:not([data-grey="colour"]) .controls { transition: none; }
-.filled .view:not([data-grey="colour"]) .icon { background: #fff; color: #000; box-shadow: 0 0 0 2px #000; }
+.view:not([data-grey="colour"]) .controls { --wall: #fff; --field: #000; transition: none; }
+.view:not([data-grey="colour"]) .controls > * { box-shadow: 0 0 0 1px #000; }
+.view:not([data-grey="colour"]) .controls .icon { background: #fff; }
 
-/* The full row of eight buttons fits a phone */
+/* The full row of nine buttons fits a phone */
 @media (max-width: 27rem) {
-  .controls.controls { gap: 0; }
-  .controls .icon { width: min(2.75rem, calc((100vw - 2.25rem) / 8)); }
+  .controls > .icon, .controls summary { width: min(2.75rem, calc((100vw - .8rem) / 9)); }
 }
 @media (min-width: 56rem) {
   body.reader { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: max(100svh, 34rem); }
@@ -201,6 +199,12 @@ mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-
 .foot button { padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: .25em; }
 
 @media (max-width: 40rem) {
+  /* A sheet at the bottom, so that the wallpaper stays in sight above it */
+  .settings form { position: fixed; inset: auto 0 0; width: auto; max-height: 46svh; border-radius: 12px 12px 0 0; }
+  .picker { grid-template-columns: minmax(0, 6fr) minmax(0, 8fr) auto auto; align-items: center; margin-bottom: .3rem; }
+  .picker label { grid-column: auto; padding-right: .4rem; font-size: .85rem; line-height: 1.35; }
+  .picker select { padding: 0 .3rem; font-size: .95rem; }
+  .settings .picker .icon { width: 2.5rem; }
   .share[open] { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1rem; }
   .preview { height: 34svh; }
   .wrap, .top, .foot, .reader main { width: calc(100% - 2rem); }
@@ -208,7 +212,5 @@ mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-
   .paals { gap: .4rem; }
   .paals button { flex: 1 1 auto; padding-inline: .4rem; }
   .hint { text-align: start; }
-  .icon:has(span) { width: 2.75rem; padding: 0; }
-  .icon span { display: none; }
   .lines, .ten .lines { font-stretch: 75%; }
 }
