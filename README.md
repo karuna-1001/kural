@@ -180,9 +180,11 @@ wakes the API as soon as someone opens it.
 |---|---|---|
 | Host | Render, from `render.yaml` | Vercel, from `vercel.json`, or any host of plain files |
 | Build | `npm install && npm run build:db` | `npm run build:web`, which writes `dist/` |
-| Settings | none | `API_URL`: the API's address, such as `https://your-api.onrender.com` |
+| Settings | `SITE_URL`: the website's address, once it has one | `API_URL`: the API's address, such as `https://your-api.onrender.com` |
 
-Set `SITE_URL` too when the host is not Vercel: shared links name the website's own address.
+With `SITE_URL` the API sends anyone who opens one of the website's pages there. Without it, it serves
+the website itself, as on your own computer. On a website host other than Vercel, set `SITE_URL` too:
+shared links name the website's own address.
 
 ## API Endpoints
 

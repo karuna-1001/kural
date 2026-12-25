@@ -126,3 +126,22 @@ describe('search used by the website', () => {
     expect(await search('. , .')).toEqual([]);
   });
 });
+
+describe('when the website has an address of its own', () => {
+  beforeAll(() => { process.env.SITE_URL = 'https://kural.example.com/'; });
+  afterAll(() => { delete process.env.SITE_URL; });
+
+  test('its pages are sent there', async () => {
+    for (const address of ['/', '/kural/619', '/search?q=x', '//other.example/x']) {
+      const res = await request.get(address);
+      expect([res.status, res.headers.location]).toEqual([302, `https://kural.example.com${address}`]);
+    }
+  });
+
+  test('the API, its documentation and the pictures of links stay', async () => {
+    expect((await request.get('/api/couplets/1')).status).toBe(200);
+    expect((await request.get('/api-docs/')).status).toBe(200);
+    expect((await request.get('/preview/kural/1.png')).type).toBe('image/png');
+    expect((await request.get('/api/nothing')).status).toBe(404);
+  });
+});

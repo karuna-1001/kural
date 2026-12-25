@@ -19,6 +19,13 @@ router.get(['/preview/home.png', '/preview/:kind/:number.png'], async (req, res,
 
 /* ---------- Pages ---------- */
 
+// Where the website has an address of its own, this is only the API: its pages are over there
+router.use((req, res, next) => {
+  const site = process.env.SITE_URL;
+  if (!site || /^\/api(\/|$)/.test(req.path)) return next();
+  res.redirect(new URL(site).origin + req.originalUrl);
+});
+
 const sendPage = (req, res, card) =>
   res.type('html').send(pageHtml(card, { site: `${req.protocol}://${req.get('host')}`, address: req.path }));
 
