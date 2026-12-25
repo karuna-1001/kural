@@ -475,14 +475,14 @@ function wireView(subject) {
     }
     redraw();
   });
-  // A new background, layout, typeface and colours, so none of them stays fixed
+  // Another background, typeface and colours at every press, and any layout. None stays fixed
   const shuffle = () => {
     for (const name of ['background', 'layout', 'font', 'tint']) {
       localStorage.setItem(name, 'random');
       settingsForm.elements[name].value = 'random';
     }
-    const before = JSON.stringify(look);
-    while (JSON.stringify(look) === before) {
+    const before = look;
+    while (['art', 'tint', 'font'].some(part => look[part] === before[part])) {
       seed = Math.floor(Math.random() * 10000);
       look = lookFor(seed);
     }
