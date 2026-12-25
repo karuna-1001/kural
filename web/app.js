@@ -9,7 +9,7 @@ const main = document.querySelector('#main');
 const status = document.querySelector('#status');
 let t; // interface text, from messages/ta.json or en.json. The kurals themselves are always in Tamil
 const language = localStorage.getItem('language') === 'en' ? 'en' : 'ta';
-const nameOf = (part) => language === 'en' ? part.translation : part.name; // of a chapter, section or division
+const nameOf = (part) => language === 'en' ? part.translation : part.name; // of a chapter or section
 let form = localStorage.getItem('form') === 'traditional' ? 'traditional' : 'easy';
 
 /* ---------- Helpers ---------- */
@@ -85,8 +85,8 @@ function fitVerse(wall) {
 }
 
 const paalButtons = (divisions, selected, withAll) => `<div class="paals" role="group" aria-label="${t.divisionFilter}">
-  ${(withAll ? [{ number: 0, name: t.allDivisions, translation: t.allDivisions }] : []).concat(divisions).map(d =>
-    `<button type="button" data-paal="${d.number}" aria-pressed="${d.number === selected}">${esc(nameOf(d))}</button>`).join('')}</div>`;
+  ${(withAll ? [{ number: 0 }] : []).concat(divisions).map(d =>
+    `<button type="button" data-paal="${d.number}" aria-pressed="${d.number === selected}">${t.paals[d.number] || t.allDivisions}</button>`).join('')}</div>`;
 
 const notice = (...lines) => `<div class="notice wrap">${lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>`;
 

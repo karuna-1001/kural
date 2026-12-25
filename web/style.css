@@ -49,8 +49,8 @@ main:focus { outline: none; }
 /* Reader: the chapter's ten kurals on the left, the selected one on the right */
 .reader main { display: grid; gap: 1rem; grid-template: "pick" "view" "ten" / minmax(0, 1fr); width: calc(100% - 2.5rem); margin-inline: auto; }
 .pick { grid-area: pick; display: flex; flex-wrap: wrap; gap: .5rem .4rem; }
-.pick .paals { flex: 0 0 100%; display: grid; grid-template-columns: repeat(3, auto); gap: .4rem; margin: 0; }
-.pick .paals button { padding-inline: .2rem; font: 600 clamp(.85rem, 4.2vw, 1.05rem)/1.3 var(--kural); font-stretch: 80%; }
+.pick .paals { flex: 0 0 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin: 0; }
+.pick .paals button { padding-inline: .2rem; font: 600 1.05rem/1.3 var(--kural); }
 .pick select {
   flex: 1; min-width: 0; height: 2.75rem; padding: 0 .6rem; font: 600 1.05rem var(--kural); color: var(--ink);
   background: var(--ground); border: 2px solid var(--accent); border-radius: 6px;
@@ -198,6 +198,8 @@ mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-
   .preview { height: 34svh; }
   .wrap, .top, .foot, .reader main { width: calc(100% - 2rem); }
   .search { flex-basis: 100%; }
+  .paals { gap: .4rem; }
+  .paals button { flex: 1 1 auto; padding-inline: .4rem; }
   .hint { text-align: start; }
   .icon:has(span) { width: 2.75rem; padding: 0; }
   .icon span { display: none; }
