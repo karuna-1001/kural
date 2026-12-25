@@ -359,15 +359,19 @@ const icons = {
   gear: icon(`<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a =>
     `<path stroke-width="3.5" d="M12 4.5v-2" transform="rotate(${a} 12 12)"/>`).join('')}`),
   fill: icon('<path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/>'),
+  shrink: icon('<path d="M10 5v5H5M14 19v-5h5M10 10L4 4M14 14l6 6"/>'),
   full: icon('<path d="M3 4h18v13H3zM8 21h8"/>'),
-  shuffle: icon('<path d="M12 3a9 9 0 1 0 0 18c1.7 0 2.2-1.2 1.5-2.5-.8-1.5.2-3 1.9-3H18a3 3 0 0 0 3-3C21 7 17 3 12 3z"/><circle cx="7.5" cy="11.5" r=".6"/><circle cx="11" cy="7.5" r=".6"/><circle cx="15.7" cy="8.7" r=".6"/>'),
-  close: icon('<path d="M5 5l14 14M19 5L5 19"/>')
+  window: icon('<path d="M3 4h18v13H3zM8 21h8M9.5 8l5 5M14.5 8l-5 5"/>'),
+  shuffle: icon('<path d="M12 3a9 9 0 1 0 0 18c1.7 0 2.2-1.2 1.5-2.5-.8-1.5.2-3 1.9-3H18a3 3 0 0 0 3-3C21 7 17 3 12 3z"/><circle cx="7.5" cy="11.5" r=".6"/><circle cx="11" cy="7.5" r=".6"/><circle cx="15.7" cy="8.7" r=".6"/>')
 };
 const iconLink = (name, href, label, enabled = true, extra = '') => enabled
   ? `<a class="icon" href="${href}" title="${label}" aria-label="${label}" ${extra}>${icons[name]}</a>`
   : `<span class="icon" aria-hidden="true">${icons[name]}</span>`;
 const iconButton = (name, label, data) =>
   `<button type="button" class="icon" title="${label}" aria-label="${label}" ${data}>${icons[name]}</button>`;
+
+// Shows whether a click goes to the full screen or back to the window
+const fullButton = () => document.fullscreenElement ? iconButton('window', t.leaveFullScreen, 'data-full') : iconButton('full', t.fullScreen, 'data-full');
 
 // A setting is a list between two buttons that go to the choice before or after
 function pickerHtml(name, label, names, options, chosen, className = '') {
@@ -437,10 +441,9 @@ function viewHtml(subject, filled) {
       ${iconLink('random', `${base}/${Math.floor(Math.random() * last) + 1}`, kural ? t.anotherKural : t.anotherAdhikaram)}
       ${iconButton('shuffle', t.newLook, 'data-shuffle')}
       ${iconButton('share', t.shareOrSave, 'data-share')}
-      ${filled ? '' : iconLink('fill', `${filledPage}/${number}`, t.fillScreen)}
-      ${document.fullscreenEnabled ? iconButton('full', t.fullScreen, 'data-full') : ''}
+      ${filled ? iconLink('shrink', `${page}/${number}`, t.shrink, true, 'data-close') : iconLink('fill', `${filledPage}/${number}`, t.fillScreen)}
+      ${document.fullscreenEnabled ? fullButton() : ''}
       ${settingsHtml(!kural)}
-      ${filled ? iconLink('close', `${page}/${number}`, t.close, true, 'data-close') : ''}
     </div></section>`;
 }
 
@@ -514,6 +517,15 @@ function wireView(subject) {
     if (!document.body.classList.contains('filled')) go(fillLink.href);
   });
 }
+
+// The full screen can also be left with the Escape key
+document.addEventListener('fullscreenchange', () => {
+  const button = main.querySelector('[data-full]');
+  if (!button) return;
+  const full = !!document.fullscreenElement;
+  button.innerHTML = icons[full ? 'window' : 'full'];
+  button.title = button.ariaLabel = full ? t.leaveFullScreen : t.fullScreen;
+});
 
 /* ---------- Saving and sharing ---------- */
 
