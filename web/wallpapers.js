@@ -1,5 +1,5 @@
-// The wallpaper backgrounds, drawn as SVG. Each entry has an id (also its data-bg in
-// wallpaper.css, which places and colours it) and draw(), which returns the artwork.
+// The wallpaper art, drawn as SVG. Each entry has an id (also its data-bg in
+// wallpaper.css, which places it and has the colour sets) and draw(), which returns the artwork.
 // Names are in messages/ta.json under "backgrounds".
 
 const n1 = (value) => value.toFixed(1);
@@ -80,9 +80,9 @@ const stem = (d) => `<path class="stem-edge" d="${d}"/><path class="stem" d="${d
 
 const pond = () => svg('pond', '0 0 600 600', `
   <defs>
-    <linearGradient id="petal-pale" x2="0" y2="1"><stop stop-color="#f08fa4"/><stop offset="1" stop-color="#fcd9dc"/></linearGradient>
-    <linearGradient id="petal-mid" x2="0" y2="1"><stop stop-color="#e2718b"/><stop offset="1" stop-color="#f7bcc5"/></linearGradient>
-    <linearGradient id="leaf-fill" x2="1" y2="1"><stop stop-color="#7db8a5"/><stop offset=".55" stop-color="#4b8778"/><stop offset="1" stop-color="#3a6c62"/></linearGradient>
+    <linearGradient id="petal-pale" x2="0" y2="1"><stop class="t1"/><stop class="t2" offset="1"/></linearGradient>
+    <linearGradient id="petal-mid" x2="0" y2="1"><stop class="t3"/><stop class="t4" offset="1"/></linearGradient>
+    <linearGradient id="leaf-fill" x2="1" y2="1"><stop class="t5"/><stop class="t6" offset=".55"/><stop class="t7" offset="1"/></linearGradient>
   </defs>
   ${stem('M560 610C585 470 580 380 540 300')}${stem('M425 610C440 480 420 330 408 190')}
   ${leaf(500, 290, 1.35, -9)}${stem('M408 190C416 300 424 420 420 610')}
@@ -109,8 +109,7 @@ const speckles = [[8, 12, .5], [14, 20, .9], [19, 9, .35], [24, 26, .5], [31, 14
 const lowSpeckles = [[4, 78, .9], [9, 90, .5], [15, 84, .4], [22, 95, 1], [28, 88, .4], [34, 93, .6], [41, 97, .9], [47, 86, .4],
   [58, 50, .8], [62, 44, .4], [69, 47, .5], [55, 56, .35], [73, 41, .4]];
 
-// Rings of lotus petals with a dot at each tip, as in a kolam, around a sun of radius 240.
-// Rings of petals around the sun, behind Valluvar
+// Rings of lotus petals with a dot at each tip, as in a kolam, around a sun of radius 240
 function lotusKolam() {
   const petals = 16;
   const half = Math.PI / petals;
@@ -184,3 +183,18 @@ export const wallpapers = [
   },
   { id: 'valluvar', draw: () => `<div class="art">${lotusKolam()}${valluvar()}</div>` }
 ];
+
+// The colour sets, in wallpaper.css
+export const tints = ['sandal', 'turmeric', 'leaf', 'indigo', 'dusk', 'palm', 'kumkum', 'night'];
+
+// A whole number gives one mix of art, colours and place, always the same one. Neighbouring
+// numbers differ in art and colours, and 192 in a row are all different
+export const mix = (seed) => {
+  const place = seed + Math.floor(seed / 6) + Math.floor(seed / 24);
+  return {
+    art: wallpapers[seed % wallpapers.length].id,
+    tint: tints[(seed * 3 + Math.floor(seed / 24)) % tints.length],
+    flip: place % 2 === 1,
+    alt: (place >> 1) % 2 === 1
+  };
+};

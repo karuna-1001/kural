@@ -80,6 +80,14 @@ span.icon { opacity: .3; cursor: default; }
 
 /* On for the traditional form, off for the easy one */
 .settings .fonts span { font: 600 1.05rem/1.5 var(--kural); }
+.settings .tints { grid-template-columns: repeat(9, 1fr); gap: 0; }
+.settings .tints legend { margin-bottom: .4rem; }
+.settings .tints input {
+  appearance: none; justify-self: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; cursor: pointer; box-shadow: 0 0 0 1px var(--quiet);
+  background: linear-gradient(135deg, var(--wall) 50%, var(--first) 0);
+}
+.settings .tints [value="random"] { background: conic-gradient(#e8714d, #eab53c, #3f8060, #3560aa, #8b386e, #e8714d); }
+.settings .tints input:checked { box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px currentColor; }
 .settings .greys { grid-template-columns: 1.6fr 1fr 1fr 1fr; }
 .settings :is(.one, .switch) { grid-template-columns: 1fr; }
 .settings .switch { border-top: 1px solid var(--line); padding-top: .4rem; }
@@ -129,8 +137,10 @@ span.icon { opacity: .3; cursor: default; }
 .filled .view:not([data-grey="colour"]) .controls { transition: none; }
 .filled .view:not([data-grey="colour"]) .icon { background: #fff; color: #000; box-shadow: 0 0 0 2px #000; }
 
-@media (max-width: 23rem) {
-  .controls .icon { width: 2.35rem; }
+/* The full row of eight buttons fits a phone */
+@media (max-width: 27rem) {
+  .controls.controls { gap: 0; }
+  .controls .icon { width: min(2.75rem, calc((100vw - 2.25rem) / 8)); }
 }
 @media (min-width: 56rem) {
   body.reader { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: max(100svh, 34rem); }

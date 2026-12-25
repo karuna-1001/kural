@@ -139,7 +139,9 @@ below. All interface text is in `web/messages/ta.json`.
 | `/wallpaper/{number}` | One kural filling the screen. `/wallpaper` picks one at random |
 | `/wallpaper/adhikaram/{number}` | The ten kurals of a chapter filling the screen |
 
-The wallpaper backgrounds are drawn in `web/wallpapers.js` and coloured in `web/wallpaper.css`.
+The wallpaper art is drawn in `web/wallpapers.js`; its colour sets and places are in
+`web/wallpaper.css`. Each kural's number picks one of 192 mixes of art, colours and place, so a
+kural looks the same to everyone, and the palette button gives another.
 The settings under the gear switch between one kural and its whole chapter, and choose the
 background, typeface and e-ink greys. Parimelazhagar's commentary and the 1886 English translations can be shown under the kural.
 
