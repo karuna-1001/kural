@@ -97,7 +97,7 @@ async function readerPage(number, { heading, title, ten = false } = {}) {
   const kural = kurals.find(k => k.number === number);
   const last = TOTAL / PER_CHAPTER;
   const subject = ten ? { kurals } : { kurals, kural, heading };
-  const chapterLink = (n) => `/kural/${(n - 1) * PER_CHAPTER + 1}`;
+  const chapterLink = (n) => ten ? `/adhikaram/${n}` : `/kural/${(n - 1) * PER_CHAPTER + 1}`;
   return {
     title: title || (ten ? `${t.adhikaram} ${chapterNumber}: ${kural.chapter.name}` : `${t.kural} ${number}: ${kural.tamil[0]}`),
     layout: 'reader',
@@ -109,13 +109,12 @@ async function readerPage(number, { heading, title, ten = false } = {}) {
         ${iconLink('next', chapterLink(chapterNumber + 1), t.nextAdhikaram, chapterNumber < last)}
       </div>
       ${viewHtml(subject, false)}
-      <nav class="ten" aria-label="${t.inThisAdhikaram}"><a class="all" href="/adhikaram/${chapterNumber}"${ten ? ' aria-current="page"' : ''}>${t.allTen}</a>
-        ${kuralList(kurals, { current: ten ? 0 : number })}</nav>`,
+      <nav class="ten" aria-label="${t.inThisAdhikaram}">${kuralList(kurals, { current: ten ? 0 : number })}</nav>`,
     ready() {
       wireView(subject);
       main.querySelector('.pick select').addEventListener('change', ({ target }) => go(chapterLink(target.value)));
       const list = main.querySelector('.ten'), current = list.querySelector('[aria-current]');
-      list.scrollTop = current.offsetTop - list.clientHeight / 2;
+      if (current) list.scrollTop = current.offsetTop - list.clientHeight / 2;
     }
   };
 }
@@ -194,6 +193,9 @@ const extras = [
 const greys = ['2', '4', '16'];
 const chosenGrey = () => greys.find(g => g === localStorage.getItem('grey')) || 'colour';
 
+// The typefaces are named in wallpaper.css, and loaded only when one is on screen
+const fonts = ['anek', 'serif', 'catamaran', 'baloo', 'arima', 'kavivanar'];
+const chosenFont = () => fonts.find(f => f === localStorage.getItem('font')) || fonts[0];
 const chosenExtras = () => (localStorage.getItem('extras') || '').split(' ');
 
 // Parimelazhagar's commentary reads "words of the kural = meaning; words = meaning"
@@ -263,8 +265,11 @@ function settingsHtml(choice, ten) {
     `<label><input type="${type}" name="${name}" value="${value}"${checked ? ' checked' : ''}><span>${label}</span></label>`;
   const chosen = chosenExtras();
   return `<details class="settings"><summary class="icon" title="${t.settings}" aria-label="${t.settings}">${icons.gear}</summary><form>
+    <fieldset><legend>${t.view}</legend>${option('radio', 'view', 'one', t.kural, !ten)}${option('radio', 'view', 'ten', t.adhikaram, ten)}</fieldset>
     <fieldset><legend>${t.background}</legend>${['random', ...wallpapers.map(w => w.id)].map(id =>
       option('radio', 'background', id, t.backgrounds[id], id === choice)).join('')}</fieldset>
+    <fieldset class="fonts"><legend>${t.font}</legend>${fonts.map(f =>
+      option('radio', 'font', f, `<span data-font="${f}">${t.fonts[f]}</span>`, f === chosenFont())).join('')}</fieldset>
     <fieldset class="greys"><legend>${t.eink}</legend>${['colour', ...greys].map(g =>
       option('radio', 'grey', g, g === 'colour' ? t.colour : g, g === chosenGrey())).join('')}</fieldset>
     ${ten ? '' : `<fieldset class="one"><legend>${t.explanation}</legend>${extras.map(({ id }) =>
@@ -287,7 +292,7 @@ function wallHtml(subject, bg) {
     content = `<div class="about"><h1>${esc(chapter.name)}<span>${t.siteName} ${kurals[0].number}–${kurals.at(-1).number}</span></h1></div>
       <ol class="couplets">${kurals.map(k => `<li><b>${k.number}</b><p>${verse(linesOf(k))}</p></li>`).join('')}</ol>`;
   }
-  return `<div class="${className}" data-bg="${bg}" data-paal="${division.number}">
+  return `<div class="${className}" data-bg="${bg}" data-paal="${division.number}" data-font="${chosenFont()}">
     <div class="scene">${wallpapers.find(w => w.id === bg).draw()}</div>${content}</div>`;
 }
 
@@ -313,6 +318,7 @@ function viewHtml(subject, filled) {
     </div></section>`;
 }
 
+let lastKural; // to come back to after seeing all ten
 function wireView(subject) {
   const view = main.querySelector('.view'), stage = view.querySelector('.stage');
   let bg = stage.querySelector('.wall').dataset.bg;
@@ -325,7 +331,20 @@ function wireView(subject) {
   stageSize.observe(stage);
   showControls();
 
-  view.querySelector('.settings form').addEventListener('change', ({ target, currentTarget }) => {
+  const { kurals, kural } = subject;
+  if (kural) lastKural = kural.number;
+  view.querySelector('.settings form').addEventListener('change', async ({ target, currentTarget }) => {
+    if (target.name === 'view') {
+      const number = target.value === 'ten' ? kurals[0].chapter.number : (kurals.find(k => k.number === lastKural) || kurals[0]).number;
+      const filled = document.body.classList.contains('filled');
+      await go(`${filled ? '/wallpaper' : ''}${target.value === 'ten' ? '/adhikaram' : filled ? '' : '/kural'}/${number}`);
+      const settings = main.querySelector('.settings');
+      if (settings) {
+        settings.open = true;
+        settings.querySelector('[name="view"]:checked').focus();
+      }
+      return;
+    }
     localStorage.setItem(target.name, new FormData(currentTarget).getAll(target.name).join(' '));
     if (target.name === 'background') bg = pickBackground().background.id;
     if (target.name === 'grey') view.dataset.grey = target.value;
@@ -375,7 +394,14 @@ async function makeFiles(subjects, bg, width, height, format, name) {
   const workshop = document.querySelector('.workshop');
   const grey = +chosenGrey() || 0;
   const canvases = [];
-  for (const subject of subjects) canvases.push(await drawImage(makeShot(subject, bg, width, height, workshop), width, height, grey));
+  for (const subject of subjects) {
+    let shot = makeShot(subject, bg, width, height, workshop);
+    if (document.fonts.status === 'loading') {
+      await document.fonts.ready;
+      shot = makeShot(subject, bg, width, height, workshop);
+    }
+    canvases.push(await drawImage(shot, width, height, grey));
+  }
   workshop.replaceChildren();
   const caption = ({ kural, kurals }) => (kural ? [kural] : kurals).map(k => `${linesOf(k).join('\n')} (${k.number})`).join('\n');
   const file = (blob, end) => new File([blob], `${name}${end}`, { type: blob.type });

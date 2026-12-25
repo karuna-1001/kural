@@ -79,6 +79,7 @@ span.icon { opacity: .3; cursor: default; }
 .icon:has(span) { width: auto; padding-inline: .7rem; grid-auto-flow: column; gap: .5rem; }
 
 /* On for the traditional form, off for the easy one */
+.settings .fonts span { font: 600 1.05rem/1.5 var(--kural); }
 .settings .greys { grid-template-columns: 1.6fr 1fr 1fr 1fr; }
 .settings :is(.one, .switch) { grid-template-columns: 1fr; }
 .settings .switch { border-top: 1px solid var(--line); padding-top: .4rem; }
@@ -150,8 +151,6 @@ span.icon { opacity: .3; cursor: default; }
 .lines span + span { padding-inline-start: 1.6em; }
 .kurals small { grid-column: 2; font-size: .9rem; color: var(--quiet); }
 .ten .kurals a { grid-template-columns: 2.75rem 1fr; gap: 0; padding: .55rem .5rem; }
-.all { display: block; padding: .6rem .5rem; font-weight: 600; text-decoration: none; color: var(--accent); border-bottom: 1px solid var(--line); }
-.all:hover { text-decoration: underline; text-underline-offset: .25em; }
 .ten .kurals b { font-size: 1.05rem; }
 .ten .lines { font-size: 1rem; line-height: 1.55; font-stretch: 82%; }
 .ten .lines span + span { padding-inline-start: 1em; }

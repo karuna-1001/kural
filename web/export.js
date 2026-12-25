@@ -18,23 +18,26 @@ const dataUrl = async (url) => {
 /* ---------- Image ---------- */
 
 // An SVG image cannot load anything, so the styles and fonts go inside it
-let stylesReady;
-async function loadStyles() {
+const stylesFor = new Map();
+async function loadStyles(families) {
   const fontsUrl = document.querySelector('link[rel="stylesheet"][href*="fonts.googleapis"]').href;
   const [fonts, ...own] = await Promise.all([text(fontsUrl), text('/style.css'), text('/wallpaper.css')]);
-  const faces = fonts.split(/(?=\/\* [\w-]+ \*\/)/).filter(face => /^\/\* (tamil|latin) \*\//.test(face));
+  const faces = fonts.split(/(?=\/\* [\w-]+ \*\/)/).filter(face => /^\/\* (tamil|latin) \*\//.test(face) && families.includes(face.match(/font-family: '([^']+)'/)[1]));
   const urls = [...new Set(faces.map(face => face.match(/url\((https:[^)]+)\)/)[1]))];
   const files = new Map(await Promise.all(urls.map(async url => [url, await dataUrl(url)])));
   return faces.join('').replace(/url\((https:[^)]+)\)/g, (_, url) => `url(${files.get(url)})`) + own.join('');
 }
-const styles = () => {
-  stylesReady ||= loadStyles().catch((err) => { stylesReady = null; throw err; });
-  return stylesReady;
+// Only the typefaces the element uses, as each one adds to the size
+const styles = (element) => {
+  const wall = getComputedStyle(element.querySelector('.wall'));
+  const families = wall.getPropertyValue('--kural') + wall.getPropertyValue('--text');
+  if (!stylesFor.has(families)) stylesFor.set(families, loadStyles(families).catch((err) => { stylesFor.delete(families); throw err; }));
+  return stylesFor.get(families);
 };
 
 // Draws the element, laid out at its own size, on a canvas of width by height
 export async function drawImage(element, width, height, greys) {
-  const css = await styles();
+  const css = await styles(element);
   const copy = element.cloneNode(true);
   const [w, h] = [element.offsetWidth, element.offsetHeight];
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">

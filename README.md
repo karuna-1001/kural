@@ -140,7 +140,8 @@ below. All interface text is in `web/messages/ta.json`.
 | `/wallpaper/adhikaram/{number}` | The ten kurals of a chapter filling the screen |
 
 The wallpaper backgrounds are drawn in `web/wallpapers.js` and coloured in `web/wallpaper.css`.
-Parimelazhagar's commentary and the 1886 English translations can be shown under the kural.
+The settings under the gear switch between one kural and its whole chapter, and choose the
+background, typeface and e-ink greys. Parimelazhagar's commentary and the 1886 English translations can be shown under the kural.
 
 The share button saves or shares what is on screen at a chosen size: one kural, a chapter's ten
 kurals on one page, or the ten on separate pages. Files are PNG, PDF or PowerPoint, and

@@ -21,6 +21,13 @@
 .wall h1 { margin: 0; font: 700 clamp(1.1rem, 2cqw, 2rem)/1.5 var(--kural); color: var(--label, var(--field)); }
 .wall h1 span { display: block; font-weight: 500; }
 
+/* Typefaces to choose from; Anek Tamil is the usual one */
+[data-font="serif"] { --kural: "Noto Serif Tamil", serif; }
+[data-font="catamaran"] { --kural: "Catamaran", sans-serif; }
+[data-font="baloo"] { --kural: "Baloo Thambi 2", sans-serif; }
+[data-font="arima"] { --kural: "Arima", sans-serif; }
+[data-font="kavivanar"] { --kural: "Kavivanar", cursive; }
+
 /* Added commentary and translations, on a soft patch of the ground so the art stays behind them.
    --patch is the ground as it looks with paper grain or a gradient on it */
 .detailed .about { max-width: min(64cqw, 60rem); }
@@ -178,6 +185,8 @@
 @container (max-aspect-ratio: 1/1) {
   .wall .verse { white-space: normal; font-size: calc(min(9.5cqw, 6cqh) * var(--fit, 1)); font-stretch: 85%; line-height: 1.4; }
   .wall .verse span + span { padding: .35em 0 0; }
+  .wall.wall .about { align-self: flex-start; }
+  .wall.wall h1 { text-align: start; }
   .detailed .extras { --cover: 88%; }
 
   [data-bg="mandala"] .m1 { --size: 66cqw; left: 0; top: 14%; }
@@ -216,28 +225,32 @@
 }
 
 /* A chapter's ten kurals: two columns, or one on a tall screen */
-.wall.decade.decade.decade { display: flex; justify-content: center; align-items: center; gap: 3cqh; padding: 5cqh 4cqw; }
+.wall.decade.decade.decade {
+  --size: calc(min(2.05cqw, 3.7cqh) * var(--fit, 1)); --numbers: calc(var(--size) * 1.9);
+  display: flex; justify-content: center; align-items: flex-start; gap: 3cqh; padding: 5cqh 5cqw 5cqh 4cqw;
+}
 .wall.decade.decade[data-bg="valluvar"] { padding-bottom: calc(var(--edge) * 2.2); }
-.decade.decade .about { align-self: center; justify-self: auto; max-width: none; margin: 0; }
-.decade.decade h1 { text-align: center; font-size: calc(min(3.6cqw, 6.5cqh) * var(--fit, 1)); line-height: 1.35; color: var(--first); }
-.decade.decade .about { position: relative; z-index: 2; isolation: isolate; }
+/* The name starts where the kurals do, with the numbers small in the margin */
+.decade.decade .about { position: relative; z-index: 2; isolation: isolate; align-self: flex-start; justify-self: auto; max-width: none; margin: 0 0 0 var(--numbers); }
+.decade.decade h1 { text-align: start; font-size: calc(min(3.6cqw, 6.5cqh) * var(--fit, 1)); line-height: 1.35; color: var(--first); }
 .decade .about::before { inset: 0 -1rem; }
 .detailed h1 { position: relative; z-index: 1; }
 .decade h1 span { font-size: .55em; color: var(--label, var(--field)); }
 .couplets {
-  position: relative; z-index: 1; isolation: isolate; display: grid; grid: repeat(5, auto) / auto-flow max-content; justify-content: center; gap: 2.4cqh 4cqw; max-width: 100%;
-  font: 600 calc(min(1.95cqw, 3.5cqh) * var(--fit, 1))/1.5 var(--kural); font-stretch: 85%; white-space: nowrap; color: var(--first);
+  position: relative; z-index: 1; isolation: isolate; display: grid; grid: repeat(5, auto) / auto-flow max-content; justify-content: start; gap: 2.4cqh 3.5cqw; max-width: 100%;
+  font: 600 var(--size)/1.5 var(--kural); font-stretch: 85%; white-space: nowrap; color: var(--first);
 }
-.couplets li { display: grid; grid-template-columns: 2.7em auto; }
-.couplets b { color: var(--label, var(--field)); font-variant-numeric: tabular-nums; }
+.couplets li { display: grid; grid-template-columns: var(--numbers) auto; align-items: baseline; }
+.couplets b { font-size: .66em; font-weight: 400; color: color-mix(in srgb, var(--label, var(--field)) 75%, var(--wall)); font-variant-numeric: tabular-nums; }
 .couplets span { display: block; }
-.couplets span + span { padding-inline-start: 1.2em; color: var(--second); }
+.couplets span + span { color: var(--second); }
 .decade .art { position: absolute; left: 50%; top: 50%; translate: -50% -50%; height: 60cqh; }
 .decade .art :is(.valluvar, .sun) { display: none; }
 [data-bg="kumkum"].decade .m1 { --size: 34cqh; }
 @container (max-aspect-ratio: 1/1) {
   .decade.decade h1 { font-size: calc(min(7cqw, 4cqh) * var(--fit, 1)); }
-  .couplets { grid: auto-flow / max-content; gap: 1.1cqh; font-size: calc(min(4.3cqw, 2.35cqh) * var(--fit, 1)); line-height: 1.4; }
+  .wall.decade.decade.decade { --size: calc(min(4.6cqw, 2.4cqh) * var(--fit, 1)); }
+  .couplets { grid: auto-flow / max-content; gap: 1.1cqh; line-height: 1.4; }
 }
 
 /* Too much text for a small screen: it scrolls over a background that stays still */
@@ -283,6 +296,7 @@
   .kolam circle { fill: var(--lines); opacity: 1; }
   .art .sun { fill: var(--tone); }
   .valluvar { stroke: #000; --skin: #fff; --cloth: #fff; --leaf: #fff; }
+  .couplets b { color: var(--first); }
   .valluvar .ink { fill: #000; }
   .valluvar :is(.fold, .shine) { opacity: 1; }
   .wall[data-bg="valluvar"]::after { background: linear-gradient(#000 30%, #fff 0 42%, #000 0); }
