@@ -28,8 +28,9 @@ main:focus { outline: none; }
 .wrap, .foot { width: calc(100% - 2.5rem); margin-inline: auto; }
 .wrap { max-width: 68rem; }
 
-/* Header and search: a green band, so that it stands apart from the page */
-.top { position: relative; display: flex; align-items: center; gap: .5rem 2rem; margin-bottom: 1rem; padding: .5rem 1.25rem; flex-wrap: wrap; background: var(--field); color: #fff; }
+/* Header and search: a light grey band, so that it stands apart from the page */
+.top { position: relative; display: flex; align-items: center; gap: .5rem 2rem; margin-bottom: 1rem; padding: .5rem 1.25rem; flex-wrap: wrap; --ground: #fff; --ink: #18211d; --quiet: #56635c; color-scheme: light; background: #d5d9d6; color: var(--ink); }
+.top :focus-visible { outline-color: #1d6142; }
 .name { font: 700 1.6rem/1.3 var(--kural); text-decoration: none; }
 .search { display: flex; flex: 1 1 20rem; min-width: 0; max-width: 34rem; }
 .language { margin-inline-start: auto; min-height: 2.75rem; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: .25em; }
