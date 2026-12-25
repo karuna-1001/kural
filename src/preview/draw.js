@@ -17,8 +17,8 @@ const font = {
 };
 
 // wallpapers.js is a browser module without imports, so it runs here once its exports are plain
-const { wallpapers, mix } = new Function(
-  `${web('wallpapers.js').replace(/^export /gm, '')}\nreturn { wallpapers, mix };`)();
+const { wallpapers, mix, lettering } = new Function(
+  `${web('wallpapers.js').replace(/^export /gm, '')}\nreturn { wallpapers, mix, lettering };`)();
 
 /* ---------- The part of wallpaper.css that applies to a wide picture of one kural ---------- */
 
@@ -159,6 +159,18 @@ function textAt(words, x, y, size, fill) {
   }).join('')}</g>`;
 }
 
+// The lettering poster over its label
+function poster(lines, label, layout, vars) {
+  const room = { width: WIDTH * 0.7, height: HEIGHT * 0.8 }, footer = label.join('   ');
+  const { height, texts, art, turn, scale } = lettering(layout, lines, (words) => widthOf(words, 1), room);
+  const colours = [vars['--first'], vars['--second'], blend(vars['--bloom'], 80, vars['--first'])];
+  const middle = HEIGHT * 0.45;
+  return `<g transform="translate(${WIDTH / 2} ${middle}) rotate(${turn}) scale(${scale}) translate(-500 ${-height / 2})">
+      <g class="poster" fill="none" stroke="${vars['--field']}" stroke-width="3">${art}</g>
+      ${texts.map(({ text, size, x, y, i, chief }) => textAt(text, x, y + size * 0.97, size, colours[chief ? 2 : i % 3])).join('')}</g>
+    ${textAt(footer, (WIDTH - widthOf(footer, LABEL * 0.8)) / 2, HEIGHT * 0.94, LABEL * 0.8, vars['--field'])}`;
+}
+
 // lines: the large words, one or two lines. label: the small ones under them
 function drawSvg({ lines, label, seed }) {
   const look = mix(seed);
@@ -181,7 +193,7 @@ function drawSvg({ lines, label, seed }) {
   const atEnd = ['lotus', 'valluvar'].includes(look.art) !== look.flip;
   const baseline = 0.68 * 1.5;
 
-  const words = lines.map((line, i) =>
+  const words = look.art === 'letters' ? poster(lines, label, look.layout, vars) : lines.map((line, i) =>
     textAt(line, start + i * INDENT * size, top + (i * 1.5 + baseline) * size, size, vars[i ? '--second' : '--first'])).join('') +
     label.map((line, i) => {
       const width = widthOf(line, LABEL);

@@ -224,67 +224,279 @@ function tower() {
 const birds = (className) => svg(`birds ${className}`, '0 0 200 90', [[20, 50, 1], [62, 26, 1.3], [104, 52, .8], [140, 20, .9], [176, 44, .7]]
   .map(([x, y, k]) => place(x, y, k, '<path d="M-16 -5Q-7 -11 0 0Q7 -11 16 -5"/>')).join(''));
 
-// A palmyra palm standing on 0,0: a straight trunk under a ball of stiff fan leaves
+// A palmyra palm standing on 0,0: a straight trunk and stiff leaves like open fans
 function palmyra(height, lean = 0) {
-  const fan = (angle, className, size) => {
-    const at = (r, a) => `${n1(r * Math.sin(a))} ${n1(-34 - r * Math.cos(a))}`;
-    const spikes = range(19).map(i => at(i % 2 ? 58 - Math.abs(i - 9) * 1.4 : 34, (i - 9) * 0.115)).join('L');
-    const ribs = range(9).map(i => `M0 -34L${at(42, (i - 4) * 0.23)}`).join('');
-    return place(0, -height, size, `<path class="stalk" d="M0 0V-36"/><path class="${className}" d="M0 -34L${spikes}Z"/><path class="rib" d="${ribs}"/>`, angle);
+  const fan = (angle, size) => {
+    const at = (r, a) => `${n1(r * Math.sin(a))} ${n1(-26 - r * Math.cos(a))}`;
+    const points = range(13).map(i => at(i % 2 ? 56 : 38, (i - 6) * 0.17)).join('L');
+    return place(0, -height, size, `<path d="M0 0V-26"/><path class="frond" d="M0 -26L${points}Z"/><path class="rib" d="${range(5).map(i => `M0 -26L${at(38, (i - 2) * 0.34)}`).join('')}"/>`, angle);
   };
-  const fans = (className, leaves) => leaves.map(([angle, size]) => fan(angle, className, size)).join('');
   return `<g transform="skewX(${lean})"><path class="trunk" d="M-12 0Q-7 -20 -6 ${n1(-height * 0.4)}L-6 ${-height}H6L6 ${n1(-height * 0.4)}Q7 -20 12 0Z"/>
-    <path class="rib" d="${range(Math.floor(height / 14) - 2).map(i => `M-6 ${-20 - i * 14}q6 4 12 0`).join('')}"/>
-    <circle class="back" cy="${-height}" r="36"/>${fans('dry', [[-164, 0.72], [160, 0.8]])}${fans('back', [[-138, 0.85], [130, 0.9], [-100, 1.02], [96, 1], [-58, 1.08], [52, 1.1], [-16, 1.12], [24, 1.06]])}
-    ${fans('frond', [[-118, 0.8], [112, 0.78], [-78, 0.86], [74, 0.88], [-38, 0.84], [36, 0.9], [2, 0.86]])}${fans('frond', [[-56, 0.55], [50, 0.58], [-8, 0.56]])}
-    ${[[-13, 4], [12, 6], [-5, 14], [7, 17], [0, 2]].map(([x, y]) => `<circle class="fruit" cx="${x}" cy="${y - height}" r="7.5"/>`).join('')}</g>`;
+    <path class="rib" d="${range(Math.floor(height / 26) - 1).map(i => `M-6 ${-24 - i * 26}q6 5 12 0`).join('')}"/>
+    ${[[-128, 0.9], [128, 0.9], [-84, 1.05], [84, 1.05], [-42, 1.12], [42, 1.12], [0, 1.15]].map(([angle, size]) => fan(angle, size)).join('')}
+    ${[[-9, 6], [9, 6], [0, 16]].map(([x, y]) => `<circle class="fruit" cx="${x}" cy="${y - height}" r="8"/>`).join('')}</g>`;
 }
 
-const eye = (size) => `<ellipse class="eye-1" rx="${n1(size * 0.8)}" ry="${size}"/><ellipse class="eye-2" cy="${n1(size * 0.14)}" rx="${n1(size * 0.55)}" ry="${n1(size * 0.68)}"/>
-  <path class="eye-3" d="M0 ${n1(size * 0.66)}C${n1(-size * 0.52)} ${n1(size * 0.4)} ${n1(-size * 0.4)} ${n1(-size * 0.3)} 0 ${n1(-size * 0.08)}C${n1(size * 0.4)} ${n1(-size * 0.3)} ${n1(size * 0.52)} ${n1(size * 0.4)} 0 ${n1(size * 0.66)}Z"/>`;
-// A peacock with its tail spread, standing on 0,0
+// One tail feather growing from 0,0, with an eye near its end
+const tailFeather = (angle, length, w = 17) => `<g transform="rotate(${angle})"><path class="feather" d="M0 0C${-w * 0.4} ${-length * 0.5} ${-w} ${-length * 0.72} 0 ${-length}C${w} ${-length * 0.72} ${w * 0.4} ${-length * 0.5} 0 0Z"/>
+  <path class="tip" d="M0 ${-length + w * 2.2}C${-w * 0.45} ${-length + w * 1.6} ${-w * 0.35} ${-length + w} 0 ${-length + w * 0.5}C${w * 0.35} ${-length + w} ${w * 0.45} ${-length + w * 1.6} 0 ${-length + w * 2.2}Z"/>${bar(8, n1(length - w * 2.4))}${bead(length + w * 0.5, 2.6)}</g>`;
+// A peacock from the side, its long tail sweeping down behind it, standing on 0,0
 function peacock() {
-  const row = (count, length, spread, size) => range(count).map(i => {
-    const angle = (i / (count - 1) - 0.5) * 2 * spread;
-    return `<g transform="rotate(${n1(angle)})"><path class="plume" d="M0 0C-9 ${-length * 0.5} -${size} ${-length * 0.8} 0 ${-length - size}C${size} ${-length * 0.8} 9 ${-length * 0.5} 0 0Z"/>
-      <path class="barb" d="M0 0V${-length + size}${range(7).map(k => `M0 ${n1(-length * (0.42 + k * 0.07))}l${n1(-3 - k)} -9M0 ${n1(-length * (0.42 + k * 0.07))}l${n1(3 + k)} -9`).join('')}"/>
-      <g transform="translate(0 ${-length})">${eye(size)}</g></g>`;
-  }).join('');
-  return `<g transform="translate(0 -92)">${row(21, 236, 100, 15)}${row(18, 192, 95, 13.5)}${row(15, 150, 90, 12)}${row(12, 110, 84, 10)}</g>
-    <path class="leg" d="M-12 -44L-14 -3M12 -44L14 -3M-26 0L-14 -5L-4 0M26 0L14 -5L4 0"/>
-    <path class="bird" d="M-7 -196C-14 -190 -16 -178 -12 -168C-8 -150 -20 -138 -30 -118C-44 -88 -30 -44 0 -36C30 -44 44 -88 30 -118C20 -138 6 -150 9 -170C12 -186 6 -200 -7 -196Z"/>
-    <path class="scales" d="${range(5).map(r => range(5 - Math.abs(r - 1)).map(c => `M${(c - (4 - Math.abs(r - 1)) / 2) * 13 - 6} ${-116 + r * 14}q6 9 12 0`).join('')).join('')}"/>
-    <path class="beak" d="M-13 -186L-27 -179L-12 -177Z"/><circle class="white" cx="-5" cy="-184" r="4"/><circle class="pupil" cx="-5.6" cy="-184" r="1.9"/>
-    ${[-24, -8, 8, 24].map(a => place(0, -196, 1, '<path class="barb" d="M0 0V-22"/><circle class="eye-2" cy="-25" r="3.6"/>', a)).join('')}`;
+  const tail = [[126, 214], [84, 262], [119, 262], [90, 292], [112, 296], [97, 316], [104, 322]];
+  return `<g transform="translate(14 -108)">${tail.map(([angle, length]) => tailFeather(angle, length, 21)).join('')}${[[120, 164], [87, 182], [112, 196], [96, 206], [104, 214]].map(([angle, length]) => tailFeather(angle, length, 16)).join('')}
+      ${[[114, 104], [94, 112], [104, 122]].map(([angle, length]) => tailFeather(angle, length, 13)).join('')}</g>
+    <path d="M-30 -70L-34 -5M-50 2L-34 -5L-38 5M-34 -5L-20 3M-8 -70L-6 -5M-22 2L-6 -5L-9 5M-6 -5L8 3"/>
+    <path class="body" d="M-80 -252C-80 -274 -48 -274 -48 -250C-48 -222 -30 -204 -24 -178C-16 -148 12 -136 48 -124C38 -90 10 -64 -24 -66C-58 -68 -84 -92 -80 -124C-76 -152 -50 -160 -54 -188C-58 -212 -80 -226 -80 -252Z"/>
+    <path class="tip" d="M-80 -255L-103 -244L-78 -241Z"/><circle class="solid" cx="-66" cy="-254" r="3.2"/><path d="M-78 -238C-70 -232 -58 -234 -48 -242"/>
+    <path d="M44 -124C6 -134 -46 -132 -54 -108C-56 -86 -26 -78 -6 -88C10 -98 2 -114 -12 -110C-22 -106 -20 -96 -12 -96M22 -110C10 -92 -4 -80 -24 -76"/>
+    <path d="M-60 -200Q-50 -192 -40 -202M-52 -184Q-42 -176 -32 -188M-52 -168Q-40 -158 -26 -172M-62 -150Q-48 -140 -28 -154"/>
+    ${[-26, -4, 18].map(a => place(-64, -270, 1, `${bar(0, 20)}${bead(23, 2.8)}`, a)).join('')}`;
 }
-// One feather growing from 0,0, bending to a side
+// A single feather growing from 0,0, bending to a side
 function feather(bend) {
   const at = (t) => [bend * t * t, -400 * t];
-  const barbs = range(46).map(i => {
-    const t = 0.2 + i * 0.0165, [x, y] = at(t), long = 14 + 42 * Math.sin((t - 0.12) * 1.75);
-    const tilt = Math.atan2(2 * bend * t, 400);
-    return [-1, 1].map(side => {
-      const a = tilt + side * 0.85, b = tilt + side * 0.5;
-      return `M${n1(x)} ${n1(y)}Q${n1(x + long * 0.6 * Math.sin(a))} ${n1(y - long * 0.6 * Math.cos(a))} ${n1(x + long * Math.sin(b) * 1.25)} ${n1(y - long * Math.cos(b) * 1.25)}`;
-    }).join('');
+  const wide = (t) => 46 * Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 0.2) / 0.86))) ** 0.6;
+  const edge = (side) => range(31).map(i => { const t = 0.2 + i * 0.0267, [x, y] = at(t); return `${n1(x + side * wide(t))} ${n1(y)}`; });
+  const barbs = range(11).map(i => {
+    const t = 0.24 + i * 0.05, [x, y] = at(t);
+    return [-1, 1].map(side => `M${n1(x)} ${n1(y)}Q${n1(x + side * wide(t + 0.04) * 0.6)} ${n1(y - 10)} ${n1(at(t + 0.07)[0] + side * wide(t + 0.07) * 0.9)} ${n1(at(t + 0.07)[1])}`).join('');
   }).join('');
-  return `<path class="barb" d="${barbs}"/><path class="quill" d="M0 0Q0 -200 ${bend} -400"/>${place(bend, -404, 1, eye(36), Math.atan2(bend, 200) * 180 / Math.PI)}`;
+  return `<path class="feather" d="M${edge(-1).join('L')}Q${bend * 1.12} -440 ${edge(1).reverse().join('L')}Z"/><path class="hairs" d="${barbs}"/><path d="M0 0Q0 -200 ${n1(bend * 0.7)} -334"/>
+    ${place(n1(bend * 0.82), -362, 1, '<ellipse class="body" rx="25" ry="33"/><ellipse class="tip" cy="5" rx="16" ry="21"/><path class="body" d="M0 20C-12 14 -10 -2 0 4C10 -2 12 14 0 20Z"/>', n1(Math.atan2(bend * 1.6, 400) * 180 / Math.PI))}`;
 }
 
 /* ---------- Lamps ---------- */
 
-const flame = (x, y, scale) => place(x, y, scale, '<path class="flame" d="M0 4C-13 -4 -9 -22 0 -42C9 -22 13 -4 0 4Z"/><path class="flame-in" d="M0 0C-6 -4 -4 -13 0 -22C4 -13 6 -4 0 0Z"/>');
-const glow = (x, y, r) => `<circle class="glow" cx="${x}" cy="${y}" r="${r}" fill="url(#glow)"/>`;
-const glowPaint = '<defs><radialGradient id="glow"><stop class="light"/><stop class="light" offset=".35" stop-opacity=".42"/><stop class="light" offset="1" stop-opacity="0"/></radialGradient></defs>';
+const flame = (x, y, scale) => place(x, y, scale, '<path class="flame" d="M0 4C-13 -4 -9 -22 0 -42C9 -22 13 -4 0 4Z"/>');
+// Light, as dots in rings
+const shine = (x, y, radii, count) => `<g transform="translate(${x} ${y})">${radii.map((r, k) => range(count).map(i =>
+  `<circle class="solid" cy="${-r}" r="${n1(2.6 - k * 0.5)}" transform="rotate(${n1((i + k / 2 - (count - 1) / 2) * 180 / count)})"/>`).join('')).join('')}</g>`;
 // A brass lamp standing on 0,0, with five wicks
-const brassLamp = () => glowPaint + glow(0, -330, 230) +
-  both(`<path class="brass" d="M-1 0H82V-10C80 -24 62 -28 48 -36C32 -46 22 -58 18 -74C30 -78 30 -90 17 -94C10 -112 10 -128 14 -146C27 -150 27 -163 14 -167C9 -190 9 -210 14 -230C28 -234 28 -246 16 -250C20 -262 34 -268 52 -272C86 -278 108 -288 114 -304H-1"/>
-    <path class="gleam" d="M0 -10H80M0 -36H47M0 -74H18M0 -94H17M0 -146H14M0 -167H14M0 -230H14M0 -250H16M30 -276C60 -282 82 -288 94 -296"/>`) +
-  `<ellipse class="brass oil" cy="-304" rx="114" ry="15"/>${flame(-62, -314, 0.9)}${flame(62, -314, 0.9)}` +
-  both(`<path class="brass" d="M-1 -300H15C9 -316 9 -330 15 -340C28 -346 28 -360 14 -366C9 -380 14 -392 10 -404C7 -414 3 -424 0 -440L-1 -438"/><path class="gleam" d="M0 -340H15M0 -366H14"/>`) +
-  flame(-112, -303, 1) + flame(112, -303, 1) + flame(0, -289, 1.15);
-const clayLamp = () => glow(0, -40, 105) + `<path class="clay" d="M-62 -26C-54 6 -30 18 0 18C30 18 54 6 62 -26Z"/><ellipse class="clay oil" cy="-26" rx="62" ry="11"/>
-  <path class="gleam" d="M-50 -4Q0 16 50 -4"/>${flame(0, -20, 1.25)}`;
+const brassLamp = () => shine(0, -318, [150, 168, 186], 19) +
+  `<path class="brass" d="M-82 0V-10C-80 -24 -62 -28 -48 -36C-32 -46 -22 -58 -18 -74H18C22 -58 32 -46 48 -36C62 -28 80 -24 82 -10V0Z"/>
+    ${[[-94, 18, 20], [-167, 14, 21], [-250, 14, 20]].map(([y, w, h]) => `<rect class="brass" x="${-w - 6}" y="${y}" width="${w * 2 + 12}" height="${h}" rx="10"/>`).join('')}
+    <path class="brass" d="M-15 -94C-9 -112 -9 -128 -13 -146H13C9 -128 9 -112 15 -94ZM-13 -167C-9 -190 -9 -210 -13 -230H13C9 -210 9 -190 13 -167Z"/>
+    <path class="brass" d="M-15 -250C-20 -262 -34 -268 -52 -272C-86 -278 -108 -288 -114 -304H114C108 -288 86 -278 52 -272C34 -268 20 -262 15 -250Z"/>
+    <path d="M-82 -10H82M-48 -36H48M-92 -290H92"/>${range(7).map(i => `<circle class="solid" cx="${(i - 3) * 20}" cy="-281" r="2"/>`).join('')}
+    <path class="brass" d="M-14 -304C-8 -318 -8 -330 -13 -340H13C8 -330 8 -318 14 -304ZM-12 -360C-8 -376 -12 -390 -8 -402C-6 -414 -3 -424 0 -436C3 -424 6 -414 8 -402C12 -390 8 -376 12 -360Z"/><rect class="brass" x="-20" y="-360" width="40" height="20" rx="10"/>
+    ${[-108, -60, 60, 108].map(x => flame(x, -306, 1)).join('')}`;
+const clayLamp = () => shine(0, -46, [52, 66], 9) + `<path class="clay" d="M-62 -26C-54 6 -30 18 0 18C30 18 54 6 62 -26Z"/><path d="M-57 -14H57"/>
+  ${range(5).map(i => `<circle class="solid" cx="${(i - 2) * 18}" cy="-2" r="2.4"/>`).join('')}${flame(0, -28, 1.1)}`;
+
+/* ---------- Line ornaments ---------- */
+
+// Points a step apart along a curve, given as at(t) for t from 0 to 1, with the way it is heading
+function along(at, step) {
+  const points = [];
+  let [px, py] = at(0), gone = step;
+  for (let i = 1; i <= 600; i++) {
+    const [x, y] = at(i / 600);
+    gone += Math.hypot(x - px, y - py);
+    if (gone >= step) {
+      points.push({ x, y, angle: Math.atan2(y - py, x - px) * 180 / Math.PI });
+      gone = 0;
+    }
+    [px, py] = [x, y];
+  }
+  return points;
+}
+const trace = (at, steps = 60) => `M${range(steps + 1).map(i => at(i / steps).map(n1).join(' ')).join('L')}`;
+// Cubic curves joined end to end: the first point, then two handles and an end for each
+const joined = (points) => (t) => {
+  const count = (points.length - 1) / 3, i = Math.min(count - 1, Math.floor(t * count)), u = t * count - i, v = 1 - u;
+  const [a, b, c, d] = points.slice(i * 3, i * 3 + 4);
+  return [0, 1].map(k => a[k] * v ** 3 + 3 * b[k] * v * v * u + 3 * c[k] * v * u * u + d[k] * u ** 3);
+};
+const spiral = (from, to, start, turns) => (t) => {
+  const r = from + (to - from) * t ** 0.6, a = start + turns * 2 * Math.PI * t;
+  return [r * Math.cos(a), r * Math.sin(a)];
+};
+
+const blossom = (r, count = 8) => `<g class="petals">${around(count, petal(r * 0.3, r, r * 0.42), 0.5)}${around(count, petal(r * 0.25, r * 0.92, r * 0.36))}</g>
+  <g class="hairs">${around(count, bar(r * 0.38, r * 0.62))}</g><circle class="heart" r="${n1(r * 0.3)}"/><circle class="solid" r="${n1(r * 0.12)}"/>${around(8, bead(r * 0.21, r * 0.035))}`;
+const flameLeaf = '<path class="blade" d="M0 0C-15 -8 -19 -30 -3 -54C1 -42 15 -34 13 -16C12 -7 7 -2 0 0Z"/><path class="hairs" d="M0 -3C-4 -16 -5 -28 -2 -42M-2 -18L-9 -26M-1 -13L8 -21"/>';
+
+// A mango, as on saris and in mehndi: a scalloped rim, a flower inside, and a tip that curls over
+const mangoRim = joined([[0, 62], [-60, 62], [-78, 4], [-48, -38], [-28, -68], [4, -74], [24, -98], [42, -118], [80, -110], [78, -82], [76, -62], [50, -62], [52, -80],
+  [50, -66], [36, -62], [38, -44], [42, -26], [58, -18], [56, 12], [54, 44], [30, 62], [0, 62]]);
+function mango() {
+  const inner = (k) => (t) => { const [x, y] = mangoRim(t); return [x * k, 8 + (y - 8) * k]; };
+  const rim = along(mangoRim, 15.5).filter(p => !(p.x > 34 && p.y < -36));
+  return `${rim.map(({ x, y, angle }) => place(n1(x), n1(y), 1, '<path class="scallop" d="M-9 0C-11 -15 11 -15 9 0Z"/><circle class="solid" cy="-16.5" r="1.7"/>', n1(angle))).join('')}
+    <path class="body" d="${trace(mangoRim, 120)}Z"/><path d="${trace((t) => inner(0.86)(t * 0.45), 60)}M${trace((t) => inner(0.86)(0.75 + t * 0.25), 30).slice(1)}"/>
+    ${place(-1, 20, 1, blossom(27))}
+    <path d="M-2 -10C0 -34 18 -48 34 -70M4 -28C-8 -30 -16 -38 -14 -48C-4 -48 2 -40 4 -28M14 -44C26 -40 30 -34 28 -28M20 -53C10 -58 8 -66 12 -72C20 -70 24 -62 20 -53"/>
+    ${[[-24, -28, 2], [-30, -14, 1.6], [34, -14, 2], [40, 0, 1.6], [58, -88, 2.4]].map(([x, y, r]) => `<circle class="solid" cx="${x}" cy="${y}" r="${r}"/>`).join('')}`;
+}
+// A tendril with dots down its side
+function tendril() {
+  const at = joined([[0, 0], [40, -50], [120, -20], [150, -70], [176, -116], [120, -150], [96, -112], [84, -86], [116, -72], [124, -96]]);
+  return `<path d="${trace(at)}"/>${along(at, 11).slice(1, 24).map(({ x, y, angle }) => place(n1(x), n1(y), 1, '<circle class="solid" cy="-9" r="1.9"/>', n1(angle))).join('')}`;
+}
+
+// A flowering creeper as carved on temple walls: a stem in waves, with a scroll and a flower in each
+function creeper(waves) {
+  const L = 220, A = 92;
+  const scroll = spiral(97, 24, Math.PI, 1.3);
+  const leaves = along(scroll, 44).slice(3, 11).map(({ x, y, angle }, i) =>
+    place(n1(x), n1(y), n1(0.72 - i * 0.03), flameLeaf, n1(angle + (i % 2 ? 38 : 142)))).join('');
+  const unit = `${leaves}<path class="vine" d="${trace(scroll)}"/>${place(0, 4, 1, blossom(33))}${place(-104, 26, 0.8, flameLeaf, -42)}${place(64, -72, 0.8, flameLeaf, 48)}${place(-58, -78, 0.75, flameLeaf, -20)}`;
+  const wave = (t) => [(t * waves - 0.5) * L, -A * Math.cos(t * waves * Math.PI - Math.PI / 2)];
+  return `<defs><g id="scroll">${unit}</g></defs><path class="vine" d="${trace(wave, waves * 24)}"/>${range(waves).map(i =>
+    `<use href="#scroll" transform="translate(${i * L} 0)${i % 2 ? ' scale(1 -1)' : ''}"/>`).join('')}`;
+}
+
+// Two peacocks back to back over their tails, as in a festival kolam
+function twinPeacocks() {
+  const bird = `<path class="body" d="M4 34C2 4 44 6 50 -24C54 -48 30 -60 36 -88C42 -112 74 -110 78 -88L98 -80L77 -76C72 -64 66 -58 74 -40C88 -6 66 30 18 42Z"/>
+    <path d="M24 28C48 22 66 2 60 -20M34 32C58 26 74 4 68 -22M46 -92C52 -100 64 -100 68 -90M44 -76C50 -70 60 -70 66 -74M20 20C16 8 34 12 40 0C46 -10 34 -16 30 -8"/>
+    <circle class="solid" cx="62" cy="-88" r="3"/>${[-14, 6, 26].map(a => place(56, -105, 1, `${bar(0, 15)}${bead(18, 2.6)}`, a)).join('')}`;
+  return `<g transform="translate(0 34)">${[180, 156, 204, 132, 228, 108, 252].map((a, i) => tailFeather(a, 112 - Math.floor((i + 1) / 2) * 5)).join('')}</g>${both(bird)}
+    <path class="body" d="M0 46C-12 34 -12 20 0 8C12 20 12 34 0 46Z"/>
+    <path d="M0 0C-18 -16 -18 -34 0 -50C18 -34 18 -16 0 0ZM0 -50C-9 -60 -9 -68 0 -76C9 -68 9 -60 0 -50Z"/>${[[0, -25, 4], [0, -63, 2], [0, 27, 3], [0, -88, 3], [-14, -62, 2], [14, -62, 2], [0, -100, 2]].map(([x, y, r]) => `<circle class="solid" cx="${x}" cy="${y}" r="${r}"/>`).join('')}`;
+}
+// One line in loops about a lotus
+function knotKolam() {
+  const knot = (size, loop, n) => (t) => [0, 1].map(k => [Math.cos, Math.sin][k](t * 2 * Math.PI) * size + [Math.cos, Math.sin][k](-(n - 1) * t * 2 * Math.PI) * loop);
+  const bloom = [-58, 58, -30, 30, 0].map(a => `<path class="feather" transform="rotate(${a})" d="M0 0C-13 -10 -11 -26 0 -38C11 -26 13 -10 0 0Z"/>`).join('');
+  return `<path d="${trace(knot(74, 26, 8), 240)}Z"/><path d="${trace(knot(56, 9, 8), 160)}Z"/>${place(0, 14, 1, bloom)}<path d="M-22 22Q0 30 22 22"/>
+    ${around(8, bead(86, 3))}${around(8, bead(62, 2.2), 0.5)}${around(4, bead(110, 2.6))}`;
+}
+
+/* ---------- The lettering poster: the words of a kural set large, in one of a few layouts ---------- */
+
+const ROW = 1.3; // the height of a row, to its letters
+const dotted = (from, to, y = 0) => range(Math.max(0, Math.floor((to - from) / 20) + 1)).map(i => `<circle class="solid" cx="${n1(from + i * 20)}" cy="${n1(y)}" r="4.6"/>`).join('');
+const swirl = '<path d="M0 26C-26 6 -78 -26 -92 -4C-100 16 -58 22 0 -16C58 22 100 16 92 -4C78 -26 26 6 0 26M0 -16C-20 -34 -42 -30 -40 -16C-36 0 -12 2 0 26C12 2 36 0 40 -16C42 -30 20 -34 0 -16"/>';
+const swirlRule = (y) => place(500, n1(y), 1, dotted(-500, -140) + dotted(140, 500) + swirl);
+const lineRule = (y) => `<path d="M0 ${n1(y)}H1000"/>`;
+const beadRule = (y) => place(500, n1(y), 1, '<path d="M-486 0H-60M60 0H486M-40 0L0 -13L40 0L0 13Z"/><circle cx="-493" cy="0" r="7"/><circle cx="493" cy="0" r="7"/><circle class="solid" cx="-60" cy="0" r="6"/><circle class="solid" cx="60" cy="0" r="6"/><circle class="solid" cx="0" cy="0" r="5"/>');
+
+// Every way to share out words, in order, over rows
+const groupings = ([first, ...rest]) => rest.length
+  ? groupings(rest).flatMap(([row, ...rows]) => [[first, row, ...rows], [`${first} ${row}`, ...rows]]) : [[first]];
+const rowsOf = (lines) => lines.map(line => groupings(line.split(' '))).reduce((a, b) => a.flatMap(x => b.map(y => [...x, ...y])));
+
+// Each layout lays out one choice of rows on a board 1000 wide. width(words, i) is how wide the words
+// of row i are in letters of size 1. Texts have the left and top of their row
+const arrange = {
+  // Every row as wide as the board. A short row stops growing and gets dots on both sides
+  block(rows, width) {
+    const natural = rows.map((text, i) => 1000 / width(text, i));
+    const most = Math.min(Math.min(...natural) * 2.1, 340);
+    let y = 75, art = swirlRule(37);
+    const texts = rows.map((text, i) => {
+      if (i) {
+        art += (i % 2 ? beadRule : lineRule)(y + 19);
+        y += 38;
+      }
+      const size = natural[i] < most * 1.15 ? natural[i] : most; // nearly wide enough is made so
+      const x = (1000 - width(text, i) * size) / 2, top = y;
+      if (x > 60) art += dotted(0, x - 30, y + size * ROW / 2) + `<g transform="translate(1000 0) scale(-1 1)">${dotted(0, x - 30, y + size * ROW / 2)}</g>`;
+      y += size * ROW;
+      return { text, size, x, y: top, i };
+    });
+    return { height: y + 75, texts, art: art + swirlRule(y + 37) };
+  },
+
+  // Rows as wide as a circle is at their height
+  round(rows, width) {
+    const R = 415;
+    let sizes = rows.map(() => 100);
+    for (let turn = 0; turn < 40; turn++) {
+      const total = sizes.reduce((sum, size) => sum + size * ROW, 0);
+      let y = -total / 2;
+      sizes = sizes.map((size, i) => {
+        const far = Math.max(Math.abs(y + size * 0.2), Math.abs(y + size * 1.15));
+        y += size * ROW;
+        const chord = 2 * Math.sqrt(Math.max(R * R * 0.02, R * R - far * far));
+        return size * 0.6 + Math.min(chord / width(rows[i], i), 300) * 0.4;
+      });
+    }
+    let y = 500 - sizes.reduce((sum, size) => sum + size * ROW, 0) / 2;
+    const texts = rows.map((text, i) => {
+      const top = y;
+      y += sizes[i] * ROW;
+      return { text, size: sizes[i], x: 500 - width(text, i) * sizes[i] / 2, y: top, i };
+    });
+    return {
+      height: 1000, texts,
+      art: place(500, 500, 1, `${ring(462, 3)}${ring(446, 3)}${around(60, '<path d="M-24 -462Q0 -508 24 -462"/><circle class="solid" cy="-476" r="4"/>')}`)
+    };
+  },
+
+  // Each row a step further in, beside a stair
+  steps(rows, width) {
+    const step = Math.min(90, 300 / rows.length);
+    const size = Math.min(230, ...rows.map((text, i) => (960 - i * step) / width(text, i)));
+    let y = 20, stair = `M12 ${n1(y)}`;
+    const texts = rows.map((text, i) => {
+      const top = y;
+      y += size * ROW + 22;
+      stair += `V${n1(y - 8)}${i < rows.length - 1 ? `h${n1(step)}` : 'H1000'}`;
+      return { text, size, x: 40 + i * step, y: top, i };
+    });
+    return { height: y + 12, texts, art: `<path d="${stair}"/><circle class="solid" cx="12" cy="14" r="8"/><circle class="solid" cx="992" cy="${n1(y - 8)}" r="8"/>` };
+  },
+
+  // One of the longest words, very large, between the rest
+  big(rows, width) {
+    const lengths = rows.map((text, i) => text.includes(' ') ? 0 : width(text, i));
+    const chief = lengths.indexOf(Math.max(...lengths));
+    const longest = Math.max(...rows.join(' ').split(' ').map(word => width(word, chief)));
+    if (lengths[chief] < longest * 0.8) return null;
+    const large = Math.min(1000 / lengths[chief], 360);
+    let y = 10, art = '';
+    const texts = rows.map((text, i) => {
+      const size = i === chief ? large : Math.min(large * 0.46, 900 / width(text, i));
+      if (i === chief) {
+        art += beadRule(y + 22);
+        y += 44;
+      }
+      const w = width(text, i) * size, x = (1000 - w) / 2, top = y;
+      if (i !== chief && x > 110) art += `<path d="M${n1(x - 90)} ${n1(y + size * ROW / 2)}h60M${n1(x + w + 30)} ${n1(y + size * ROW / 2)}h60"/>`;
+      y += size * ROW;
+      if (i === chief) {
+        art += beadRule(y + 22);
+        y += 44;
+      }
+      return { text, size, x, y: top, i, chief: i === chief };
+    });
+    return { height: y + 10, texts, art };
+  },
+
+  // Rising to the right, between heavy lines
+  slant(rows, width) {
+    let y = 40, art = '<path stroke-width="9" d="M0 8H1000"/><path d="M0 26H1000"/>';
+    const most = Math.min(...rows.map((text, i) => 1000 / width(text, i))) * 2.3;
+    const texts = rows.map((text, i) => {
+      const size = Math.min(1000 / width(text, i), most, 340), top = y;
+      const w = width(text, i) * size, x = i % 2 ? 1000 - w : 0;
+      if (w < 850) art += i % 2 ? dotted(4, 1000 - w - 40, y + size * ROW / 2) : dotted(w + 40, 996, y + size * ROW / 2);
+      y += size * ROW;
+      return { text, size, x, y: top, i };
+    });
+    return { height: y + 40, texts, turn: -7, art: `${art}<path d="M0 ${n1(y + 14)}H1000"/><path stroke-width="9" d="M0 ${n1(y + 32)}H1000"/>` };
+  }
+};
+export const layouts = Object.keys(arrange);
+
+// Chooses the rows whose letters cover most of the room. Returns the board, 1000 wide, with
+// scale to make it fit
+export function lettering(layout, lines, width, room) {
+  let best;
+  for (const rows of rowsOf(lines)) {
+    const board = arrange[layout](rows, width);
+    if (!board) continue;
+    const turn = Math.abs(board.turn || 0) * Math.PI / 180; // a slanted board needs more room
+    const wide = 1000 * Math.cos(turn) + board.height * Math.sin(turn), high = board.height * Math.cos(turn) + 1000 * Math.sin(turn);
+    const scale = Math.min(room.width / wide, room.height / high);
+    const least = Math.min(...board.texts.map(t => t.size));
+    const score = scale * scale * (board.texts.reduce((sum, { text, size, i }) => sum + width(text, i) * size * size, 0) + 400 * least * least);
+    if (!best || score > best.score) best = { turn: 0, ...board, scale, score };
+  }
+  return best;
+}
 
 export const wallpapers = [
   {
@@ -302,8 +514,8 @@ export const wallpapers = [
   },
   {
     id: 'peacock',
-    draw: () => svg('bird-one one', '-250 -345 500 345', peacock()) + svg('feathers two', '0 0 500 500',
-      place(520, 500, 1, feather(-90), -52) + place(520, 510, 1.08, feather(-90), -27) + place(520, 520, 1, feather(-80), -4)) + drops('gold', lowSpeckles)
+    draw: () => svg('bird-one one', '-108 -300 462 310', peacock()) + svg('feathers two', '0 0 500 500',
+      place(520, 500, 1, feather(-90), -52) + place(520, 510, 1.08, feather(-90), -27) + place(520, 520, 1, feather(-80), -4))
   },
   {
     id: 'lotus',
@@ -323,7 +535,14 @@ export const wallpapers = [
   {
     id: 'lamp',
     draw: () => svg('lamps one', '-120 -440 240 440', brassLamp()) +
-      svg('lamps two', '0 0 5200 130', glowPaint + range(26).map(i => place(100 + i * 200, 104, 1, clayLamp())).join(''))
+      svg('lamps two', '0 0 5200 130', range(26).map(i => place(100 + i * 200, 104, 1, clayLamp())).join(''))
+  },
+  {
+    id: 'mango',
+    draw: () => svg('mangoes one', '0 0 560 460', `<g transform="translate(560 0) scale(-1 1)">${place(130, 320, 1.75, mango())}${place(300, 392, 0.95, mango(), 16)}${place(66, 124, 0.72, mango(), -8)}
+        ${place(228, 300, 0.95, tendril())}${place(398, 436, 0.62, tendril(), 12)}${place(402, 330, 1, blossom(19))}</g>`) +
+      svg('mangoes two', '0 0 5600 150', `<defs><g id="mango">${mango()}</g></defs>` + range(20).map(i => place(110 + i * 280, 84, 0.72, '<use href="#mango"/>') + place(250 + i * 280, 84, 1, blossom(38))).join('') +
+        '<path d="M0 146H5600M0 4H5600"/>')
   },
   {
     id: 'kumkum',
@@ -333,6 +552,20 @@ export const wallpapers = [
     id: 'palmyra',
     draw: () => orb() + birds('') + land() + svg('grove one', '0 0 460 470', place(120, 470, 0.8, palmyra(330), 0) + place(215, 462, 0.62, palmyra(300, -3)) + place(330, 470, 1, palmyra(370, 2))) +
       svg('grove two', '0 0 900 330', [[70, .5, 330, 2], [215, .72, 300, -2], [380, .45, 360, 0], [520, .6, 330, 3], [700, .8, 310, -2], [830, .5, 340, 2]].map(([x, k, h, lean]) => place(x, 330, k, palmyra(h, lean))).join(''))
+  },
+  {
+    id: 'letters',
+    draw: () => [['c1', 0], ['c2', 180]].map(([c, turn]) => svg(`corner two ${c}`, '0 0 300 300',
+      `<g transform="rotate(${turn} 150 150)">${place(66, 66, 1, blossom(44))}${place(112, 66, 0.9, tendril(), 24)}<g transform="matrix(0 1 1 0 0 0)">${place(112, 66, 0.9, tendril(), 24)}</g>${[-90, -45, 0, 45].map(a => place(66 + 50 * Math.cos((a + 45) * Math.PI / 180), 66 + 50 * Math.sin((a + 45) * Math.PI / 180), 0.8, flameLeaf, a + 135)).join('')}</g>`)).join('')
+  },
+  {
+    id: 'vine',
+    draw: () => svg('creeper one', '-110 -112 4400 224', creeper(20)) + ['side-1', 'side-2'].map(side => svg(`creeper two ${side}`, '-112 -110 224 11000', `<g transform="matrix(0 1 1 0 0 0)">${creeper(50)}</g>`)).join('')
+  },
+  {
+    id: 'twins',
+    draw: () => svg('pair one', '-130 -130 260 290', twinPeacocks()) + svg('knot one', '-118 -118 236 236', knotKolam()) +
+      svg('pair two', '-400 -130 800 290', twinPeacocks() + place(-255, 34, 1, knotKolam()) + place(255, 34, 1, knotKolam()))
   }
 ];
 
@@ -340,13 +573,14 @@ export const wallpapers = [
 export const tints = ['sandal', 'turmeric', 'leaf', 'indigo', 'dusk', 'palm', 'kumkum', 'night'];
 
 // A whole number gives one mix of art, colours and place, always the same one. Neighbouring
-// numbers differ in art and colours, and 352 in a row are all different
+// numbers differ in art and colours, and 480 in a row are all different. layout is for the lettering
 export const mix = (seed) => {
   const place = seed + Math.floor(seed / (wallpapers.length * tints.length));
   return {
     art: wallpapers[seed % wallpapers.length].id,
     tint: tints[seed * 3 % tints.length],
     flip: place % 2 === 1,
-    alt: (place >> 1) % 2 === 1
+    alt: (place >> 1) % 2 === 1,
+    layout: layouts[Math.floor(seed / wallpapers.length) % layouts.length]
   };
 };

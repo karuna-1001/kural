@@ -44,7 +44,20 @@
     "peacock": "Peacock",
     "kolam": "Dot kolam",
     "lamp": "Lamp",
-    "palmyra": "Palmyra palms"
+    "palmyra": "Palmyra palms",
+    "mango": "Mango paisley",
+    "letters": "Lettering",
+    "vine": "Flowering vine",
+    "twins": "Twin peacocks"
+  },
+  "layout": "Lettering layout",
+  "layouts": {
+    "random": "Any",
+    "block": "Rows",
+    "round": "Circle",
+    "steps": "Steps",
+    "big": "One big word",
+    "slant": "Slanted"
   },
   "extras": {
     "parimelazhagar": "Parimelazhagar (Tamil)",
@@ -74,6 +87,7 @@
   "size": "Size",
   "width": "Width",
   "height": "Height",
+  "dragSize": "Drag the corner to change the size",
   "format": "File type",
   "sizes": {
     "screen": "This screen",
@@ -82,7 +96,10 @@
     "tall": "Tall post",
     "wide": "Wide post",
     "phone": "Phone wallpaper",
+    "tablet": "Tablet",
     "computer": "Computer, slide",
+    "laptop": "Laptop",
+    "ultrawide": "Extra-wide screen",
     "large": "Large screen 4K",
     "kindle": "E-ink reader",
     "custom": "Other size"

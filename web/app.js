@@ -1,4 +1,4 @@
-import { mix, tints, wallpapers } from './wallpapers.js';
+import { layouts, lettering, mix, tints, wallpapers } from './wallpapers.js';
 import { canvasBlob, drawImage, makePdf, makePptx, makeZip } from './export.js';
 
 const TOTAL = 1330;
@@ -75,6 +75,8 @@ function kuralList(kurals, { current, query = '', showChapter = false } = {}) {
 
 // A kural keeps its two lines, so a long one gets smaller letters instead of wrapping
 function fitVerse(wall) {
+  const poster = wall.querySelector('.poster');
+  if (poster) return fitPoster(poster);
   const verseEl = wall.querySelector('.verse');
   if (!verseEl) return;
   verseEl.style.fontSize = '';
@@ -231,10 +233,28 @@ async function searchPage(params) {
 // same to everyone; the shuffle button gives another seed. The reader can fix the art or the colours
 const chosenArt = () => wallpapers.map(w => w.id).find(id => id === localStorage.getItem('background'));
 const chosenTint = () => tints.find(id => id === localStorage.getItem('tint'));
+const chosenLayout = () => layouts.find(id => id === localStorage.getItem('layout'));
 const seedOf = ({ kural, kurals }) => kural ? kural.number : TOTAL + kurals[0].chapter.number;
 function lookFor(seed) {
   const look = mix(seed);
-  return { ...look, art: chosenArt() || look.art, tint: chosenTint() || look.tint };
+  return { ...look, art: chosenArt() || look.art, tint: chosenTint() || look.tint, layout: chosenLayout() || look.layout };
+}
+
+// Sets the lettering poster for the room there is. Each row has its own typeface, .f1 to .f5
+const FACES = 5;
+function fitPoster(poster) {
+  const lines = JSON.parse(poster.dataset.lines);
+  const words = [...new Set(lines.join(' ').split(' '))];
+  poster.innerHTML = Array.from({ length: FACES }, (_, f) => `<b class="row f${f + 1}" style="visibility:hidden;font-size:400px">${
+    [...words, '&nbsp;'].map(word => `<span>${word === '&nbsp;' ? word : esc(word)}</span>`).join('')}</b>`).join('');
+  const widths = [...poster.children].map(row => [...row.children].map(word => word.offsetWidth / 400));
+  const width = (text, row) => {
+    const face = widths[row % FACES], parts = text.split(' ');
+    return parts.reduce((sum, word) => sum + face[words.indexOf(word)], (parts.length - 1) * face.at(-1)) * 1.01;
+  };
+  const { height, texts, art, turn, scale } = lettering(poster.dataset.layout, lines, width, { width: poster.clientWidth, height: poster.clientHeight });
+  poster.innerHTML = `<span class="board" style="width:${1000 * scale}px;height:${height * scale}px;rotate:${turn}deg"><svg viewBox="0 0 1000 ${height}" aria-hidden="true">${art}</svg>${
+    texts.map(({ text, size, x, y, i, chief }) => `<span class="row f${i % FACES + 1}${chief ? ' chief' : ''}" style="left:${x * scale}px;top:${y * scale}px;font-size:${size * scale}px">${esc(text)}</span>`).join(' ')}</span>`;
 }
 
 // Texts that can be added under the kural on the wallpaper. Only complete works are offered
@@ -324,6 +344,8 @@ function settingsHtml(ten) {
     <fieldset><legend>${t.view}</legend>${option('radio', 'view', 'one', t.kural, !ten)}${option('radio', 'view', 'ten', t.adhikaram, ten)}</fieldset>
     <fieldset><legend>${t.background}</legend>${['random', ...wallpapers.map(w => w.id)].map(id =>
       option('radio', 'background', id, t.backgrounds[id], id === (chosenArt() || 'random'))).join('')}</fieldset>
+    <fieldset class="layouts"><legend>${t.layout}</legend>${['random', ...layouts].map(id =>
+      option('radio', 'layout', id, t.layouts[id], id === (chosenLayout() || 'random'))).join('')}</fieldset>
     <fieldset class="tints"><legend>${t.colours}</legend>${['random', ...tints].map(id =>
       `<input type="radio" name="tint" value="${id}" data-tint="${id}" title="${t.tints[id]}" aria-label="${t.tints[id]}"${id === (chosenTint() || 'random') ? ' checked' : ''}>`).join('')}</fieldset>
     <fieldset class="fonts"><legend>${t.font}</legend>${fonts.map(f =>
@@ -336,7 +358,7 @@ function settingsHtml(ten) {
 }
 
 // What a wallpaper shows: one kural with the added texts, or a chapter's ten kurals
-function wallHtml(subject, { art, tint, flip, alt }) {
+function wallHtml(subject, { art, tint, flip, alt, layout }) {
   // In a few greys the second arrangement leaves no clear place for ten kurals, nor these for one
   if (chosenGrey() !== 'colour' && (!subject.kural || ['mandala', 'lotus', 'pond', 'peacock'].includes(art))) alt = false;
   const { kurals, kural = kurals[0] } = subject;
@@ -345,7 +367,7 @@ function wallHtml(subject, { art, tint, flip, alt }) {
   if (subject.kural) {
     const added = extrasHtml(kural);
     if (added) className += ' detailed';
-    content = `<p class="verse" lang="ta">${verse(linesOf(kural))}</p>
+    content = `${art === 'letters' ? `<p class="poster" lang="ta" data-layout="${layout}" data-lines="${esc(JSON.stringify(linesOf(kural)))}"></p>` : `<p class="verse" lang="ta">${verse(linesOf(kural))}</p>`}
       <div class="about"><h1>${subject.heading || `${t.siteName} ${kural.number}`}<span>${subject.heading ? `${t.kural} ${kural.number}, ` : ''}${esc(nameOf(chapter))}</span></h1><div class="extras">${added}</div></div>`;
   } else {
     className += ' decade';
@@ -436,7 +458,7 @@ function wireView(subject) {
 // Width and height in pixels
 const sizes = {
   story: [1080, 1920], square: [1080, 1080], tall: [1080, 1350], wide: [1200, 675],
-  phone: [1170, 2532], computer: [1920, 1080], large: [3840, 2160], kindle: [1072, 1448]
+  phone: [1170, 2532], tablet: [2048, 2732], computer: [1920, 1080], laptop: [2560, 1600], ultrawide: [3440, 1440], large: [3840, 2160], kindle: [1072, 1448]
 };
 const MIN_SIDE = 200, MAX_SIDE = 4096;
 
@@ -495,7 +517,7 @@ function openShare({ kural, kurals, heading }, look) {
   const dialog = document.createElement('dialog');
   dialog.className = 'share';
   dialog.setAttribute('aria-label', t.shareOrSave);
-  dialog.innerHTML = `<div class="preview"><div></div></div><form method="dialog">
+  dialog.innerHTML = `<div class="preview"><div class="frame"><div></div><button type="button" class="handle" title="${t.dragSize}" aria-label="${t.dragSize}"></button></div><output></output></div><form method="dialog">
     <label>${t.what}<select name="what">${kural ? option('one', `${t.kural} ${kural.number}`) : ''}
       ${option('together', fill(t.together, { n: nameOf(chapter) }), kural ? '' : 'together')}${option('separate', fill(t.separate, { n: nameOf(chapter) }))}</select></label>
     <label>${t.size}<select name="size">${Object.entries(all).map(([id, [w, h]]) => option(id, `${t.sizes[id]} (${w} × ${h})`, saved.size || 'story')).join('')}
@@ -510,9 +532,10 @@ function openShare({ kural, kurals, heading }, look) {
 
   const controls = dialog.querySelector('form'), state = dialog.querySelector('.state');
   const [save, send, copy] = ['save', 'send', 'copy'].map(name => dialog.querySelector(`[data-${name}]`));
-  const holder = dialog.querySelector('.preview > div');
+  const holder = dialog.querySelector('.frame > div'), handle = dialog.querySelector('.handle');
   const address = kural ? `${location.origin}/kural/${kural.number}` : `${location.origin}/adhikaram/${chapter.number}`;
   let files = [], turn = 0, timer;
+  let shown = [], scale = 1, drag; // the size on show, how large it looks, and where a drag began
 
   // The files are made ahead, because a browser only opens its share menu straight after a click
   function prepare() {
@@ -530,10 +553,12 @@ function openShare({ kural, kurals, heading }, look) {
     }
     const subjects = what === 'one' ? [{ kural, kurals }] : what === 'together' ? [{ kurals }] : kurals.map(k => ({ kural: k, kurals }));
     const shot = makeShot(what === 'separate' && kural ? { kural, kurals } : subjects[0], look, w, h, holder);
-    const room = dialog.querySelector('.preview');
-    const scale = Math.min(room.clientWidth / shot.offsetWidth, room.clientHeight / shot.offsetHeight);
-    Object.assign(holder.style, { width: `${shot.offsetWidth * scale}px`, height: `${shot.offsetHeight * scale}px` });
-    shot.style.transform = `scale(${scale})`;
+    const room = dialog.querySelector('.preview'), text = room.querySelector('output');
+    shown = [w, h];
+    text.textContent = `${w} × ${h}`;
+    scale = Math.min(room.clientWidth / w, (room.clientHeight - text.offsetHeight) / h, drag ? drag.scale : Infinity);
+    Object.assign(holder.style, { width: `${w * scale}px`, height: `${h * scale}px` });
+    shot.style.transform = `scale(${w * scale / shot.offsetWidth})`;
     state.textContent = t.preparing;
     const name = what === 'one' ? `kural-${kural.number}` : `adhikaram-${chapter.number}`;
     timer = setTimeout(async () => {
@@ -551,6 +576,37 @@ function openShare({ kural, kurals, heading }, look) {
     }, 300);
   }
   controls.addEventListener('change', prepare);
+
+  // Dragging the corner of the preview, or arrow keys on it, sets a size of one's own
+  function resize(...sides) {
+    const next = sides.map(side => Math.min(MAX_SIDE, Math.max(MIN_SIDE, Math.round(side / 10) * 10)));
+    if (next.join() === shown.join()) return;
+    controls.elements.size.value = 'custom';
+    [controls.elements.width.value, controls.elements.height.value] = next;
+    prepare();
+  }
+  handle.addEventListener('pointerdown', (event) => {
+    if (event.button) return;
+    drag = { x: event.clientX, y: event.clientY, from: shown, scale };
+    handle.setPointerCapture(event.pointerId);
+  });
+  let frame;
+  handle.addEventListener('pointermove', (event) => {
+    cancelAnimationFrame(frame);
+    // The preview stays centred, so its corner moves half as far as it grows
+    if (drag) frame = requestAnimationFrame(() => drag && resize(drag.from[0] + (event.clientX - drag.x) * 2 / drag.scale, drag.from[1] + (event.clientY - drag.y) * 2 / drag.scale));
+  });
+  handle.addEventListener('lostpointercapture', () => {
+    drag = null;
+    prepare(); // as large as there is room for again
+  });
+  handle.addEventListener('keydown', (event) => {
+    const [x, y] = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key] || [];
+    if (x === undefined) return;
+    event.preventDefault();
+    const step = event.shiftKey ? 100 : 10;
+    resize(shown[0] + x * step, shown[1] + y * step);
+  });
   save.addEventListener('click', async () => {
     if (files.length === 1) return saveFile(files[0]);
     const zip = await makeZip(files.map(file => [file.name, file]));

@@ -56,11 +56,16 @@ describe('shared links', () => {
     expect(text).not.toContain('<script>x');
   });
 
-  // Eleven kurals in a row have the eleven drawings, twenty-two later in their other arrangement, and 1282 has the longest line
-  test.each(['home', 'adhikaram/133', 'kural/1282', ...Array.from({ length: 11 }, (_, i) => [i + 1, i + 23]).flat().map(n => `kural/${n}`)])('draws %s', async (picture) => {
+  // Fifteen kurals in a row have the fifteen drawings, thirty later in their other arrangement, and 1282 has the longest line
+  test.each(['home', 'adhikaram/133', 'kural/1282', ...Array.from({ length: 15 }, (_, i) => [i + 1, i + 31]).flat().map(n => `kural/${n}`)])('draws %s', async (picture) => {
     const res = await request(app).get(`/preview/${picture}.png`);
     expect([res.status, res.type]).toEqual([200, 'image/png']);
     expect([res.body.readUInt32BE(16), res.body.readUInt32BE(20)]).toEqual([1200, 630]);
+  });
+
+  // The lettering comes every fifteenth kural, each time in the next of its five layouts
+  test.each([12, 27, 42, 57, 72])('draws the lettering of kural %i', async (number) => {
+    expect((await request(app).get(`/preview/kural/${number}.png`)).type).toBe('image/png');
   });
 
   test('there is no picture of a kural that does not exist', async () => {

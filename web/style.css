@@ -92,6 +92,8 @@ span.icon { opacity: .3; cursor: default; }
 }
 .settings .tints [value="random"] { background: conic-gradient(#e8714d, #eab53c, #3f8060, #3560aa, #8b386e, #e8714d); }
 .settings .tints input:checked { box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px currentColor; }
+/* Layouts are for the lettering alone */
+.view:not(:has(.poster)) .layouts { display: none; }
 .settings .greys { grid-template-columns: 1.6fr 1fr 1fr 1fr; }
 .settings :is(.one, .switch) { grid-template-columns: 1fr; }
 .settings .switch { border-top: 1px solid var(--line); padding-top: .4rem; }
@@ -111,8 +113,13 @@ span.icon { opacity: .3; cursor: default; }
 }
 .share[open] { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
 .share::backdrop { background: rgb(0 0 0 / .6); }
-.preview { height: min(30rem, 70svh); display: grid; place-items: center; min-width: 0; overflow: hidden; }
-.preview > div { overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.preview { height: min(30rem, 70svh); display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; }
+.preview output { padding-top: .5rem; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.frame { position: relative; }
+.frame > div { overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+/* The corner to drag */
+.handle { position: absolute; right: -1.1rem; bottom: -1.1rem; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; cursor: nwse-resize; touch-action: none; }
+.handle::before { content: ""; position: absolute; inset: .75rem; border-radius: 50%; background: var(--turmeric); border: 2px solid #18211d; box-shadow: 0 0 0 2px #fff; }
 .share form { display: grid; align-content: center; gap: .9rem; min-width: 0; }
 .share label { display: grid; gap: .2rem; font-weight: 600; min-width: 0; }
 .share :is(select, input) {
