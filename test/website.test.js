@@ -2,7 +2,7 @@ const request = require('supertest');
 const app = require('../src/server');
 
 describe('website', () => {
-  test.each(['/', '/kural/1', '/adhikaram/133', '/search?q=x'])('serves the page at %s', async (url) => {
+  test.each(['/', '/kural/1', '/adhikaram/133', '/search?q=x', '/wallpaper', '/wallpaper/1'])('serves the page at %s', async (url) => {
     const res = await request(app).get(url);
     expect(res.status).toBe(200);
     expect(res.type).toBe('text/html');

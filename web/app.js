@@ -80,6 +80,7 @@ function kuralField(kural, heading) {
         ${['easy', 'traditional'].map(f => `<button type="button" data-form="${f}" aria-pressed="${f === form}">${t[f]}</button>`).join('')}
       </div>
       <div class="step">
+        <a class="last" href="/wallpaper/${number}">${t.wallpaper}</a>
         <button type="button" data-copy>${t.copy}</button>
         ${number > 1 ? `<a rel="prev" href="/kural/${number - 1}">${t.previousKural}</a>` : ''}
         ${number < TOTAL ? `<a rel="next" href="/kural/${number + 1}">${t.nextKural}</a>` : ''}
@@ -240,6 +241,46 @@ async function searchPage(params) {
   };
 }
 
+// One kural filling the screen. Without a number, a random one
+async function wallpaperPage(param) {
+  if (param && !inRange(param, TOTAL)) return missingPage(t.badNumber);
+  const number = param ? +param : Math.floor(Math.random() * TOTAL) + 1;
+  if (!param) history.replaceState(null, '', `/wallpaper/${number}`);
+  const kural = (await getChapter(chapterOf(number))).find(k => k.number === number);
+  return {
+    title: `${t.kural} ${number}`,
+    wallpaper: true,
+    html: `<section class="wall" data-paal="${kural.division.number}">
+      <p class="verse">${verse(linesOf(kural))}</p>
+      <h1>${t.siteName} ${number}<span>${esc(kural.chapter.name)}</span></h1>
+      <img src="/valluvar.png" alt="">
+      <div class="controls">
+        <a href="/wallpaper">${t.anotherKural}</a>
+        ${document.fullscreenEnabled ? `<button type="button" data-full>${t.fullScreen}</button>` : ''}
+        <a href="/kural/${number}" data-close>${t.close}</a>
+      </div></section>`,
+    ready() {
+      fitVerse();
+      showControls();
+      main.querySelector('[data-full]')?.addEventListener('click', () => {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else document.documentElement.requestFullscreen();
+      });
+    }
+  };
+}
+
+// The wallpaper's buttons fade out when nobody is using them
+let idle;
+function showControls() {
+  const wall = main.querySelector('.wall');
+  if (!wall) return;
+  wall.classList.remove('idle');
+  clearTimeout(idle);
+  idle = setTimeout(() => wall.classList.add('idle'), 3000);
+}
+for (const type of ['pointermove', 'pointerdown', 'keydown']) addEventListener(type, showControls);
+
 const missingPage = (message) => ({ title: t.siteName, html: notice(message) });
 
 /* ---------- Moving between pages ---------- */
@@ -257,7 +298,8 @@ async function show({ keepScroll = false } = {}) {
     page = await (
       name === 'kural' ? kuralPage(param) :
       name === 'adhikaram' ? adhikaramPage(param) :
-      name === 'search' ? searchPage(params) : homePage());
+      name === 'search' ? searchPage(params) :
+      name === 'wallpaper' ? wallpaperPage(param) : homePage());
   } catch (err) {
     console.error(err);
     page = {
@@ -270,6 +312,8 @@ async function show({ keepScroll = false } = {}) {
 
   document.title = page.title === t.siteName ? t.siteName : `${page.title} | ${t.siteName}`;
   main.innerHTML = page.html;
+  document.body.classList.toggle('wallpaper', !!page.wallpaper);
+  if (!page.wallpaper && document.fullscreenElement) document.exitFullscreen();
   page.ready?.();
   document.querySelector('.search input').value = name === 'search' ? params.get('q') || '' : '';
   document.querySelector('.hint').textContent = '';
@@ -289,7 +333,7 @@ function drawFrame() {
       <input type="search" name="q" maxlength="100" autocomplete="off" aria-label="${t.searchLabel}" placeholder="${t.searchPlaceholder}">
       <button>${t.searchButton}</button></form>
     <p class="hint" role="alert"></p>`;
-  document.querySelector('.foot').innerHTML = `<a href="/">${t.home}</a><a href="/api-docs/">${t.api}</a>`;
+  document.querySelector('.foot').innerHTML = `<a href="/">${t.home}</a><a href="/wallpaper">${t.wallpaper}</a><a href="/api-docs/">${t.api}</a>`;
 
   document.querySelector('.search').addEventListener('submit', (event) => {
     event.preventDefault();
@@ -312,6 +356,7 @@ document.addEventListener('click', (event) => {
 // Left and right arrows turn the page
 document.addEventListener('keydown', (event) => {
   if (event.metaKey || event.ctrlKey || event.altKey || event.target.matches('input')) return;
+  if (event.key === 'Escape') main.querySelector('[data-close]')?.click();
   const rel = { ArrowLeft: 'prev', ArrowRight: 'next' }[event.key];
   main.querySelector(`.field a[rel="${rel}"]`)?.click();
 });

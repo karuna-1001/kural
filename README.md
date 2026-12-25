@@ -136,6 +136,7 @@ below. All interface text is in `web/messages/ta.json`.
 | `/kural/{number}` | One kural, with the rest of its chapter |
 | `/adhikaram/{number}` | The ten kurals of a chapter |
 | `/search?q=` | Search results |
+| `/wallpaper/{number}` | One kural filling the screen. `/wallpaper` picks one at random |
 
 ## API Endpoints
 
