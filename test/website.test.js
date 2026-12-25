@@ -1,0 +1,52 @@
+const request = require('supertest');
+const app = require('../src/server');
+
+describe('website', () => {
+  test.each(['/', '/kural/1', '/adhikaram/133', '/search?q=x'])('serves the page at %s', async (url) => {
+    const res = await request(app).get(url);
+    expect(res.status).toBe(200);
+    expect(res.type).toBe('text/html');
+    expect(res.text).toContain('<main id="main"');
+  });
+
+  test('unknown addresses still get a JSON 404', async () => {
+    const res = await request(app).get('/api/nothing');
+    expect(res.status).toBe(404);
+    expect(res.body.success).toBe(false);
+  });
+});
+
+test('GET /api/chapters nests all 133 chapters in order', async () => {
+  const { body } = await request(app).get('/api/chapters');
+  expect(body.divisions).toHaveLength(3);
+  const chapters = body.divisions.flatMap(d => d.sections).flatMap(s => s.chapters);
+  expect(chapters.map(c => c.number)).toEqual(Array.from({ length: 133 }, (_, i) => i + 1));
+});
+
+describe('search used by the website', () => {
+  const search = async (q) => (await request(app).get('/api/couplets/search').query({ q, limit: 100 }))
+    .body.couplets.map(c => c.number);
+
+  test('finds the couplets of a chapter by its Tamil or English name', async () => {
+    const learning = Array.from({ length: 10 }, (_, i) => 391 + i);
+    expect(await search('கல்வி')).toEqual(expect.arrayContaining(learning));
+    expect(await search('hospitality')).toEqual(expect.arrayContaining([81, 90]));
+  });
+
+  test('finds a phrase that runs across both lines, whatever its spacing', async () => {
+    expect(await search('ஆதி பகவன் முதற்றே')).toEqual([1]);
+    expect(await search('எழுத் தெல்லாம் ஆதி')).toEqual([1]);
+  });
+
+  test('in=verse leaves out matches found only in a commentary', async () => {
+    const { body } = await request(app).get('/api/couplets/search').query({ q: 'கல்வி', in: 'verse' });
+    const numbers = body.couplets.map(c => c.number);
+    expect(numbers).toContain(383);
+    expect(numbers).not.toContain(2);
+    expect((await request(app).get('/api/couplets/search').query({ q: 'கல்வி', in: 'x' })).status).toBe(400);
+  });
+
+  test('punctuation and spaces alone match nothing', async () => {
+    expect(await search('. , .')).toEqual([]);
+  });
+});

@@ -91,7 +91,7 @@ curl https://thirukkural-api.onrender.com/api/couplets/search?section=1
 curl https://thirukkural-api.onrender.com/api/couplets/search?chapter=1
 ```
 
-Rate Limit: 100 requests per hour per IP address.
+Rate Limit: 1000 requests per hour per IP address.
 
 ## Getting Started
 
@@ -124,6 +124,19 @@ The server will start on http://localhost:3000
 
 Visit http://localhost:3000/api-docs to view the Swagger documentation.
 
+## Website
+
+The same server also serves a website at `/` for reading and searching the kurals. It is plain
+HTML, CSS and JavaScript in `web/`, with no build step, and it gets everything from the API
+below. All interface text is in `web/messages/ta.json`.
+
+| Address | Page |
+|---|---|
+| `/` | Kural of the day, and all chapters |
+| `/kural/{number}` | One kural, with the rest of its chapter |
+| `/adhikaram/{number}` | The ten kurals of a chapter |
+| `/search?q=` | Search results |
+
 ## API Endpoints
 
 ### 1. Get All Couplets
@@ -143,12 +156,19 @@ Returns detailed information about a specific couplet (1-1330).
 GET /api/couplets/search
 ```
 Search couplets with multiple filter options:
-- `q`: Search term in text/translations
+- `q`: Search term in the text, chapter names or translations
+- `in`: `verse` searches only the kurals and chapter names; `all` (default) also searches translations and commentaries
 - `division`: Filter by division number (1-3)
 - `section`: Filter by section number (1-9)
 - `chapter`: Filter by chapter number (1-133)
 - `page`: Page number for pagination
 - `limit`: Results per page (max 100)
+
+### 4. Get All Chapters
+```http
+GET /api/chapters
+```
+Returns the 3 divisions with their sections and 133 chapters nested inside.
 
 ## Data Structure
 

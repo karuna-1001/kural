@@ -92,6 +92,10 @@ const validateSearch = [
     .trim()
     .isLength({ min: 2, max: 100 })
     .withMessage('Search query must be between 2 and 100 characters'),
+  query('in')
+    .optional()
+    .isIn(['verse', 'all'])
+    .withMessage('in must be verse or all'),
   handleValidationErrors
 ];
 

@@ -80,7 +80,7 @@
           "Couplets"
         ],
         "summary": "Search couplets",
-        "description": "Finds couplets containing the search text in either form of the Tamil text, English translations or Tamil commentaries. The text is matched literally, ignoring case. All filters are optional and combine.",
+        "description": "Finds couplets containing the search text in either form of the Tamil text, the chapter name (Tamil, transliterated or English), English translations or Tamil commentaries. The text is matched literally, ignoring case. A search of several words also matches across both lines and ignores how the words are spaced. All filters are optional and combine.",
         "parameters": [
           {
             "name": "q",
@@ -91,6 +91,20 @@
               "type": "string",
               "minLength": 2,
               "maxLength": 100
+            }
+          },
+          {
+            "name": "in",
+            "in": "query",
+            "description": "verse searches only the couplets and chapter names; all also searches translations and commentaries",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "verse",
+                "all"
+              ],
+              "default": "all"
             }
           },
           {
@@ -240,6 +254,38 @@
           },
           "400": {
             "description": "Invalid parameters"
+          }
+        }
+      }
+    },
+    "/api/chapters": {
+      "get": {
+        "tags": [
+          "Chapters"
+        ],
+        "summary": "Get the whole hierarchy",
+        "description": "The 3 divisions, each with its sections, each with its chapters, in order.",
+        "responses": {
+          "200": {
+            "description": "Divisions with nested sections and chapters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "divisions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

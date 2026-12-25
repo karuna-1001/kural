@@ -25,6 +25,9 @@ const findOneAsync = (query) => new Promise((resolve, reject) => {
 // Treat user input as plain text, not as a regular expression
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+// The two forms of a couplet divide words differently, so compare without spaces or punctuation
+const squash = (text) => text.replace(/[\s.,;:!?'"“”‘’]/g, '');
+
 // Helper to filter translations
 const filterTranslations = (couplet, translatorIds) => {
   if (!translatorIds || translatorIds.length === 0) return couplet;
@@ -96,7 +99,7 @@ router.get('/search',
   validateFilters,
   validateTranslators,
   async (req, res, next) => {
-    const searchTerm = req.query.q?.trim();
+    const searchTerm = req.query.q?.trim().normalize('NFC');
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
@@ -113,10 +116,29 @@ router.get('/search',
         query.$or = [
           { tamil: pattern },
           { tamil_traditional: pattern },
-          { 'translations.en.text': pattern },
-          { 'translations.en.explanation': pattern },
-          { 'tamil_interpretations.text': pattern }
+          { 'chapter.name': pattern },
+          { 'chapter.transliteration': pattern },
+          { 'chapter.translation': pattern }
         ];
+
+        if (req.query.in !== 'verse') {
+          query.$or.push(
+            { 'translations.en.text': pattern },
+            { 'translations.en.explanation': pattern },
+            { 'tamil_interpretations.text': pattern }
+          );
+        }
+
+        // Several words may be spaced differently or run across both lines
+        const squashed = squash(searchTerm);
+        if (/\s/.test(searchTerm) && squashed) {
+          query.$or.push({
+            $where() {
+              return [this.tamil, this.tamil_traditional]
+                .some(lines => squash(lines.join('')).includes(squashed));
+            }
+          });
+        }
       }
 
       if (chapterNumber) query['chapter.number'] = chapterNumber;

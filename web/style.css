@@ -1,0 +1,131 @@
+/* Each பால் has its own colour, and the page takes the colour of the kural being read */
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#fff, #161b19);
+  --ink: light-dark(#18211d, #e9eeea);
+  --quiet: light-dark(#56635c, #a3b0a9);
+  --line: light-dark(#d5dcd7, #35403a);
+  --turmeric: #f5bd1f;
+  --field: #1d6142;
+  --accent: light-dark(#1d6142, #7fcfa5);
+  --kural: "Anek Tamil", "Noto Sans Tamil", "Tamil Sangam MN", sans-serif;
+  --text: "Noto Sans Tamil", "Tamil Sangam MN", system-ui, sans-serif;
+}
+[data-paal="2"] { --field: #234a8a; --accent: light-dark(#234a8a, #9dbdf2); }
+[data-paal="3"] { --field: #a01f3c; --accent: light-dark(#a01f3c, #f5a0b1); }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 1rem/1.7 var(--text); }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; font-weight: inherit; }
+ul, ol { list-style: none; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--turmeric); outline-offset: 2px; }
+main:focus { outline: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.wrap, .top, .foot { width: min(68rem, 100% - 2.5rem); margin-inline: auto; }
+
+/* Header and search */
+.top { display: flex; align-items: center; gap: .75rem 2rem; padding-block: 1rem; flex-wrap: wrap; }
+.name { font: 700 1.6rem/1.3 var(--kural); text-decoration: none; }
+.search { display: flex; flex: 1 1 20rem; max-width: 34rem; margin-inline-start: auto; }
+.search input {
+  flex: 1; min-width: 0; height: 3rem; padding: 0 1rem; background: transparent;
+  border: 2px solid var(--ink); border-right: 0; border-radius: 6px 0 0 6px;
+}
+.search input::placeholder { color: var(--quiet); opacity: 1; }
+.search input:focus-visible { outline-offset: -1px; }
+.search button {
+  height: 3rem; padding: 0 1.4rem; font-weight: 600; background: var(--turmeric); color: #18211d;
+  border: 2px solid var(--ink); border-radius: 0 6px 6px 0;
+}
+.hint { flex-basis: 100%; text-align: end; color: light-dark(#a01f3c, #f5a0b1); }
+.hint:empty { display: none; }
+
+/* The kural, full width in the colour of its பால் */
+.field { background: var(--field); color: #fff; padding-block: clamp(2rem, 6vw, 4.5rem) clamp(1.5rem, 4vw, 2.5rem); }
+.where { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; align-items: baseline; }
+.where h1 { font: 600 1.25rem/1.5 var(--kural); }
+.where a { text-underline-offset: .25em; text-decoration-thickness: 1px; }
+.verse {
+  font: 600 clamp(1.05rem, 4.75vw, 3.35rem)/1.65 var(--kural);
+  font-stretch: 85%; white-space: nowrap; margin-block: clamp(1.25rem, 4vw, 2.75rem);
+}
+/* Second line set in, as kurals are printed */
+.verse span { display: block; }
+.verse span + span { padding-inline-start: 1.6em; }
+.tools { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+.field button, .step a {
+  min-height: 2.75rem; padding: .4rem 1rem; background: transparent; color: #fff;
+  border: 1px solid rgb(255 255 255 / .6); border-radius: 6px;
+}
+.field button:hover, .step a:hover { background: rgb(255 255 255 / .14); }
+.forms { display: flex; }
+.forms button:first-child { border-radius: 6px 0 0 6px; }
+.forms button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+.field .forms [aria-pressed="true"] { background: #fff; color: var(--field); font-weight: 600; }
+.step { display: flex; gap: .5rem; flex-wrap: wrap; }
+.step a { display: inline-flex; align-items: center; text-decoration: none; }
+
+.examples { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; padding-block: 1.25rem; border-bottom: 1px solid var(--line); }
+.examples span { color: var(--quiet); }
+.examples a { text-underline-offset: .25em; }
+
+/* Lists of kurals */
+.block { padding-block: 2.5rem; }
+.block > h2, .block > h1 { font: 700 1.6rem/1.4 var(--kural); }
+.kurals li { border-bottom: 1px solid var(--line); }
+.kurals a { display: grid; grid-template-columns: 3.5rem 1fr; gap: .25rem .75rem; padding-block: 1.1rem; text-decoration: none; }
+.kurals a:hover .lines { color: var(--accent); }
+.kurals b { font: 600 1.25rem/1.6 var(--kural); color: var(--accent); font-variant-numeric: tabular-nums; }
+.lines { font: 500 clamp(1rem, 4.1vw, 1.35rem)/1.65 var(--kural); }
+.lines span { display: block; }
+.lines span + span { padding-inline-start: 1.6em; }
+.kurals small { grid-column: 2; font-size: .9rem; color: var(--quiet); }
+.kurals [aria-current] { box-shadow: inset 5px 0 var(--accent); }
+.kurals [aria-current] { padding-inline-start: 1.1rem; }
+mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-inline: .12em; }
+
+/* பால் filter and tabs */
+.paals { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1.25rem; }
+.paals button {
+  min-height: 2.75rem; padding: .3rem 1.1rem; background: transparent;
+  border: 2px solid var(--accent); color: var(--accent); border-radius: 6px; font-weight: 600;
+}
+.paals button[data-paal="0"] { --field: var(--ink); --accent: var(--ink); }
+.paals [aria-pressed="true"] { background: var(--field); color: #fff; border-color: var(--field); }
+.paals button[data-paal="0"][aria-pressed="true"] { color: var(--ground); }
+
+.iyal { padding-block: 1.25rem; border-top: 1px solid var(--line); display: grid; grid-template-columns: 11rem 1fr; gap: .5rem 1.5rem; }
+.iyal h3 { font: 600 1.2rem/1.6 var(--kural); color: var(--accent); }
+.iyal ul { columns: 16rem; column-gap: 2rem; }
+.iyal li { break-inside: avoid; }
+.iyal a { display: grid; grid-template-columns: 2.5rem 1fr; padding-block: .4rem; text-decoration: none; }
+.iyal a:hover span { text-decoration: underline; text-underline-offset: .25em; }
+.iyal i { font-style: normal; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.iyal small { grid-column: 2; color: var(--quiet); font-size: .85rem; line-height: 1.4; }
+
+.notice { padding-block: 1.5rem; max-width: 40rem; }
+.notice p + p { color: var(--quiet); }
+.plain { min-height: 2.75rem; margin-top: 1.25rem; padding: .3rem 1.2rem; background: transparent; border: 2px solid currentColor; border-radius: 6px; font-weight: 600; }
+.foot { display: flex; gap: 1.5rem; padding-block: 1.5rem 2.5rem; border-top: 1px solid var(--line); color: var(--quiet); }
+
+@media (max-width: 40rem) {
+  .wrap, .top, .foot { width: calc(100% - 2rem); }
+  .search { flex-basis: 100%; }
+  .hint { text-align: start; }
+  .verse { font-stretch: 75%; }
+  .verse span + span, .lines span + span { padding-inline-start: 1em; }
+  h1.verse { white-space: normal; }
+  .kurals a { grid-template-columns: 1fr; gap: 0; }
+  .kurals small { grid-column: 1; }
+  .lines { font-stretch: 75%; }
+  .step { width: 100%; }
+  .step a { flex: 1; justify-content: center; }
+  .step button { order: 1; }
+  .iyal { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .field { transition: background-color .35s; }
+}
