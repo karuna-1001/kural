@@ -137,9 +137,14 @@ below. All interface text is in `web/messages/ta.json`.
 | `/adhikaram/{number}` | The ten kurals of a chapter |
 | `/search?q=` | Search results |
 | `/wallpaper/{number}` | One kural filling the screen. `/wallpaper` picks one at random |
+| `/wallpaper/adhikaram/{number}` | The ten kurals of a chapter filling the screen |
 
 The wallpaper backgrounds are drawn in `web/wallpapers.js` and coloured in `web/wallpaper.css`.
 Parimelazhagar's commentary and the 1886 English translations can be shown under the kural.
+
+The share button saves or shares what is on screen at a chosen size: one kural, a chapter's ten
+kurals on one page, or the ten on separate pages. Files are PNG, PDF or PowerPoint, and
+`web/export.js` makes them in the browser, without a library.
 
 ## API Endpoints
 

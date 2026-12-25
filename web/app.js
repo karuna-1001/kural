@@ -1,4 +1,5 @@
 import { wallpapers } from './wallpapers.js';
+import { canvasBlob, drawImage, makePdf, makePptx, makeZip } from './export.js';
 
 const TOTAL = 1330;
 const PER_CHAPTER = 10;
@@ -71,8 +72,8 @@ function kuralList(kurals, { current, query = '', showChapter = false } = {}) {
 }
 
 // A kural keeps its two lines, so a long one gets smaller letters instead of wrapping
-function fitVerse() {
-  const verseEl = main.querySelector('p.verse');
+function fitVerse(wall) {
+  const verseEl = wall.querySelector('.verse');
   if (!verseEl) return;
   verseEl.style.fontSize = '';
   const size = parseFloat(getComputedStyle(verseEl).fontSize);
@@ -90,26 +91,29 @@ const notice = (...lines) => `<div class="notice wrap">${lines.map(l => `<p>${es
 /* ---------- Pages: each returns { title, html, ready } ---------- */
 
 // The reader: a chapter's ten kurals beside the selected one
-async function readerPage(number, { heading = `${t.siteName} ${number}`, title } = {}) {
+async function readerPage(number, { heading, title, ten = false } = {}) {
   const chapterNumber = chapterOf(number);
   const [divisions, kurals] = await Promise.all([getDivisions(), getChapter(chapterNumber)]);
   const kural = kurals.find(k => k.number === number);
   const last = TOTAL / PER_CHAPTER;
+  const subject = ten ? { kurals } : { kurals, kural, heading };
+  const chapterLink = (n) => `/kural/${(n - 1) * PER_CHAPTER + 1}`;
   return {
-    title: title || `${t.kural} ${number}: ${kural.tamil[0]}`,
+    title: title || (ten ? `${t.adhikaram} ${chapterNumber}: ${kural.chapter.name}` : `${t.kural} ${number}: ${kural.tamil[0]}`),
     layout: 'reader',
     html: `<div class="pick" data-paal="${kural.division.number}">
-        ${iconLink('prev', `/adhikaram/${chapterNumber - 1}`, t.previousAdhikaram, chapterNumber > 1)}
+        ${iconLink('prev', chapterLink(chapterNumber - 1), t.previousAdhikaram, chapterNumber > 1)}
         <select aria-label="${t.adhikaram}">${divisions.flatMap(d => d.sections.map(sec =>
           `<optgroup label="${esc(d.name)}: ${esc(sec.name)}">${sec.chapters.map(c =>
             `<option value="${c.number}"${c.number === chapterNumber ? ' selected' : ''}>${c.number}. ${esc(c.name)}</option>`).join('')}</optgroup>`)).join('')}</select>
-        ${iconLink('next', `/adhikaram/${chapterNumber + 1}`, t.nextAdhikaram, chapterNumber < last)}
+        ${iconLink('next', chapterLink(chapterNumber + 1), t.nextAdhikaram, chapterNumber < last)}
       </div>
-      ${viewHtml(kural, heading, false)}
-      <nav class="ten" aria-label="${t.inThisAdhikaram}">${kuralList(kurals, { current: number })}</nav>`,
+      ${viewHtml(subject, false)}
+      <nav class="ten" aria-label="${t.inThisAdhikaram}"><a class="all" href="/adhikaram/${chapterNumber}"${ten ? ' aria-current="page"' : ''}>${t.allTen}</a>
+        ${kuralList(kurals, { current: ten ? 0 : number })}</nav>`,
     ready() {
-      wireView(kural, kurals);
-      main.querySelector('.pick select').addEventListener('change', ({ target }) => go(`/adhikaram/${target.value}`));
+      wireView(subject);
+      main.querySelector('.pick select').addEventListener('change', ({ target }) => go(chapterLink(target.value)));
       const list = main.querySelector('.ten'), current = list.querySelector('[aria-current]');
       list.scrollTop = current.offsetTop - list.clientHeight / 2;
     }
@@ -122,7 +126,7 @@ const homePage = () => {
 };
 const kuralPage = async (param) => inRange(param, TOTAL) ? readerPage(+param) : missingPage(t.badNumber);
 const adhikaramPage = async (param) => inRange(param, TOTAL / PER_CHAPTER)
-  ? readerPage((param - 1) * PER_CHAPTER + 1) : missingPage(t.badAdhikaram);
+  ? readerPage((param - 1) * PER_CHAPTER + 1, { ten: true }) : missingPage(t.badAdhikaram);
 
 async function searchPage(params) {
   const q = (params.get('q') || '').trim().slice(0, 100);
@@ -205,39 +209,42 @@ function extrasHtml(kural) {
 
 // Shrinks the wallpaper's text until all of it fits inside the padding. If it would get too
 // small to read, as on a phone held sideways, the text scrolls instead
-function fitWall() {
-  const wall = main.querySelector('.wall');
-  if (!wall) return;
-  const art = wall.querySelector('.art');
+function fitWall(wall) {
+  const art = wall.querySelector('.art'), ten = wall.querySelector('.couplets');
+  const first = wall.querySelector('.scene').nextElementSibling, last = wall.lastElementChild;
   wall.classList.remove('long');
   const { paddingTop, paddingBottom } = getComputedStyle(wall);
-  const start = wall.getBoundingClientRect().top;
-  const top = start + parseFloat(paddingTop) - 1, bottom = start + wall.clientHeight - parseFloat(paddingBottom) + 1;
+  const top = parseFloat(paddingTop) - 1, bottom = wall.clientHeight - parseFloat(paddingBottom) + 1;
+  const tooWide = () => {
+    if (!ten) return false;
+    const { firstElementChild: a, lastElementChild: b } = ten;
+    return b.offsetLeft + b.offsetWidth - a.offsetLeft > ten.clientWidth + 1;
+  };
   let size = 1;
   for (; size > 0.5; size -= 0.05) {
     wall.style.setProperty('--fit', size);
-    fitVerse();
-    if (wall.querySelector('.verse').getBoundingClientRect().top >= top &&
-      wall.querySelector('.about').getBoundingClientRect().bottom <= bottom) break;
+    fitVerse(wall);
+    if (first.offsetTop >= top && last.offsetTop + last.offsetHeight <= bottom && !tooWide()) break;
   }
   if (size <= 0.5) {
     wall.classList.add('long');
-    wall.style.setProperty('--fit', 0.8);
-    fitVerse();
+    wall.style.setProperty('--fit', ten ? 0.6 : 0.8);
+    fitVerse(wall);
   }
   art?.classList.toggle('tiny', art.clientHeight < 120);
 }
 
-const stageSize = new ResizeObserver(() => fitWall());
-document.fonts.addEventListener('loadingdone', () => fitWall());
+const fitAll = () => document.querySelectorAll('.wall').forEach(fitWall);
+const stageSize = new ResizeObserver(() => main.querySelectorAll('.view .wall').forEach(fitWall));
+document.fonts.addEventListener('loadingdone', fitAll);
 
-/* ---------- One kural as a wallpaper, in the reader or filling the window ---------- */
+/* ---------- The wallpaper, in the reader or filling the window ---------- */
 
 const icon = (paths) => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
 const icons = {
   prev: icon('<path d="M15 5l-7 7 7 7"/>'),
   next: icon('<path d="M9 5l7 7-7 7"/>'),
-  copy: icon('<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>'),
+  share: icon('<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.7l7-4M8.3 13.3l7 4"/>'),
   random: icon('<path d="M3 7h4l9 10h5M3 17h4l3-3.3M13 10.3L16 7h5M18 4l3 3-3 3M18 14l3 3-3 3"/>'),
   gear: icon(`<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a =>
     `<path stroke-width="3.5" d="M12 4.5v-2" transform="rotate(${a} 12 12)"/>`).join('')}`),
@@ -251,7 +258,7 @@ const iconLink = (name, href, label, enabled = true, extra = '', text = '') => e
 const iconButton = (name, label, data, text = '') =>
   `<button type="button" class="icon" title="${label}" aria-label="${label}" ${data}>${icons[name]}${text}</button>`;
 
-function settingsHtml(choice) {
+function settingsHtml(choice, ten) {
   const option = (type, name, value, label, checked) =>
     `<label><input type="${type}" name="${name}" value="${value}"${checked ? ' checked' : ''}><span>${label}</span></label>`;
   const chosen = chosenExtras();
@@ -260,85 +267,225 @@ function settingsHtml(choice) {
       option('radio', 'background', id, t.backgrounds[id], id === choice)).join('')}</fieldset>
     <fieldset class="greys"><legend>${t.eink}</legend>${['colour', ...greys].map(g =>
       option('radio', 'grey', g, g === 'colour' ? t.colour : g, g === chosenGrey())).join('')}</fieldset>
-    <fieldset class="one"><legend>${t.explanation}</legend>${extras.map(({ id }) =>
-      option('checkbox', 'extras', id, t.extras[id], chosen.includes(id))).join('')}</fieldset>
+    ${ten ? '' : `<fieldset class="one"><legend>${t.explanation}</legend>${extras.map(({ id }) =>
+      option('checkbox', 'extras', id, t.extras[id], chosen.includes(id))).join('')}</fieldset>`}
     <fieldset class="switch">${option('checkbox', 'form', 'traditional', t.traditional, form === 'traditional')}</fieldset></form></details>`;
 }
 
-function viewHtml(kural, heading, filled) {
-  const { number, chapter, division } = kural;
+// What a wallpaper shows: one kural with the added texts, or a chapter's ten kurals
+function wallHtml(subject, bg) {
+  const { kurals, kural = kurals[0] } = subject;
+  const { chapter, division } = kural;
+  let className = 'wall', content;
+  if (subject.kural) {
+    const added = extrasHtml(kural);
+    if (added) className += ' detailed';
+    content = `<p class="verse">${verse(linesOf(kural))}</p>
+      <div class="about"><h1>${subject.heading || `${t.siteName} ${kural.number}`}<span>${esc(chapter.name)}</span></h1><div class="extras">${added}</div></div>`;
+  } else {
+    className += ' decade';
+    content = `<div class="about"><h1>${esc(chapter.name)}<span>${t.siteName} ${kurals[0].number}–${kurals.at(-1).number}</span></h1></div>
+      <ol class="couplets">${kurals.map(k => `<li><b>${k.number}</b><p>${verse(linesOf(k))}</p></li>`).join('')}</ol>`;
+  }
+  return `<div class="${className}" data-bg="${bg}" data-paal="${division.number}">
+    <div class="scene">${wallpapers.find(w => w.id === bg).draw()}</div>${content}</div>`;
+}
+
+// subject: { kurals: the chapter's ten, kural: the one to show, or none for all ten }
+function viewHtml(subject, filled) {
+  const { kurals, kural } = subject;
   const { background, choice } = pickBackground();
-  const base = filled ? '/wallpaper' : '/kural';
+  const number = kural ? kural.number : kurals[0].chapter.number;
+  const last = kural ? TOTAL : TOTAL / PER_CHAPTER;
+  const page = kural ? '/kural' : '/adhikaram', filledPage = kural ? '/wallpaper' : '/wallpaper/adhikaram';
+  const base = filled ? filledPage : page;
   return `<section class="view" data-grey="${chosenGrey()}">
-    <div class="stage"><div class="wall" data-bg="${background.id}" data-paal="${division.number}">
-      <div class="scene">${background.draw()}</div>
-      <p class="verse">${verse(linesOf(kural))}</p>
-      <div class="about"><h1>${heading}<span>${esc(chapter.name)}</span></h1><div class="extras"></div></div>
-    </div></div>
+    <div class="stage">${wallHtml(subject, background.id)}</div>
     <div class="controls">
-      ${iconLink('prev', `${base}/${number - 1}`, t.previousKural, number > 1, 'rel="prev"')}
-      ${iconLink('next', `${base}/${number + 1}`, t.nextKural, number < TOTAL, 'rel="next"')}
-      ${filled ? iconLink('random', '/wallpaper', t.anotherKural) : iconButton('copy', t.copy, 'data-copy')}
-      ${settingsHtml(choice)}
-      ${filled ? '' : iconLink('fill', `/wallpaper/${number}`, t.fillScreen, true, '', `<span>${t.fillScreen}</span>`)}
+      ${iconLink('prev', `${base}/${number - 1}`, kural ? t.previousKural : t.previousAdhikaram, number > 1, 'rel="prev"')}
+      ${iconLink('next', `${base}/${number + 1}`, kural ? t.nextKural : t.nextAdhikaram, number < last, 'rel="next"')}
+      ${filled && kural ? iconLink('random', '/wallpaper', t.anotherKural) : ''}
+      ${iconButton('share', t.shareOrSave, 'data-share')}
+      ${settingsHtml(choice, !kural)}
+      ${filled ? '' : iconLink('fill', `${filledPage}/${number}`, t.fillScreen, true, '', `<span>${t.fillScreen}</span>`)}
       ${document.fullscreenEnabled ? iconButton('full', t.fullScreen, 'data-full', filled ? '' : `<span>${t.fullScreen}</span>`) : ''}
-      ${filled ? iconLink('close', `/kural/${number}`, t.close, true, 'data-close') : ''}
+      ${filled ? iconLink('close', `${page}/${number}`, t.close, true, 'data-close') : ''}
     </div></section>`;
 }
 
-function wireView(kural, chapterKurals = []) {
-  const view = main.querySelector('.view'), wall = view.querySelector('.wall');
-  const drawText = () => {
-    wall.querySelector('.verse').innerHTML = verse(linesOf(kural));
-    const added = extrasHtml(kural);
-    wall.querySelector('.extras').innerHTML = added;
-    wall.classList.toggle('detailed', !!added);
-    fitWall();
+function wireView(subject) {
+  const view = main.querySelector('.view'), stage = view.querySelector('.stage');
+  let bg = stage.querySelector('.wall').dataset.bg;
+  const redraw = () => {
+    stage.innerHTML = wallHtml(subject, bg);
+    fitWall(stage.firstElementChild);
   };
-  drawText();
+  fitWall(stage.firstElementChild);
   stageSize.disconnect();
-  stageSize.observe(view.querySelector('.stage'));
+  stageSize.observe(stage);
   showControls();
 
   view.querySelector('.settings form').addEventListener('change', ({ target, currentTarget }) => {
     localStorage.setItem(target.name, new FormData(currentTarget).getAll(target.name).join(' '));
-    if (target.name === 'background') {
-      const { background } = pickBackground();
-      wall.dataset.bg = background.id;
-      wall.querySelector('.scene').innerHTML = background.draw();
-    }
+    if (target.name === 'background') bg = pickBackground().background.id;
     if (target.name === 'grey') view.dataset.grey = target.value;
     if (target.name === 'form') {
       form = target.checked ? 'traditional' : 'easy';
-      main.querySelectorAll('.ten .lines').forEach((el, i) => { el.innerHTML = verse(linesOf(chapterKurals[i])); });
+      main.querySelectorAll('.ten .lines').forEach((el, i) => { el.innerHTML = verse(linesOf(subject.kurals[i])); });
     }
-    drawText();
+    redraw();
   });
-  view.querySelector('[data-copy]')?.addEventListener('click', async ({ currentTarget: button }) => {
-    const text = `${linesOf(kural).join('\n')}\n(${t.kural} ${kural.number}, ${kural.chapter.name})\n${location.origin}/kural/${kural.number}`;
-    status.textContent = '';
-    status.textContent = await navigator.clipboard.writeText(text).then(() => t.copied, () => t.copyFailed);
-    button.dataset.said = status.textContent;
-    setTimeout(() => { delete button.dataset.said; }, 2000);
-  });
+  view.querySelector('[data-share]').addEventListener('click', () => openShare(subject, bg));
   view.querySelector('[data-full]')?.addEventListener('click', async () => {
     if (document.fullscreenElement) return document.exitFullscreen();
     await document.documentElement.requestFullscreen().catch(() => {});
-    if (!document.body.classList.contains('filled')) go(`/wallpaper/${kural.number}`);
+    const fillLink = view.querySelector('a[href^="/wallpaper"]');
+    if (!document.body.classList.contains('filled')) go(fillLink.href);
   });
 }
 
-// Without a number, a random kural
-async function wallpaperPage(param) {
-  if (param && !inRange(param, TOTAL)) return missingPage(t.badNumber);
+/* ---------- Saving and sharing ---------- */
+
+// Width and height in pixels
+const sizes = {
+  story: [1080, 1920], square: [1080, 1080], tall: [1080, 1350], wide: [1200, 675],
+  phone: [1170, 2532], computer: [1920, 1080], large: [3840, 2160], kindle: [1072, 1448]
+};
+const MIN_SIDE = 200, MAX_SIDE = 4096;
+
+// The wallpaper laid out at a comfortable reading size in the shape asked for. If the text
+// cannot fit, it is laid out larger, which makes everything smaller in the finished picture
+function makeShot(subject, bg, width, height, holder) {
+  const shot = Object.assign(document.createElement('div'), { className: 'shot', lang: 'ta', innerHTML: `<div class="stage">${wallHtml(subject, bg)}</div>` });
+  shot.dataset.grey = chosenGrey();
+  holder.replaceChildren(shot);
+  const wall = shot.querySelector('.wall');
+  let short = width > height ? 720 : 480;
+  for (let tries = 0; tries < 8; tries++, short *= 1.2) {
+    const scale = short / Math.min(width, height);
+    shot.style.width = `${Math.round(width * scale)}px`;
+    shot.style.height = `${Math.round(height * scale)}px`;
+    fitWall(wall);
+    if (!wall.classList.contains('long')) break;
+  }
+  return shot;
+}
+
+async function makeFiles(subjects, bg, width, height, format, name) {
+  const workshop = document.querySelector('.workshop');
+  const grey = +chosenGrey() || 0;
+  const canvases = [];
+  for (const subject of subjects) canvases.push(await drawImage(makeShot(subject, bg, width, height, workshop), width, height, grey));
+  workshop.replaceChildren();
+  const caption = ({ kural, kurals }) => (kural ? [kural] : kurals).map(k => `${linesOf(k).join('\n')} (${k.number})`).join('\n');
+  const file = (blob, end) => new File([blob], `${name}${end}`, { type: blob.type });
+  if (format === 'pdf') return [file(await makePdf(canvases, grey), '.pdf')];
+  if (format === 'pptx') return [file(await makePptx(canvases, subjects.map(caption), grey), '.pptx')];
+  const blobs = await Promise.all(canvases.map(canvas => canvasBlob(canvas)));
+  return blobs.map((blob, i) => file(blob, blobs.length > 1 ? `-${subjects[i].kural.number}.png` : '.png'));
+}
+
+function saveFile(file) {
+  const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
+
+function openShare({ kural, kurals, heading }, bg) {
+  const chapter = kurals[0].chapter;
+  const saved = Object.fromEntries(new URLSearchParams(localStorage.getItem('share') || ''));
+  const screenSize = [screen.width, screen.height].map(side => Math.min(MAX_SIDE, Math.round(side * devicePixelRatio)));
+  const all = { screen: screenSize, ...sizes };
+  const option = (value, label, chosen) => `<option value="${value}"${value === chosen ? ' selected' : ''}>${label}</option>`;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'share';
+  dialog.setAttribute('aria-label', t.shareOrSave);
+  dialog.innerHTML = `<div class="preview"><div></div></div><form method="dialog">
+    <label>${t.what}<select name="what">${kural ? option('one', `${t.kural} ${kural.number}`) : ''}
+      ${option('together', fill(t.together, { n: chapter.name }), kural ? '' : 'together')}${option('separate', fill(t.separate, { n: chapter.name }))}</select></label>
+    <label>${t.size}<select name="size">${Object.entries(all).map(([id, [w, h]]) => option(id, `${t.sizes[id]} (${w} × ${h})`, saved.size || 'story')).join('')}
+      ${option('custom', t.sizes.custom, saved.size)}</select></label>
+    <div class="custom">${['width', 'height'].map((side, i) =>
+      `<label>${t[side]}<input name="${side}" type="number" inputmode="numeric" min="${MIN_SIDE}" max="${MAX_SIDE}" value="${esc(saved[side] || [1080, 1080][i])}"></label>`).join('')}</div>
+    <label>${t.format}<select name="format">${['png', 'pdf', 'pptx'].map(f => option(f, t.formats[f], saved.format)).join('')}</select></label>
+    <p class="state" role="status"></p>
+    <div class="actions"><button type="button" class="main" data-save>${t.save}</button><button type="button" data-send>${t.share}</button>
+      <button type="button" data-copy>${t.copy}</button><button>${t.close}</button></div></form>`;
+  main.querySelector('.view').append(dialog);
+
+  const controls = dialog.querySelector('form'), state = dialog.querySelector('.state');
+  const [save, send, copy] = ['save', 'send', 'copy'].map(name => dialog.querySelector(`[data-${name}]`));
+  const holder = dialog.querySelector('.preview > div');
+  const address = kural ? `${location.origin}/kural/${kural.number}` : `${location.origin}/adhikaram/${chapter.number}`;
+  let files = [], turn = 0, timer;
+
+  // The files are made ahead, because a browser only opens its share menu straight after a click
+  function prepare() {
+    const mine = ++turn;
+    const { what, size, format, width, height } = Object.fromEntries(new FormData(controls));
+    localStorage.setItem('share', new URLSearchParams({ size, format, width, height }));
+    dialog.querySelector('.custom').hidden = size !== 'custom';
+    files = [];
+    save.disabled = send.disabled = true;
+    clearTimeout(timer);
+    const [w, h] = size === 'custom' ? [+width, +height] : all[size];
+    if (![w, h].every(side => Number.isInteger(side) && side >= MIN_SIDE && side <= MAX_SIDE)) {
+      state.textContent = fill(t.badSize, { min: MIN_SIDE, max: MAX_SIDE });
+      return;
+    }
+    const subjects = what === 'one' ? [{ kural, kurals }] : what === 'together' ? [{ kurals }] : kurals.map(k => ({ kural: k, kurals }));
+    const shot = makeShot(what === 'separate' && kural ? { kural, kurals } : subjects[0], bg, w, h, holder);
+    const room = dialog.querySelector('.preview');
+    const scale = Math.min(room.clientWidth / shot.offsetWidth, room.clientHeight / shot.offsetHeight);
+    Object.assign(holder.style, { width: `${shot.offsetWidth * scale}px`, height: `${shot.offsetHeight * scale}px` });
+    shot.style.transform = `scale(${scale})`;
+    state.textContent = t.preparing;
+    const name = what === 'one' ? `kural-${kural.number}` : `adhikaram-${chapter.number}`;
+    timer = setTimeout(async () => {
+      try {
+        const made = await makeFiles(subjects, bg, w, h, format, `${name}-${w}x${h}`);
+        if (mine !== turn) return;
+        files = made;
+        save.disabled = false;
+        send.disabled = !navigator.canShare?.({ files });
+        state.textContent = send.disabled ? t.saveThenPost : t.ready;
+      } catch (err) {
+        console.error(err);
+        if (mine === turn) state.textContent = t.exportFailed;
+      }
+    }, 300);
+  }
+  controls.addEventListener('change', prepare);
+  save.addEventListener('click', async () => {
+    if (files.length === 1) return saveFile(files[0]);
+    const zip = await makeZip(files.map(file => [file.name, file]));
+    saveFile(new File([zip], files[0].name.replace(/-\d+\.png$/, '.zip')));
+  });
+  send.addEventListener('click', () => navigator.share({ files, text: address }).catch((err) => {
+    if (err.name !== 'AbortError') state.textContent = t.exportFailed;
+  }));
+  copy.addEventListener('click', async () => {
+    const lines = (kural ? [kural] : kurals).map(k => `${linesOf(k).join('\n')}\n(${t.kural} ${k.number})`).join('\n\n');
+    state.textContent = await navigator.clipboard.writeText(`${lines}\n${chapter.name}\n${address}`).then(() => t.copied, () => t.copyFailed);
+  });
+  dialog.addEventListener('close', () => { turn++; clearTimeout(timer); dialog.remove(); });
+  dialog.showModal();
+  prepare();
+}
+
+// Without a number, a random kural. /wallpaper/adhikaram/N shows a whole chapter
+async function wallpaperPage(param, chapterParam) {
+  const ten = param === 'adhikaram';
+  if (ten ? !inRange(chapterParam || '', TOTAL / PER_CHAPTER) : param && !inRange(param, TOTAL)) return missingPage(ten ? t.badAdhikaram : t.badNumber);
   const number = param ? +param : Math.floor(Math.random() * TOTAL) + 1;
   if (!param) history.replaceState(null, '', `/wallpaper/${number}`);
-  const kural = (await getChapter(chapterOf(number))).find(k => k.number === number);
+  const kurals = await getChapter(ten ? +chapterParam : chapterOf(number));
+  const subject = ten ? { kurals } : { kurals, kural: kurals.find(k => k.number === number) };
   return {
-    title: `${t.kural} ${number}`,
+    title: ten ? kurals[0].chapter.name : `${t.kural} ${number}`,
     layout: 'filled',
-    html: viewHtml(kural, `${t.siteName} ${number}`, true),
-    ready() { wireView(kural); }
+    html: viewHtml(subject, true),
+    ready() { wireView(subject); }
   };
 }
 
@@ -363,7 +510,7 @@ let visit = 0;
 async function show({ keepScroll = false } = {}) {
   const mine = ++visit;
   const { pathname, search } = location;
-  const [, name, param] = pathname.split('/');
+  const [, name, param, detail] = pathname.split('/');
   const params = new URLSearchParams(search);
   let page;
   try {
@@ -371,7 +518,7 @@ async function show({ keepScroll = false } = {}) {
       name === 'kural' ? kuralPage(param) :
       name === 'adhikaram' ? adhikaramPage(param) :
       name === 'search' ? searchPage(params) :
-      name === 'wallpaper' ? wallpaperPage(param) : homePage());
+      name === 'wallpaper' ? wallpaperPage(param, detail) : homePage());
   } catch (err) {
     console.error(err);
     page = {
@@ -409,7 +556,7 @@ const greyFilter = (levels) => {
 };
 
 function drawFrame() {
-  document.body.insertAdjacentHTML('beforeend', `<svg class="sr" aria-hidden="true">${greys.map(greyFilter).join('')}</svg>`);
+  document.body.insertAdjacentHTML('beforeend', `<svg class="sr" aria-hidden="true">${greys.map(greyFilter).join('')}</svg><div class="workshop" aria-hidden="true"></div>`);
   document.querySelector('.top').innerHTML = `<a class="name" href="/">${t.siteName}</a>
     <form class="search" role="search" action="/search">
       <input type="search" name="q" maxlength="100" autocomplete="off" aria-label="${t.searchLabel}" placeholder="${t.searchPlaceholder}">
@@ -438,14 +585,14 @@ document.addEventListener('click', (event) => {
 
 // Left and right arrows turn the page
 document.addEventListener('keydown', (event) => {
-  if (event.metaKey || event.ctrlKey || event.altKey || event.target.matches('input, select')) return;
+  if (event.metaKey || event.ctrlKey || event.altKey || event.target.matches('input, select') || document.querySelector('dialog[open]')) return;
   const rel = { ArrowLeft: 'prev', ArrowRight: 'next' }[event.key];
   if (rel) main.querySelector(`.controls a[rel="${rel}"]`)?.click();
 });
 
 // Escape closes the settings, or else the filled view. So does clicking outside the settings
 document.addEventListener('keydown', (event) => {
-  if (event.key !== 'Escape') return;
+  if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
   const settings = main.querySelector('.settings[open]');
   if (settings) {
     settings.open = false;

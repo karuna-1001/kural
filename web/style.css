@@ -63,10 +63,6 @@ main:focus { outline: none; }
 span.icon { opacity: .3; cursor: default; }
 .icon svg { width: 1.4rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .icon::-webkit-details-marker { display: none; }
-[data-said]::after {
-  content: attr(data-said); position: absolute; bottom: calc(100% + .4rem); left: 50%; translate: -50%; z-index: 3;
-  padding: .2rem .7rem; white-space: nowrap; background: var(--ink); color: var(--ground); border-radius: 6px;
-}
 
 .controls { display: flex; justify-content: flex-end; gap: .25rem; padding-block: .4rem; position: relative; transition: opacity .4s; }
 .settings form {
@@ -92,6 +88,32 @@ span.icon { opacity: .3; cursor: default; }
 .settings .switch input:checked { background: light-dark(#1d6142, #7fcfa5); }
 .switch input:checked::before { translate: 1.25rem; }
 
+/* Saving and sharing. A .shot is a wallpaper being made into a picture */
+.shot { transform-origin: 0 0; font: 1rem/1.7 var(--text); }
+.shot .stage { height: 100%; }
+.workshop { position: fixed; left: -100000px; top: 0; }
+.share {
+  width: min(56rem, 100% - 1.5rem); max-height: calc(100svh - 1.5rem); padding: 1.25rem; border: 0; border-radius: 10px;
+  background: var(--ground); color: var(--ink); box-shadow: 0 0 0 1px var(--line);
+}
+.share[open] { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.share::backdrop { background: rgb(0 0 0 / .6); }
+.preview { height: min(30rem, 70svh); display: grid; place-items: center; min-width: 0; overflow: hidden; }
+.preview > div { overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.share form { display: grid; align-content: center; gap: .9rem; min-width: 0; }
+.share label { display: grid; gap: .2rem; font-weight: 600; min-width: 0; }
+.share :is(select, input) {
+  width: 100%; min-width: 0; height: 2.75rem; padding: 0 .6rem; font: 400 1rem var(--text); color: var(--ink); background: var(--ground);
+  border: 1px solid var(--quiet); border-radius: 6px;
+}
+.custom { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.custom[hidden] { display: none; }
+.state { min-height: 1.7em; color: var(--quiet); }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.actions button { min-height: 2.75rem; padding: .3rem 1.1rem; background: transparent; border: 1px solid currentColor; border-radius: 6px; }
+.actions .main { background: var(--turmeric); color: #18211d; font-weight: 600; }
+.actions button:disabled { opacity: .45; cursor: default; }
+
 /* The wallpaper filling the window */
 .filled :is(.top, .foot) { display: none; }
 .filled .view { position: fixed; inset: 0; display: block; }
@@ -106,6 +128,9 @@ span.icon { opacity: .3; cursor: default; }
 .filled .view:not([data-grey="colour"]) .controls { transition: none; }
 .filled .view:not([data-grey="colour"]) .icon { background: #fff; color: #000; box-shadow: 0 0 0 2px #000; }
 
+@media (max-width: 23rem) {
+  .controls .icon { width: 2.35rem; }
+}
 @media (min-width: 56rem) {
   body.reader { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: max(100svh, 34rem); }
   .reader main { gap: .75rem 1.5rem; grid-template: "pick view" auto "ten view" minmax(0, 1fr) / clamp(20rem, 28vw, 27rem) minmax(0, 1fr); min-height: 0; }
@@ -125,10 +150,12 @@ span.icon { opacity: .3; cursor: default; }
 .lines span + span { padding-inline-start: 1.6em; }
 .kurals small { grid-column: 2; font-size: .9rem; color: var(--quiet); }
 .ten .kurals a { grid-template-columns: 2.75rem 1fr; gap: 0; padding: .55rem .5rem; }
+.all { display: block; padding: .6rem .5rem; font-weight: 600; text-decoration: none; color: var(--accent); border-bottom: 1px solid var(--line); }
+.all:hover { text-decoration: underline; text-underline-offset: .25em; }
 .ten .kurals b { font-size: 1.05rem; }
 .ten .lines { font-size: 1rem; line-height: 1.55; font-stretch: 82%; }
 .ten .lines span + span { padding-inline-start: 1em; }
-.kurals [aria-current] { background: light-dark(#eef2ef, #232b27); box-shadow: inset 5px 0 var(--accent); }
+.ten [aria-current] { background: light-dark(#eef2ef, #232b27); box-shadow: inset 5px 0 var(--accent); }
 mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-inline: .12em; }
 
 /* பால் filter */
@@ -149,6 +176,8 @@ mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-
 .foot a { text-underline-offset: .25em; }
 
 @media (max-width: 40rem) {
+  .share[open] { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1rem; }
+  .preview { height: 34svh; }
   .wrap, .top, .foot, .reader main { width: calc(100% - 2rem); }
   .search { flex-basis: 100%; }
   .hint { text-align: start; }

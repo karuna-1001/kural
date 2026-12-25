@@ -26,9 +26,13 @@
 .detailed .about { max-width: min(64cqw, 60rem); }
 .detailed .extras {
   margin-top: 1em; text-align: start; color: var(--label, var(--field));
-  background: color-mix(in srgb, var(--patch, var(--wall)) var(--cover, 75%), transparent); box-shadow: 0 0 1.5rem 1.5rem color-mix(in srgb, var(--patch, var(--wall)) var(--cover, 75%), transparent);
   font-size: max(.8rem, calc(clamp(1rem, 1.45cqw, 1.7rem) * var(--fit, 1))); line-height: 1.6;
 }
+:is(.detailed .extras, .couplets, .decade .about)::before {
+  content: ""; position: absolute; inset: -1.5rem; z-index: -1; filter: blur(.7rem);
+  background: color-mix(in srgb, var(--patch, var(--wall)) var(--cover, 78%), transparent);
+}
+.extras { position: relative; isolation: isolate; }
 .extras p { margin: 0; }
 .extras p + p { margin-top: .8em; }
 .extras b { color: var(--first); }
@@ -200,6 +204,31 @@
   .art { grid-area: 3 / 1; justify-self: center; max-height: min(40cqh, 78cqw); }
 }
 
+/* A chapter's ten kurals: two columns, or one on a tall screen */
+.wall.decade.decade.decade { display: flex; justify-content: center; align-items: center; gap: 3cqh; padding: 5cqh 4cqw; }
+.wall.decade.decade[data-bg="valluvar"] { padding-bottom: calc(var(--edge) * 2.2); }
+.decade.decade .about { align-self: center; justify-self: auto; max-width: none; margin: 0; }
+.decade.decade h1 { text-align: center; font-size: calc(min(3.6cqw, 6.5cqh) * var(--fit, 1)); line-height: 1.35; color: var(--first); }
+.decade.decade .about { position: relative; z-index: 2; isolation: isolate; }
+.decade .about::before { inset: 0 -1rem; }
+.detailed h1 { position: relative; z-index: 1; }
+.decade h1 span { font-size: .55em; color: var(--label, var(--field)); }
+.couplets {
+  position: relative; z-index: 1; isolation: isolate; display: grid; grid: repeat(5, auto) / auto-flow max-content; justify-content: center; gap: 2.4cqh 4cqw; max-width: 100%;
+  font: 600 calc(min(1.95cqw, 3.5cqh) * var(--fit, 1))/1.5 var(--kural); font-stretch: 85%; white-space: nowrap; color: var(--first);
+}
+.couplets li { display: grid; grid-template-columns: 2.7em auto; }
+.couplets b { color: var(--label, var(--field)); font-variant-numeric: tabular-nums; }
+.couplets span { display: block; }
+.couplets span + span { padding-inline-start: 1.2em; color: var(--second); }
+.decade .art { position: absolute; left: 50%; top: 50%; translate: -50% -50%; height: 60cqh; }
+.decade .art :is(img, .sun) { display: none; }
+[data-bg="kumkum"].decade .m1 { --size: 34cqh; }
+@container (max-aspect-ratio: 1/1) {
+  .decade.decade h1 { font-size: calc(min(7cqw, 4cqh) * var(--fit, 1)); }
+  .couplets { grid: auto-flow / max-content; gap: 1.1cqh; font-size: calc(min(4.3cqw, 2.35cqh) * var(--fit, 1)); line-height: 1.4; }
+}
+
 /* Too much text for a small screen: it scrolls over a background that stays still */
 .wall.long.long.long { overflow: hidden auto; justify-content: flex-start; padding-top: 10cqh; padding-bottom: 10cqh; }
 .long .scene > svg, .long .scene > .sun, .wall.long::before, .wall.long::after { position: fixed; }
@@ -250,3 +279,13 @@
 [data-grey="16"] .wall.wall.wall[data-bg="kumkum"] { --second: #bbb; --line-art: #999; }
 /* With nothing but black and white, the sun is an outline so the statue stays clear */
 [data-grey="2"] .art .sun { stroke: #000; stroke-width: 1.5; clip-path: none; }
+/* Behind ten kurals the flowers would be cut to pieces, so they move up beside the name */
+:is([data-grey="2"], [data-grey="4"], [data-grey="16"]) .wall.wall.decade {
+  .blooms { left: 2cqw; top: 0; bottom: auto; width: 14cqh; }
+  .pond { top: 0; bottom: auto; height: 14cqh; }
+  .wash { display: none; }
+}
+:is([data-grey="2"], [data-grey="4"], [data-grey="16"]) .wall.wall.detailed {
+  .blooms { width: 24cqh; }
+  .pond { height: min(22cqh, 48cqw); }
+}

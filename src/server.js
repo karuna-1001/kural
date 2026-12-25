@@ -47,7 +47,7 @@ app.use('/api/chapters', chapterRoutes);
 // Website. Its pages are drawn in the browser, so each address gets the same HTML
 const WEB_DIR = path.join(__dirname, '../web');
 app.use(express.static(WEB_DIR));
-app.get(['/kural/:number', '/adhikaram/:number', '/search', '/wallpaper{/:number}'], (req, res) => {
+app.get(['/kural/:number', '/adhikaram/:number', '/search', '/wallpaper{/:number}', '/wallpaper/adhikaram/:number'], (req, res) => {
   res.sendFile('index.html', { root: WEB_DIR });
 });
 
