@@ -146,6 +146,11 @@ kural looks the same to everyone, and the palette button gives another.
 The settings under the gear switch between one kural and its whole chapter, and choose the
 background, typeface and e-ink greys. Parimelazhagar's commentary and the 1886 English translations can be shown under the kural.
 
+When a link is shared, WhatsApp and others show the kural's wallpaper with its title. The server
+draws that picture at `/preview/kural/{number}.png` and `/preview/adhikaram/{number}.png`
+(`src/preview/draw.js`), from the same art and colours, with `@resvg/resvg-js`. Its font, Anek Tamil,
+is under the SIL Open Font License (`src/preview/OFL.txt`).
+
 The share button saves or shares what is on screen at a chosen size: one kural, a chapter's ten
 kurals on one page, or the ten on separate pages. Files are PNG, PDF or PowerPoint, and
 `web/export.js` makes them in the browser, without a library.

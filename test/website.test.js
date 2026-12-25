@@ -33,6 +33,42 @@ describe('website', () => {
   });
 });
 
+describe('shared links', () => {
+  const tag = (html, name) => html.match(new RegExp(`<meta property="og:${name}" content="([^"]*)">`))?.[1];
+
+  test('a kural and a chapter have their own title and picture, on every address', async () => {
+    for (const [url, title, picture] of [
+      ['/kural/391', 'குறள் 391, கல்வி', '/preview/kural/391.png'],
+      ['/wallpaper/391', 'குறள் 391, கல்வி', '/preview/kural/391.png'],
+      ['/adhikaram/40', 'கல்வி, 40-ஆம் அதிகாரம்', '/preview/adhikaram/40.png'],
+      ['/', 'திருக்குறள்', '/preview/home.png'],
+      ['/kural/9999', 'திருக்குறள்', '/preview/home.png']
+    ]) {
+      const { text } = await request(app).get(url).set('Host', 'example.test');
+      expect(text).toContain(`<title>${title}</title>`);
+      expect(tag(text, 'title')).toBe(title);
+      expect(tag(text, 'image')).toBe(`http://example.test${picture}`);
+    }
+  });
+
+  test('nothing in the address or host can add to the page', async () => {
+    const { text } = await request(app).get('/kural/1').set('Host', 'a"><script>x</script>');
+    expect(text).not.toContain('<script>x');
+  });
+
+  // Six kurals in a row have the six drawings, and 1282 has the longest line
+  test.each(['home', 'adhikaram/133', 'kural/1282', ...[1, 2, 3, 4, 5, 6].map(n => `kural/${n}`)])('draws %s', async (picture) => {
+    const res = await request(app).get(`/preview/${picture}.png`);
+    expect([res.status, res.type]).toEqual([200, 'image/png']);
+    expect([res.body.readUInt32BE(16), res.body.readUInt32BE(20)]).toEqual([1200, 630]);
+  });
+
+  test('there is no picture of a kural that does not exist', async () => {
+    expect((await request(app).get('/preview/kural/1331.png')).status).toBe(404);
+    expect((await request(app).get('/preview/other/1.png')).status).toBe(404);
+  });
+});
+
 test('the Tamil and English interface have the same texts, with the same blanks to fill', () => {
   const outline = (value) => typeof value === 'string'
     ? (value.match(/\{\w+\}/g) || []).sort()

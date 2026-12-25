@@ -1,4 +1,3 @@
-const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const swaggerUi = require('swagger-ui-express');
@@ -6,6 +5,7 @@ const rateLimit = require('express-rate-limit');
 const coupletRoutes = require('./routes/couplets');
 const chapterRoutes = require('./routes/chapters');
 const translatorRoutes = require('./routes/translators');
+const websiteRoutes = require('./routes/website');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -34,6 +34,7 @@ app.use(express.json());
 
 // Apply rate limiting to all API routes
 app.use('/api/', limiter);
+app.use('/preview/', limiter); // drawing a picture is work too
 
 // API Documentation
 const swaggerDocument = require('./swagger.json');
@@ -44,12 +45,8 @@ app.use('/api/couplets', coupletRoutes);
 app.use('/api/translators', translatorRoutes);
 app.use('/api/chapters', chapterRoutes);
 
-// Website. Its pages are drawn in the browser, so each address gets the same HTML
-const WEB_DIR = path.join(__dirname, '../web');
-app.use(express.static(WEB_DIR));
-app.get(['/kural/:number', '/adhikaram/:number', '/search', '/wallpaper{/:number}', '/wallpaper/adhikaram/:number'], (req, res) => {
-  res.sendFile('index.html', { root: WEB_DIR });
-});
+// Website
+app.use('/', websiteRoutes);
 
 // 404 handler (must be after all routes)
 app.use(notFound);
