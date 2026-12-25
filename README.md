@@ -2,8 +2,8 @@
 
 A modern, open-source API for the ancient Tamil literature Thirukkural (திருக்குறள்), consisting of 1330 couplets.
 
-🌐 **Live API**: https://thirukkural-api.onrender.com
-📚 **Documentation**: https://thirukkural-api.onrender.com/api-docs
+🌐 **Live API**: https://kural-api-43sh.onrender.com
+📚 **Documentation**: https://kural-api-43sh.onrender.com/api-docs
 
 ## Project Structure
 
@@ -71,24 +71,24 @@ data/
 
 ## Public API Usage
 
-The API is freely available at `https://thirukkural-api.onrender.com`. No authentication required.
+The API is freely available at `https://kural-api-43sh.onrender.com`. No authentication required.
 
 Example:
 ```bash
 # Get a specific couplet
-curl https://thirukkural-api.onrender.com/api/couplets/1
+curl https://kural-api-43sh.onrender.com/api/couplets/1
 
 # Search couplets
-curl https://thirukkural-api.onrender.com/api/couplets/search?q=friendship
+curl https://kural-api-43sh.onrender.com/api/couplets/search?q=friendship
 
 # Get couplets by division (பால்)
-curl https://thirukkural-api.onrender.com/api/couplets/search?division=1
+curl https://kural-api-43sh.onrender.com/api/couplets/search?division=1
 
 # Get couplets by section (இயல்)
-curl https://thirukkural-api.onrender.com/api/couplets/search?section=1
+curl https://kural-api-43sh.onrender.com/api/couplets/search?section=1
 
 # Get couplets by chapter (அதிகாரம்)
-curl https://thirukkural-api.onrender.com/api/couplets/search?chapter=1
+curl https://kural-api-43sh.onrender.com/api/couplets/search?chapter=1
 ```
 
 Rate Limit: 1000 requests per hour per IP address.

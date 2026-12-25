@@ -7,12 +7,12 @@ const chapterRoutes = require('./routes/chapters');
 const translatorRoutes = require('./routes/translators');
 const wallpaperRoutes = require('./routes/wallpaper');
 const websiteRoutes = require('./routes/website');
+const visitor = require('./middleware/visitor');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
-// Render puts one proxy in front of the app. Without this every visitor has the
-// proxy's address and they all share one rate limit
+// The host's proxy says whether the visitor came by https, which shared links need
 app.set('trust proxy', 1);
 
 // Rate limiting. Someone reading and searching on the website makes a few hundred requests
@@ -20,6 +20,7 @@ const RATE_LIMIT = 1000;
 const limiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
   max: RATE_LIMIT, // per hour per IP
+  keyGenerator: visitor,
   message: {
     success: false,
     error: 'Too many requests from this IP, please try again later',

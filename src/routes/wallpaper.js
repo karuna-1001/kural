@@ -5,6 +5,7 @@ const { query, matchedData } = require('express-validator');
 const { arts, kuralOn, sizes, tints } = require('../preview/draw');
 const { cardFor, inRange, TOTAL } = require('../preview/cards');
 const { pictureOf } = require('../preview/pictures');
+const visitor = require('../middleware/visitor');
 const { handleValidationErrors } = require('../middleware/validators');
 
 const router = express.Router();
@@ -14,6 +15,7 @@ const DAY = 24 * 60 * 60, INDIA = 5.5 * 60 * 60; // seconds; India is ahead of U
 const limiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 100, // per hour per IP
+  keyGenerator: visitor,
   message: { success: false, error: 'Too many wallpapers from this IP, please try again later', retryAfter: '1 hour' },
   standardHeaders: true,
   legacyHeaders: false
