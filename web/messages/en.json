@@ -7,6 +7,14 @@
   "searchLabel": "Search the kurals",
   "searchPlaceholder": "Word, adhikaram or number",
   "searchButton": "Search",
+  "theme": "Website theme",
+  "themes": {
+    "auto": "Same as device",
+    "light": "Light",
+    "dark": "Dark",
+    "palm": "Palm leaf",
+    "midnight": "Midnight"
+  },
   "traditional": "Traditional spelling",
   "previousKural": "Previous kural",
   "nextKural": "Next kural",

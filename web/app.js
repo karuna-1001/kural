@@ -247,21 +247,23 @@ function lookFor(seed) {
     font: chosenFont() === 'random' ? fonts[(seed + Math.floor(seed / wallpapers.length) * 2) % fonts.length] : chosenFont() };
 }
 
-// Sets the lettering poster for the room there is. Each row has its own typeface, .f1 to .f5
-const FACES = 5;
+// Sets the lettering poster for the room there is. Each line of the kural has one typeface and one
+// colour for all its words. These are the two typefaces, .f1 to .f5, that go with each layout
+const faces = { block: [1, 2], round: [3, 5], steps: [4, 1], big: [5, 3], slant: [2, 4] };
 function fitPoster(poster) {
   const lines = JSON.parse(poster.dataset.lines);
   const words = [...new Set(lines.join(' ').split(' '))];
-  poster.innerHTML = Array.from({ length: FACES }, (_, f) => `<b class="row f${f + 1}" style="visibility:hidden;font-size:400px">${
+  const pair = faces[poster.dataset.layout];
+  poster.innerHTML = pair.map(f => `<b class="row f${f}" style="visibility:hidden;font-size:400px">${
     [...words, '&nbsp;'].map(word => `<span>${word === '&nbsp;' ? word : esc(word)}</span>`).join('')}</b>`).join('');
   const widths = [...poster.children].map(row => [...row.children].map(word => word.offsetWidth / 400));
-  const width = (text, row) => {
-    const face = widths[row % FACES], parts = text.split(' ');
+  const width = (text, line) => {
+    const face = widths[line], parts = text.split(' ');
     return parts.reduce((sum, word) => sum + face[words.indexOf(word)], (parts.length - 1) * face.at(-1)) * 1.01;
   };
   const { height, texts, art, turn, scale } = lettering(poster.dataset.layout, lines, width, { width: poster.clientWidth, height: poster.clientHeight });
   poster.innerHTML = `<span class="board" style="width:${1000 * scale}px;height:${height * scale}px;rotate:${turn}deg"><svg viewBox="0 0 1000 ${height}" aria-hidden="true">${art}</svg>${
-    texts.map(({ text, size, x, y, i, chief }) => `<span class="row f${i % FACES + 1}${chief ? ' chief' : ''}" style="left:${x * scale}px;top:${y * scale}px;font-size:${size * scale}px">${esc(text)}</span>`).join(' ')}</span>`;
+    texts.map(({ text, size, x, y, line, chief }) => `<span class="row f${pair[line]} line-${line + 1}${chief ? ' chief' : ''}" style="left:${x * scale}px;top:${y * scale}px;font-size:${size * scale}px">${esc(text)}</span>`).join(' ')}</span>`;
 }
 
 // Texts that can be added under the kural on the wallpaper. Only complete works are offered
@@ -280,6 +282,13 @@ const fonts = ['anek', 'serif', 'catamaran', 'baloo', 'arima', 'kavivanar'];
 const chosenFont = () => ['random', ...fonts].find(f => f === localStorage.getItem('font')) || fonts[0];
 const shadows = ['none', 'soft', 'solid', 'glow'];
 const chosenShadow = () => shadows.find(s => s === localStorage.getItem('shadow')) || shadows[0];
+// The website's own colours. Wallpapers keep theirs
+const themes = ['auto', 'light', 'dark', 'palm', 'midnight'];
+const chosenTheme = () => themes.find(id => id === localStorage.getItem('theme')) || themes[0];
+function showTheme() {
+  document.documentElement.dataset.theme = chosenTheme();
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--bar').trim();
+}
 // Which verse is large at the top: the Tamil, or Pope's English with the Tamil under it
 const leads = ['ta', 'en'];
 const chosenLead = () => leads.find(l => l === localStorage.getItem('lead')) || leads[0];
@@ -758,6 +767,7 @@ const greyFilter = (levels) => {
 function drawFrame() {
   document.body.insertAdjacentHTML('beforeend', `<svg class="sr" aria-hidden="true">${greys.map(greyFilter).join('')}</svg><div class="workshop" aria-hidden="true"></div>`);
   document.querySelector('.top').innerHTML = `<a class="name" href="/">${t.siteName}</a>
+    <select class="theme" aria-label="${t.theme}">${themes.map(id => `<option value="${id}"${id === chosenTheme() ? ' selected' : ''}>${t.themes[id]}</option>`).join('')}</select>
     ${language === 'en' ? '<button type="button" class="language" lang="ta">தமிழ்</button>' : '<button type="button" class="language" lang="en">English</button>'}
     <form class="search" role="search" action="/search">
       <input type="search" name="q" maxlength="100" autocomplete="off" aria-label="${t.searchLabel}" placeholder="${t.searchPlaceholder}">
@@ -767,6 +777,11 @@ function drawFrame() {
     <button type="button" data-install hidden>${t.install}</button>
     <p>${t.sources} <a href="https://ta.wikisource.org/wiki/திருக்குறள்_பரிமேலழகர்_உரை">${t.wikisource}</a>, <a href="https://www.projectmadurai.org/">Project Madurai</a></p>`;
 
+  showTheme();
+  document.querySelector('.theme').addEventListener('change', (event) => {
+    localStorage.setItem('theme', event.target.value);
+    showTheme();
+  });
   document.querySelector('.language').addEventListener('click', () => {
     localStorage.setItem('language', language === 'en' ? 'ta' : 'en');
     location.reload();

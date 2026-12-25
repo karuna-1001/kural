@@ -375,9 +375,10 @@
 .loops.two { height: 88cqh; right: 0; bottom: -38cqh; }
 .detailed .scene :is(.meadow, .bouquet) { height: 44cqh; }
 
-/* எழுத்தோவியம்: the words as a lettering poster. app.js sets its rows, which take turns with
-   typefaces and shades. --text names those typefaces, so that saved pictures have them */
-[data-bg="letters"] { --text: "Anek Tamil", "Noto Sans Tamil", "Noto Serif Tamil", "Arima", "Baloo Thambi 2", "Catamaran", "Kavivanar"; --pop: color-mix(in srgb, var(--bloom) 80%, var(--first)); }
+/* எழுத்தோவியம்: the words as a lettering poster. app.js sets its rows. All words of a line
+   of the kural have one typeface and one shade, but the big word has its own shade. --text names
+   those typefaces, so that saved pictures have them */
+[data-bg="letters"] { --text: "Anek Tamil", "Noto Sans Tamil", "Noto Serif Tamil", "Arima", "Baloo Thambi 2", "Catamaran", "Kavivanar"; }
 .wall[data-bg="letters"] { align-items: center; gap: 2cqh; padding: 5cqh 6cqw; }
 [data-bg="letters"] h1 { text-align: center; }
 [data-bg="letters"] h1 span { display: inline-block; margin-inline-start: .8em; }
@@ -390,11 +391,12 @@
 .board { position: relative; flex: none; }
 .poster .row { position: absolute; line-height: 1.3; }
 .poster .f1 { font-stretch: 75%; }
-.poster .f2 { font-family: "Noto Serif Tamil", serif; color: var(--second); }
-.poster .f3 { font-family: "Baloo Thambi 2", sans-serif; color: var(--pop); }
+.poster .f2 { font-family: "Noto Serif Tamil", serif; }
+.poster .f3 { font-family: "Baloo Thambi 2", sans-serif; }
 .poster .f4 { font-stretch: 125%; }
-.poster .f5 { font-family: "Arima", sans-serif; color: var(--second); }
-.poster .chief { color: var(--pop); }
+.poster .f5 { font-family: "Arima", sans-serif; }
+.poster .line-2 { color: var(--second); }
+.poster .chief { color: color-mix(in srgb, var(--bloom) 80%, var(--first)); }
 .wall:not([data-font="anek"]) .poster .row { font-family: var(--kural); }
 .corner { stroke: var(--line-art); width: 13cqw; }
 .corner.c1 { left: 1cqh; top: 1cqh; }

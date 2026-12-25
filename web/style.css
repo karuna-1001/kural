@@ -5,11 +5,25 @@
   --ink: light-dark(#18211d, #e9eeea);
   --quiet: light-dark(#56635c, #a3b0a9);
   --line: light-dark(#d5dcd7, #35403a);
+  --hover: light-dark(#e6ebe7, #2c3631);
+  --chosen: light-dark(#eef2ef, #232b27);
+  --bar: #d5d9d6;
   --turmeric: #f5bd1f;
   --field: #1d6142;
   --accent: light-dark(#1d6142, #7fcfa5);
   --kural: "Anek Tamil", "Noto Sans Tamil", "Tamil Sangam MN", sans-serif;
   --text: "Noto Sans Tamil", "Tamil Sangam MN", system-ui, sans-serif;
+}
+/* The theme chosen in the header. Without one, the page is light or dark as the device is */
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+[data-theme="palm"] {
+  color-scheme: light; --ground: #f3ead6; --ink: #33261a; --quiet: #6b5a45; --line: #d8caad;
+  --hover: #e6d9bd; --chosen: #ebe0c7; --bar: #d9ccb0;
+}
+[data-theme="midnight"] {
+  color-scheme: dark; --ground: #141c2e; --ink: #e6eaf4; --quiet: #a2aec6; --line: #2f3b56;
+  --hover: #2a3654; --chosen: #202b45; --bar: #c9d1e0;
 }
 [data-paal="1"] { --field: #1d6142; --accent: light-dark(#1d6142, #7fcfa5); }
 [data-paal="2"] { --field: #234a8a; --accent: light-dark(#234a8a, #9dbdf2); }
@@ -29,11 +43,13 @@ main:focus { outline: none; }
 .wrap { max-width: 68rem; }
 
 /* Header and search: a light grey band, so that it stands apart from the page */
-.top { position: relative; display: flex; align-items: center; gap: .5rem 2rem; margin-bottom: 1rem; padding: .5rem 1.25rem; flex-wrap: wrap; --ground: #fff; --ink: #18211d; --quiet: #56635c; color-scheme: light; background: #d5d9d6; color: var(--ink); }
+.top { position: relative; display: flex; align-items: center; gap: .5rem 2rem; margin-bottom: 1rem; padding: .5rem 1.25rem; flex-wrap: wrap; --ground: #fff; --ink: #18211d; --quiet: #56635c; color-scheme: light; background: var(--bar); color: var(--ink); }
 .top :focus-visible { outline-color: #1d6142; }
 .name { font: 700 1.6rem/1.3 var(--kural); text-decoration: none; }
 .search { display: flex; flex: 1 1 20rem; min-width: 0; max-width: 34rem; }
-.language { margin-inline-start: auto; min-height: 2.75rem; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: .25em; }
+.theme { margin-inline-start: auto; height: 2.75rem; field-sizing: content; padding: 0 .25rem; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.theme option { background: #fff; }
+.language { min-height: 2.75rem; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: .25em; }
 .search input {
   flex: 1; min-width: 0; height: 2.75rem; padding: 0 1rem; background: var(--ground); color: var(--ink);
   border: 0; border-radius: 6px 0 0 6px;
@@ -64,7 +80,7 @@ main:focus { outline: none; }
   display: inline-grid; place-items: center; flex: none; position: relative; width: 2.75rem; height: 2.75rem; padding: 0;
   background: var(--ground); color: var(--ink); border: 0; border-radius: 6px; cursor: pointer; list-style: none; text-decoration: none;
 }
-.icon:is(a, button, summary):hover, .settings[open] > .icon { background: light-dark(#e6ebe7, #2c3631); }
+.icon:is(a, button, summary):hover, .settings[open] > .icon { background: var(--hover); }
 span.icon { opacity: .3; cursor: default; }
 .icon svg { width: 1.4rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .icon::-webkit-details-marker { display: none; }
@@ -93,7 +109,7 @@ span.icon { opacity: .3; cursor: default; }
   background: var(--ground); border: 2px solid light-dark(#1d6142, #7fcfa5); border-radius: 6px;
 }
 .settings .picker .icon { background: none; color: var(--ink); border-radius: 6px; }
-.settings .picker .icon:hover { background: light-dark(#e6ebe7, #2c3631); }
+.settings .picker .icon:hover { background: var(--hover); }
 /* Layouts are for the lettering alone, and shadows for screens with colour */
 body:not(:has(.stage .poster)) .layouts, body:has(.view:not([data-grey="colour"])) .shadows { display: none; }
 .settings fieldset { margin: .8rem 0 0; padding: 0; border: 0; }
@@ -184,7 +200,7 @@ body:not(:has(.stage .poster)) .layouts, body:has(.view:not([data-grey="colour"]
 /* app.js sets --letters, so that the longest line fills the width */
 .ten .lines { font-size: var(--letters, 1rem); line-height: 1.38; font-stretch: 80%; white-space: nowrap; }
 .ten [aria-current] b { color: color-mix(in srgb, var(--accent) 38%, var(--ground)); }
-.ten [aria-current] { background: light-dark(#eef2ef, #232b27); box-shadow: inset 5px 0 var(--accent); }
+.ten [aria-current] { background: var(--chosen); box-shadow: inset 5px 0 var(--accent); }
 mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-inline: .12em; }
 
 /* பால் filter */
@@ -214,7 +230,9 @@ mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-
   .settings .picker .icon { width: 2.5rem; }
   .share[open] { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1rem; }
   .preview { height: 34svh; }
-  .top { padding-inline: 1rem; }
+  .top { padding-inline: 1rem; column-gap: .6rem; }
+  .name { font-size: 1.25rem; }
+  .theme { max-width: 5.5rem; }
   .wrap, .foot, .reader main { width: calc(100% - 2rem); }
   .search { flex-basis: 100%; }
   .paals { gap: .4rem; }

@@ -200,11 +200,11 @@ function poster(lines, label, layout, vars) {
   const room = TALL ? { width: WIDTH * 0.88, height: HEIGHT * 0.7 } : { width: WIDTH * 0.7, height: HEIGHT * 0.74 };
   const footer = TALL ? label : [label.join('   ')];
   const { height, texts, art, turn, scale } = lettering(layout, lines, (words) => widthOf(words, 1), room);
-  const colours = [vars['--first'], vars['--second'], blend(vars['--bloom'], 80, vars['--first'])];
+  const colours = [vars['--first'], vars['--second']], pop = blend(vars['--bloom'], 80, vars['--first']);
   const middle = HEIGHT * (TALL ? 0.46 : 0.5), step = LABEL * 1.35;
   return `<g transform="translate(${WIDTH / 2} ${middle}) rotate(${turn}) scale(${scale}) translate(-500 ${-height / 2})">
       <g class="poster" fill="none" stroke="${vars['--field']}" stroke-width="3">${art}</g>
-      ${texts.map(({ text, size, x, y, i, chief }) => textAt(text, x, y + size * 0.97, size, colours[chief ? 2 : i % 3])).join('')}</g>
+      ${texts.map(({ text, size, x, y, line, chief }) => textAt(text, x, y + size * 0.97, size, chief ? pop : colours[line])).join('')}</g>
     ${footer.map((line, i) => {
       const size = fitted(line, LABEL * 0.8);
       return textAt(line, (WIDTH - widthOf(line, size)) / 2, HEIGHT * 0.94 - (footer.length - 1 - i) * step, size, vars['--field']);

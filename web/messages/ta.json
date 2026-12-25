@@ -7,6 +7,14 @@
   "searchLabel": "குறள் தேடல்",
   "searchPlaceholder": "சொல், அதிகாரம், குறள் எண்",
   "searchButton": "தேடு",
+  "theme": "தளத்தின் தோற்றம்",
+  "themes": {
+    "auto": "சாதனப்படி",
+    "light": "வெளிச்சம்",
+    "dark": "இருள்",
+    "palm": "ஓலை",
+    "midnight": "நள்ளிரவு"
+  },
   "traditional": "மரபு",
   "previousKural": "முந்தைய குறள்",
   "nextKural": "அடுத்த குறள்",

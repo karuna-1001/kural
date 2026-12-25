@@ -396,7 +396,9 @@ function fewGroupings(words) {
     [...around(words.slice(0, longest)), words[longest], ...around(words.slice(longest + 1))]];
 }
 const waysOf = (words) => words.length > 5 ? fewGroupings(words) : groupings(words);
-const rowsOf = (lines) => lines.map(line => waysOf(line.split(' '))).reduce((a, b) => a.flatMap(x => b.map(y => [...x, ...y])));
+// Each row is { text, line }: which line of the kural its words are from
+const rowsOf = (lines) => lines.map((words, line) => waysOf(words.split(' ')).map(rows => rows.map(text => ({ text, line }))))
+  .reduce((a, b) => a.flatMap(x => b.map(y => [...x, ...y])));
 
 // Each layout lays out one choice of rows on a board 1000 wide. width(words, i) is how wide the words
 // of row i are in letters of size 1. Texts have the left and top of their row
@@ -502,19 +504,21 @@ const arrange = {
 };
 export const layouts = Object.keys(arrange);
 
-// Chooses the rows whose letters cover most of the room. Returns the board, 1000 wide, with
-// scale to make it fit
+// Chooses the rows whose letters cover most of the room. width(words, line) is how wide words of a
+// line of the kural are. Returns the board, 1000 wide, with scale to make it fit. Its texts have
+// their line, as all words of a line are in one style. Only the big word (chief) has its own colour
 export function lettering(layout, lines, width, room) {
   let best;
   for (const rows of rowsOf(lines)) {
-    const board = arrange[layout](rows, width);
+    const widthIn = (text, i) => width(text, rows[i].line);
+    const board = arrange[layout](rows.map(row => row.text), widthIn);
     if (!board) continue;
     const turn = Math.abs(board.turn || 0) * Math.PI / 180; // a slanted board needs more room
     const wide = 1000 * Math.cos(turn) + board.height * Math.sin(turn), high = board.height * Math.cos(turn) + 1000 * Math.sin(turn);
     const scale = Math.min(room.width / wide, room.height / high);
     const least = Math.min(...board.texts.map(t => t.size));
-    const score = scale * scale * (board.texts.reduce((sum, { text, size, i }) => sum + width(text, i) * size * size, 0) + 400 * least * least);
-    if (!best || score > best.score) best = { turn: 0, ...board, scale, score };
+    const score = scale * scale * (board.texts.reduce((sum, { text, size, i }) => sum + widthIn(text, i) * size * size, 0) + 400 * least * least);
+    if (!best || score > best.score) best = { turn: 0, ...board, texts: board.texts.map(text => ({ ...text, line: rows[text.i].line })), scale, score };
   }
   return best || lettering('block', lines, width, room); // when no word is long enough to be the big one
 }

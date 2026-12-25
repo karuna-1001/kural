@@ -140,6 +140,8 @@ English at the top; its text is in `web/messages/`. The kurals stay in Tamil in 
 | `/wallpaper/{number}` | One kural filling the screen. `/wallpaper` picks one at random |
 | `/wallpaper/adhikaram/{number}` | The ten kurals of a chapter filling the screen |
 
+The header has a theme for the website: as the device is, light, dark, palm leaf or midnight.
+
 The wallpaper art is drawn in `web/wallpapers.js`; its colour sets and places are in
 `web/wallpaper.css`. Each kural's number picks one of 640 mixes of art, colours and place, so a
 kural looks the same to everyone. The palette button gives another background, colours, lettering
