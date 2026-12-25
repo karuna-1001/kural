@@ -100,8 +100,8 @@ function fitVerse() {
     verseEl.style.fontSize = `${size * verseEl.clientWidth / verseEl.scrollWidth - 0.1}px`;
   }
 }
-addEventListener('resize', fitVerse);
-document.fonts.addEventListener('loadingdone', fitVerse);
+addEventListener('resize', fitWall);
+document.fonts.addEventListener('loadingdone', fitWall);
 
 function wireField(kural) {
   fitVerse();
@@ -252,6 +252,49 @@ function pickBackground() {
   return { background: lastBackground, choice: chosen ? chosen.id : 'random' };
 }
 
+// Texts that can be added under the kural on the wallpaper. Only complete works are offered
+const extras = [
+  { id: 'parimelazhagar', lang: 'ta' },
+  { id: 'gupope', lang: 'en' },
+  { id: 'drewlazarus', lang: 'en' }
+];
+const chosenExtras = () => (localStorage.getItem('extras') || '').split(' ');
+
+// Parimelazhagar's commentary reads "words of the kural = meaning; words = meaning"
+const extraText = (text) => esc(text).split('; ').map(part => part.replace(/^(.+?) = /, '<b>$1</b> ')).join('; ').replace(/\n/g, '<br>');
+
+function extrasHtml(kural) {
+  const chosen = chosenExtras();
+  return extras.filter(e => chosen.includes(e.id)).map(({ id, lang }) => {
+    const work = (lang === 'ta' ? kural.tamil_interpretations : kural.translations[lang]).find(w => w.translator_id === id);
+    return !work ? '' : `<p lang="${lang}">${extraText(work.text)} <cite>${esc(work.author)}</cite></p>`;
+  }).join('');
+}
+
+// Shrinks the wallpaper's text until all of it fits inside the padding. If it would get too
+// small to read, as on a phone held sideways, the text scrolls instead
+function fitWall() {
+  const wall = main.querySelector('.wall');
+  if (!wall) return fitVerse();
+  const art = wall.querySelector('.art');
+  wall.classList.remove('long');
+  const { paddingTop, paddingBottom } = getComputedStyle(wall);
+  const top = parseFloat(paddingTop) - 1, bottom = wall.clientHeight - parseFloat(paddingBottom) + 1;
+  let size = 1;
+  for (; size > 0.5; size -= 0.05) {
+    wall.style.setProperty('--fit', size);
+    fitVerse();
+    if (wall.querySelector('.verse').getBoundingClientRect().top >= top &&
+      wall.querySelector('.about').getBoundingClientRect().bottom <= bottom) break;
+  }
+  if (size <= 0.5) {
+    wall.classList.add('long');
+    wall.style.setProperty('--fit', 0.8);
+    fitVerse();
+  }
+  art?.classList.toggle('tiny', art.clientHeight < 120);
+}
+
 // One kural filling the screen. Without a number, a random one
 async function wallpaperPage(param) {
   if (param && !inRange(param, TOTAL)) return missingPage(t.badNumber);
@@ -265,17 +308,33 @@ async function wallpaperPage(param) {
     html: `<section class="wall" data-bg="${background.id}" data-paal="${kural.division.number}">
       ${background.draw()}
       <p class="verse">${verse(linesOf(kural))}</p>
-      <h1>${t.siteName} ${number}<span>${esc(kural.chapter.name)}</span></h1>
+      <div class="about"><h1>${t.siteName} ${number}<span>${esc(kural.chapter.name)}</span></h1><div class="extras"></div></div>
       <div class="controls">
         <label>${t.background}<select>${['random', ...wallpapers.map(w => w.id)].map(id =>
           `<option value="${id}"${id === choice ? ' selected' : ''}>${t.backgrounds[id]}</option>`).join('')}</select></label>
+        ${extras.map(({ id }) => `<button type="button" data-extra="${id}">${t.extras[id]}</button>`).join('')}
         <a href="/wallpaper">${t.anotherKural}</a>
         ${document.fullscreenEnabled ? `<button type="button" data-full>${t.fullScreen}</button>` : ''}
         <a href="/kural/${number}" data-close>${t.close}</a>
       </div></section>`,
     ready() {
-      fitVerse();
+      const wall = main.querySelector('.wall');
+      const drawExtras = () => {
+        const chosen = chosenExtras();
+        wall.querySelector('.extras').innerHTML = extrasHtml(kural);
+        wall.classList.toggle('detailed', extras.some(e => chosen.includes(e.id)));
+        wall.querySelectorAll('[data-extra]').forEach(b => b.setAttribute('aria-pressed', chosen.includes(b.dataset.extra)));
+        fitWall();
+      };
+      drawExtras();
       showControls();
+      wall.querySelector('.controls').addEventListener('click', ({ target }) => {
+        const id = target.dataset.extra;
+        if (!id) return;
+        const chosen = chosenExtras();
+        localStorage.setItem('extras', extras.map(e => e.id).filter(e => (e === id) !== chosen.includes(e)).join(' '));
+        drawExtras();
+      });
       main.querySelector('.controls select').addEventListener('change', async ({ target }) => {
         localStorage.setItem('background', target.value);
         await show();

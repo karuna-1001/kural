@@ -6,7 +6,7 @@ const numbers = (res) => res.body.couplets.map(c => c.number);
 
 describe('search', () => {
   test('finds couplets by English text, ignoring case', async () => {
-    const res = await search({ q: 'ANCIENT GOD' });
+    const res = await search({ q: 'PRIMAL DEITY' });
     expect(res.status).toBe(200);
     expect(numbers(res)).toEqual([1]);
   });
@@ -23,7 +23,7 @@ describe('search', () => {
   });
 
   test('ignores spaces around the search text', async () => {
-    expect(numbers(await search({ q: '  ancient god  ' }))).toEqual([1]);
+    expect(numbers(await search({ q: '  primal deity  ' }))).toEqual([1]);
   });
 
   test.each(['((', '[a', 'a\\', '.*', '(a+)+$'])('treats %s as plain text', async (q) => {
@@ -64,11 +64,21 @@ describe('search', () => {
   });
 });
 
+describe('complete works', () => {
+  test.each([1, 675, 1330])('couplet %i has a commentary and both English texts', async (number) => {
+    const { body } = await request(app)
+      .get(`/api/couplets/${number}?translators=parimelazhagar,gupope,drewlazarus`);
+    expect(body.tamil_interpretations).toHaveLength(1);
+    expect(body.translations.en.map(w => w.translator_id).sort()).toEqual(['drewlazarus', 'gupope']);
+    for (const work of [...body.tamil_interpretations, ...body.translations.en]) expect(work.text).toBeTruthy();
+  });
+});
+
 describe('translator ids', () => {
   test('lists every translator with its id from the data files', async () => {
     const { translators } = (await request(app).get('/api/translators')).body;
     const ids = (lang) => translators[lang].map(t => t.id).sort();
-    expect(ids('en')).toEqual(['gupope', 'pssundaram']);
+    expect(ids('en')).toEqual(['drewlazarus', 'gupope', 'pssundaram']);
     expect(ids('hi')).toEqual(['chakravarti']);
     expect(ids('ta')).toEqual(['parimelazhagar', 'varadarasan']);
   });

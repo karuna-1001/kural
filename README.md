@@ -139,6 +139,7 @@ below. All interface text is in `web/messages/ta.json`.
 | `/wallpaper/{number}` | One kural filling the screen. `/wallpaper` picks one at random |
 
 The wallpaper backgrounds are drawn in `web/wallpapers.js` and coloured in `web/wallpaper.css`.
+Parimelazhagar's commentary and the 1886 English translations can be shown under the kural.
 
 ## API Endpoints
 
