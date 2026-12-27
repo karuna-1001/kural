@@ -422,6 +422,7 @@
 /* On a tall screen the lines wrap, so the letters can stay large */
 @container (max-aspect-ratio: 1/1) {
   .wall .verse { white-space: normal; font-size: calc(min(9.5cqw, 6cqh) * var(--fit, 1)); font-stretch: 85%; line-height: 1.4; }
+  .wall .verse span { text-wrap: balance; }
   .wall .verse span + span { padding: .35em 0 0; }
   .wall.wall .about { align-self: flex-start; }
   .wall.wall h1 { text-align: start; }
@@ -538,6 +539,32 @@
   [data-bg="valluvar"] .about { grid-area: 2 / 1; justify-self: start; margin-top: 3cqh; }
   [data-bg="valluvar"] h1 { text-align: start; }
   .art { grid-area: 3 / 1; justify-self: center; max-height: min(40cqh, 78cqw); }
+}
+
+/* On a phone the kural is as large as it can be, in the middle of the wall. src/preview/draw.js does
+   the same with these numbers */
+@container (max-aspect-ratio: 3/4) {
+  .wall.wall.wall:not(.decade) .verse { font-size: calc(min(12cqw, 7cqh) * var(--fit, 1)); }
+  .wall.wall.wall:not(.decade, .long, [data-bg="letters"]) { justify-content: center; }
+  .wall.wall.wall[data-bg="valluvar"]:not(.decade) .verse { font-size: calc(min(10.5cqw, 6.2cqh) * var(--fit, 1)); }
+  .detailed.detailed .extras { font-size: max(.8rem, calc(clamp(1rem, 4cqw, 1.7rem) * var(--fit, 1))); }
+  /* The art is under the text, and smaller */
+  .detailed .scene.scene :is(.towers, .grove, .bird-one, .lamps.one, .mangoes.one, .pair.one, .meadow, .bouquet) { height: min(18cqh, 60cqw); }
+  .detailed .scene.scene :is(.towers.two, .grove.two, .pair.two) { height: min(15cqh, 34cqw); }
+  .detailed .scene.scene .feathers { height: 26cqh; }
+  .detailed .scene.scene .orb { width: min(13cqh, 34cqw); bottom: 5cqh; }
+  .detailed .scene.scene .pond { height: 26cqh; }
+  .detailed .scene.scene .blooms { width: min(60cqw, 27cqh); }
+  .wall.detailed[data-alt] .scene.scene .blooms { left: -16cqw; bottom: -5cqh; width: min(84cqw, 38cqh); }
+  .wall.detailed[data-alt] .scene.scene .bouquet { right: -9cqw; bottom: -3cqh; height: min(24cqh, 66cqw); }
+  .wall.detailed[data-bg="pond"][data-alt] .scene.scene .sun { width: 14cqh; bottom: 5cqh; }
+  .detailed .scene.scene .k1 { height: 34cqh; bottom: -13cqh; }
+  .detailed .scene.scene :is(.birds, .k2, .mist-2) { display: none; }
+}
+/* A long one has room for the art below */
+@container (max-aspect-ratio: 3/5) {
+  .wall.wall.wall:not(.decade, .long, [data-bg="letters"], [data-bg="valluvar"]) { padding-bottom: 18cqh; }
+  .wall.wall.wall[data-bg="valluvar"]:not(.decade, .long) { padding-top: 12cqh; }
 }
 
 /* A chapter's ten kurals: two columns, or one on a tall screen */

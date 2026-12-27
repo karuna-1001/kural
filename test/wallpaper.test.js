@@ -91,3 +91,14 @@ test('the font has every letter of every explanation', () => {
     expect(explain(explanationOf(number, id), 500, 20).height).toBeGreaterThan(0);
   }
 });
+
+test('every kural can be laid out on a phone, a square and a screen', async () => {
+  const { drawSvg } = require('../src/preview/draw');
+  const { cardFor } = require('../src/preview/cards');
+  const { explanationOf } = require('../src/preview/explanations');
+  for (let number = 1; number <= 1330; number++) {
+    const { drawing } = await cardFor('kural', String(number)), explanation = explanationOf(number, 'parimelazhagar');
+    const [width, height] = [[1170, 2532], [1080, 1080], [1920, 1080]][number % 3];
+    expect(drawSvg({ ...drawing, explanation, width, height })).toContain('</svg>');
+  }
+}, 30000);

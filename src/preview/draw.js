@@ -9,14 +9,16 @@ const widths = require('./widths.json');
 const LINK = { width: 1200, height: 630 }; // of a shared link's picture
 // The picture being drawn, in units of which its shorter side has 630. drawSvg sets them and never
 // waits for anything, so two pictures cannot mix
-let WIDTH, HEIGHT, TALL, MARGIN, LABEL;
+let WIDTH, HEIGHT, TALL, PHONE, LONG, MARGIN, LABEL;
 function setPage(width, height, isLink) {
   const unit = Math.min(width, height) / 630;
   WIDTH = width / unit;
   HEIGHT = height / unit;
   TALL = height >= width;
+  PHONE = width / height <= 3 / 4; // these two as in wallpaper.css
+  LONG = width / height <= 3 / 5;
   MARGIN = WIDTH * 0.07; // 7cqw
-  LABEL = isLink ? 34 : 21; // a link's picture is seen small, so its label is larger
+  LABEL = isLink ? 34 : PHONE ? 23 : 21; // a link's picture is seen small, so its label is larger
 }
 const UNITS = 2000; // of widths.json, to the height of a letter
 const web = (name) => fs.readFileSync(path.join(__dirname, '../../web', name), 'utf8');
@@ -52,7 +54,8 @@ const parse = (text) => text
   });
 const wideRules = parse(css.replace(/^@container[^{]*\{[\s\S]*?^\}/gm, '').split('\n:is([data-grey')[0]);
 const tallRules = [...wideRules, ...parse(css.match(/^@container \(max-aspect-ratio: 1\/1\) \{([\s\S]*?)^\}/m)[1])];
-const rules = () => TALL ? tallRules : wideRules;
+const phoneRules = [...tallRules, ...parse(css.match(/^@container \(max-aspect-ratio: 3\/4\) \{([\s\S]*?)^\}/m)[1])];
+const rules = () => PHONE ? phoneRules : TALL ? tallRules : wideRules;
 
 // What the rules say about an element, given its classes and the wall's art and arrangement
 function styleOf(classes, { art, alt, explained }) {
@@ -188,19 +191,30 @@ function textAt(words, x, y, size, fill, rim) {
 // The size at which the words are no wider than the page
 const fitted = (words, size) => size * Math.min(1, (WIDTH - 2 * MARGIN) / widthOf(words, size));
 
-// On a tall picture the lines wrap, so the letters can stay large
+// On a tall picture the lines wrap, so the letters can stay large. The rows of a line are about as long
+// as each other, as text-wrap: balance makes them
 function wrap(lines, size) {
-  return lines.map(line => line.split(' ').reduce((rows, word) => {
+  const rowsOf = (line, width) => line.split(' ').reduce((rows, word) => {
     const longer = `${rows.at(-1)} ${word}`;
-    if (rows.length && widthOf(longer, size) <= WIDTH - 2 * MARGIN) rows[rows.length - 1] = longer;
+    if (rows.length && widthOf(longer, size) <= width) rows[rows.length - 1] = longer;
     else rows.push(word);
     return rows;
-  }, []));
+  }, []);
+  return lines.map(line => {
+    // Narrower, as long as that takes no more rows. The narrowest is tried first
+    const widest = WIDTH - 2 * MARGIN, usual = rowsOf(line, widest);
+    for (let part = 0.3; part < 1; part += 0.03) {
+      const rows = rowsOf(line, widest * part);
+      if (rows.length === usual.length) return rows;
+    }
+    return usual;
+  });
 }
 
 /* ---------- The explanation ---------- */
 
-const EXPLAINED = 20, LEADING = 1.5; // its letters, and its rows in letter heights
+const LEADING = 1.5; // its rows, in letter heights
+const explainedSize = () => PHONE ? 25 : 20;
 
 // Rows no wider than the column, each of words in one of two colours. As on the website, the words
 // that Parimelazhagar explains, which come before “ = ”, stand out
@@ -260,7 +274,7 @@ function explainedPoster(lines, label, layout, vars, explanation) {
   const top = HEIGHT * 0.03 + LABEL * 2.05, bottom = HEIGHT * 0.95;
   const column = TALL ? WIDTH - 2 * MARGIN : WIDTH * 0.38, x = TALL ? MARGIN : WIDTH - MARGIN - column;
   const labelHeight = label.length * LABEL * 1.5 + LABEL * 0.5;
-  let size = EXPLAINED, explained;
+  let size = explainedSize(), explained;
   do explained = explain(explanation, column, size); while (labelHeight + explained.height > (bottom - top) * (TALL ? 0.5 : 1) && (size *= 0.95) > 8);
   const text = labelHeight + explained.height, start = TALL ? bottom - text : (top + bottom - text) / 2;
   const room = TALL ? { width: WIDTH * 0.86, height: start - top - LABEL * 1.5 } : { width: x - MARGIN * 1.6, height: (bottom - top) * 0.92 };
@@ -302,18 +316,21 @@ function drawSvg({ title, lines, label, part, explanation, seed, art, tint, grey
   const gap = HEIGHT * { lotus: 0.08, valluvar: 0.05 }[look.art] || HEIGHT * 0.04;
   const clear = title ? HEIGHT * 0.03 + LABEL * 2.05 : 0; // where the title ends
   const across = Math.max(0, ...label.map(line => widthOf(line, fitted(line, LABEL))));
-  const highest = Math.max(clear, length(styleOf([], look)['padding-top'] ?? '9cqh'));
-  const column = TALL ? WIDTH - 2 * MARGIN : WIDTH * (centred ? 0.64 : look.art === 'valluvar' ? 0.46 : 0.58);
+  const valluvar = look.art === 'valluvar';
+  const highest = Math.max(clear, valluvar && LONG ? HEIGHT * 0.12 : length(styleOf([], look)['padding-top'] ?? '9cqh'));
+  const lowest = HEIGHT * (PHONE ? valluvar ? 0.7 : LONG ? 0.82 : 0.92 : explanation ? 0.92 : centred ? 0.8 : 0.6); // the art has the rest
+  const column = TALL ? WIDTH - 2 * MARGIN : WIDTH * (centred ? 0.64 : valluvar ? 0.46 : 0.58);
   // The explanation shrinks with the kural until there is room for both
   let explained, below = 0; // its height, with the space above it
   const explainAt = (scale) => {
     if (!explanation) return;
-    explained = explain(explanation, column, EXPLAINED * Math.max(0.6, scale));
+    explained = explain(explanation, column, explainedSize() * Math.max(PHONE ? 0.72 : 0.6, scale));
     below = explained.height + LABEL * 0.8;
   };
   if (TALL) {
-    const largest = Math.min(WIDTH * 0.095, HEIGHT * 0.06);
-    const room = HEIGHT * (explanation ? 0.92 : centred ? 0.8 : 0.6) - highest - gap - labelHeight; // the art has the rest
+    const largest = !PHONE ? Math.min(WIDTH * 0.095, HEIGHT * 0.06)
+      : valluvar ? Math.min(WIDTH * 0.105, HEIGHT * 0.062) : Math.min(WIDTH * 0.12, HEIGHT * 0.07);
+    const room = lowest - highest - gap - labelHeight;
     for (size = largest; ; size *= 0.95) {
       explainAt(size / largest);
       const wrapped = wrap(lines, size);
@@ -335,8 +352,9 @@ function drawSvg({ title, lines, label, part, explanation, seed, art, tint, grey
     }
     rows = lines.map((text, i) => ({ text, x: i * INDENT * size, y: i * 1.5 * size, i }));
   }
-  const top = centred ? Math.max(explanation ? highest : clear, (HEIGHT + clear - verseHeight - gap - labelHeight - below) / 2) : highest;
-  const start = centred && !(TALL && explanation) ? (WIDTH - block * size / 60) / 2 : MARGIN;
+  const total = verseHeight + gap + labelHeight + below;
+  const top = PHONE && !valluvar ? Math.max(highest, (highest + lowest - total) / 2) : centred ? Math.max(explanation ? highest : clear, (HEIGHT + clear - total) / 2) : highest;
+  const start = centred && !(TALL && explanation) && !PHONE ? (WIDTH - block * size / 60) / 2 : MARGIN;
   // The label stands on the side the flowers or Valluvar leave free
   const atEnd = ['lotus', 'valluvar'].includes(look.art) !== look.flip;
   const side = TALL ? MARGIN : centred ? (WIDTH - column) / 2 : atEnd ? WIDTH - MARGIN - column : MARGIN; // of the explanation
@@ -360,7 +378,7 @@ function drawSvg({ title, lines, label, part, explanation, seed, art, tint, grey
     ? `<radialGradient id="ground" gradientUnits="userSpaceOnUse" cx="${WIDTH / 2}" cy="${HEIGHT / 2}" r="${Math.hypot(WIDTH, HEIGHT) / 2}"><stop stop-color="${blend(wall, 92, '#fff')}"/><stop offset=".95" stop-color="${blend(wall, 80, shade)}"/></radialGradient>
        <rect width="100%" height="100%" fill="url(#ground)"/>`
     : `<rect width="100%" height="100%" fill="${wall}"/>`;
-  const scene = look.art === 'valluvar' ? placeValluvar(look, vars, top + verseHeight + (TALL ? gap + labelHeight + below : 0)) : placeArt(look, vars);
+  const scene = valluvar ? placeValluvar(look, vars, top + verseHeight + (TALL ? gap + labelHeight + below : 0)) : placeArt(look, vars);
   return document(`<style>${paintRules(vars)}</style>${ground}
     <g class="wall" data-bg="${look.art}"${look.alt ? ' data-alt=""' : ''}>${scene}</g>${title ? heading : ''}${words}`, width, height);
 }
