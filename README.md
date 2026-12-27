@@ -154,7 +154,8 @@ layout and e-ink greys. Parimelazhagar's commentary is under the kural until ano
 each meaning, and `web/commentary.js` leaves those quotes out; the API still gives his whole text.
 The 1886 English translations can be there too, or G.U. Pope's English verse in large letters with the Tamil kural under it.
 
-Every wallpaper has a QR code at its bottom left that opens its kural or chapter on the website. Beside it the kural is
+Every wallpaper has a QR code that opens its kural or chapter on the website: at the bottom left, or in the
+top right corner where there are ten kurals. Beside a kural's code the kural is
 small in its traditional spelling with a line that says so, or whole when only some of its words are large. The code holds only the
 address, with `?qr` at its end: who scans it first sees only the filled wallpaper, and the arrow in its corner brings
 the buttons. `web/qr.js` makes it without a library. With `?words=1-2` after a kural's address only its

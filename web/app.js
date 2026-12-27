@@ -392,8 +392,11 @@ function fitWall(wall) {
     if (parseFloat(getComputedStyle(wall).paddingTop) < end) wall.style.paddingTop = `${end}px`;
   };
   clearTitle();
-  // and ends above the code and the small kural
-  const base = wall.querySelector('.base'), small = base?.querySelector('.whole');
+  // and ends above the code and the small kural. With ten kurals the code is in the
+  // corner above them, and only their list has to start below it
+  const code = ten && wall.querySelector('.base');
+  if (ten) first.style.minHeight = code ? `${Math.max(0, code.offsetTop + code.offsetHeight - parseFloat(getComputedStyle(wall).paddingTop))}px` : '';
+  const base = !ten && wall.querySelector('.base'), small = base && base.querySelector('.whole');
   wall.style.paddingBottom = '';
   wall.style.setProperty('--foot', '0px');
   if (base) {
@@ -404,7 +407,7 @@ function fitWall(wall) {
     }
     const foot = wall.clientHeight - base.offsetTop + Math.min(20, wall.clientHeight * 0.02), usual = parseFloat(getComputedStyle(wall).paddingBottom);
     // On a long wall the art stands between the text and the base
-    const artBetween = wall.clientWidth / wall.clientHeight <= 0.6 && !ten && !['letters', 'valluvar'].includes(wall.dataset.bg);
+    const artBetween = wall.clientWidth / wall.clientHeight <= 0.6 && !['letters', 'valluvar'].includes(wall.dataset.bg);
     wall.style.paddingBottom = `${artBetween ? usual + foot : Math.max(usual, foot)}px`;
     wall.style.setProperty('--foot', `${foot}px`);
     wall.style.setProperty('--sink', `${Math.max(0, foot - usual)}px`);
@@ -418,8 +421,11 @@ function fitWall(wall) {
   };
   // On a tall wall Valluvar sits under the words, which make room for him
   const crowded = () => art && !ten && wall.clientHeight > wall.clientWidth && art.clientHeight < wall.clientHeight * 0.22;
-  let size = 1;
-  for (; size > 0.5; size -= 0.05) {
+  wall.style.setProperty('--spread', '0px');
+  const name = ten && first.querySelector('h1');
+  if (name) name.style.fontSize = '';
+  let size = ten ? 1.2 : 1; // ten kurals are as large as there is room for
+  for (; size > 0.5; size -= ten ? 0.02 : 0.05) {
     wall.style.setProperty('--fit', size);
     fitVerse(wall);
     if (first.offsetTop >= top && last.offsetTop + last.offsetHeight <= bottom && !tooWide() && !(size > 0.7 && crowded())) break;
@@ -430,6 +436,14 @@ function fitWall(wall) {
     clearTitle();
     wall.style.setProperty('--fit', ten ? 0.6 : 0.8);
     fitVerse(wall);
+  }
+  // The longest line sets the size of ten kurals, so the height left over goes between them
+  else if (ten) {
+    // A name of one long word, as of chapter 109, cannot wrap, so it is smaller where it would touch the code
+    const room = first.clientWidth - parseFloat(getComputedStyle(first).paddingRight), wide = Math.max(name.scrollWidth, name.offsetWidth);
+    if (wide > room) name.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(name).fontSize) * room / wide)}px`;
+    const rows = Math.round(ten.children.length / (wall.clientWidth > wall.clientHeight ? 2 : 1)), left = bottom - last.offsetTop - last.offsetHeight + first.offsetTop - top;
+    wall.style.setProperty('--spread', `${Math.min(left / rows, parseFloat(getComputedStyle(ten).fontSize) * 0.9)}px`);
   }
   art?.classList.toggle('tiny', art.clientHeight < 120);
   if (art) art.style.visibility = art.clientHeight < 60 ? 'hidden' : ''; // only a smudge
@@ -605,6 +619,7 @@ function wallHtml(subject, { art, tint, flip, alt, layout, font }) {
   const lead = chosen ? (subject.part.which === 'e' ? 'en' : 'ta') : subject.kural?.translations ? chosenLead() : 'ta', words = texts[lead];
   const small = smallHtml(subject, chosen, lead);
   if (small || chosenQr()) flip = ['lotus', 'valluvar'].includes(art); // the art stands at the right, clear of the code
+  const base = small || chosenQr() ? `<div class="base">${qrHtml(subject)}${small ? `<div class="whole">${small}</div>` : ''}</div>` : '';
   let className = 'wall', content, title;
   if (subject.kural) {
     const added = chosen ? '' : extrasHtml(kural);
@@ -623,7 +638,7 @@ function wallHtml(subject, { art, tint, flip, alt, layout, font }) {
       <ol class="couplets" lang="ta">${kurals.map(k => `<li><b>${k.number}</b><p>${verse(linesOf(k))}</p></li>`).join('')}</ol>`;
   }
   return `<div class="${className}" lang="${lead}" data-bg="${art}" data-tint="${tint}"${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${font}" data-shadow="${chosenShadow()}">
-    <p class="title"${subject.kural ? ' role="heading" aria-level="1"' : ''}>${title}</p>${small || chosenQr() ? `<div class="base">${qrHtml(subject)}${small ? `<div class="whole">${small}</div>` : ''}</div>` : ''}<div class="scene">${wallpapers.find(w => w.id === art).draw(subject.kural ? kural.number : TOTAL + chapter.number)}</div>${content}</div>`;
+    <p class="title"${subject.kural ? ' role="heading" aria-level="1"' : ''}>${title}</p>${base}<div class="scene">${wallpapers.find(w => w.id === art).draw(subject.kural ? kural.number : TOTAL + chapter.number)}</div>${content}</div>`;
 }
 
 // subject: { kurals: the chapter's ten, kural: the one to show, or none for all ten }
