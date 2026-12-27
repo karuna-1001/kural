@@ -85,6 +85,7 @@ describe('shared links', () => {
     const { qrOf } = new Function(`${source}; return { qrOf };`)();
     const hash = (text) => require('crypto').createHash('sha256').update(qrOf(text).map(row => row.map(Number).join('')).join('\n')).digest('hex').slice(0, 16);
     expect(qrOf('https://kural-psi.vercel.app/kural/391')).toHaveLength(29);
+    expect(qrOf('https://kural-psi.vercel.app/kural/1330?qr')).toHaveLength(29); // the key makes the code no denser
     expect(hash('https://kural-psi.vercel.app/kural/391')).toBe('4738a23267844656');
     expect(hash('https://kural-psi.vercel.app/kural/1330?words=t1-7')).toBe('5ecbacdb4e4d69dd');
     expect(() => qrOf('x'.repeat(107))).toThrow('too long');

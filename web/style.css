@@ -196,6 +196,7 @@ body:has(.stage .partial) .meanings { display: none; }
 .filled .stage { height: 100%; }
 .filled .idle { cursor: none; }
 .filled .idle .controls:not(:focus-within, :has([open])) { opacity: 0; }
+.filled .idle.bare .controls:not(:focus-within) { opacity: .6; } /* the only way back stays in sight */
 
 .view:not([data-grey="colour"]) .controls { --wall: #fff; --field: #000; --parting: #000; background: #fff; transition: none; }
 .view.bare:not([data-grey="colour"]) .controls [data-bar] { background: #fff; box-shadow: 0 0 0 1px #000; }

@@ -155,7 +155,8 @@ layout and e-ink greys. Parimelazhagar's commentary is under the kural until ano
 the 1886 English translations can be there too, or G.U. Pope's English verse in large letters with the Tamil kural under it.
 
 Every wallpaper has a QR code in its bottom right corner that opens its kural or chapter on the website. It holds only the
-address, and `web/qr.js` makes it without a library. With `?words=1-2` after a kural's address only its
+address, with `?qr` at its end: who scans it first sees only the filled wallpaper, and the arrow in its corner brings
+the buttons. `web/qr.js` makes it without a library. With `?words=1-2` after a kural's address only its
 first two words are large, and the whole kural is small at the bottom; `t` before the numbers counts
 in the traditional spelling and `e` in Pope's English.
 

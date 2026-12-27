@@ -476,12 +476,12 @@ function pressWord(part, number, which) {
   return part.from === part.to ? null : { ...part, from: number, to: number };
 }
 
-// The code that opens this kural or chapter on the website
+// The code that opens this kural or chapter on the website. ?qr tells the page that it was scanned
 const chosenQr = () => localStorage.getItem('qr') !== '';
 const addressOf = ({ kural, kurals, part }) => `${location.origin}/${kural ? `kural/${kural.number}` : `adhikaram/${kurals[0].chapter.number}`}${partQuery(part)}`;
 function qrHtml(subject) {
   if (!chosenQr()) return '';
-  const { size, content } = qrPicture(addressOf(subject));
+  const { size, content } = qrPicture(addressOf(subject) + (subject.part ? '&qr' : '?qr'));
   return `<svg class="qr" viewBox="0 0 ${size} ${size}" role="img" aria-label="${t.qr}">${content}</svg>`;
 }
 
@@ -520,7 +520,16 @@ const hasMeaning = () => chosenExtras().some(Boolean);
 const fullButton = () => document.fullscreenElement ? iconButton('window', t.leaveFullScreen, 'data-full') : iconButton('full', t.fullScreen, 'data-full');
 
 // The bar with the buttons can be hidden. This one button stays, to bring it back
-const barHidden = () => localStorage.getItem('bar') === 'hidden';
+const barHidden = () => (sessionStorage.getItem('bar') || localStorage.getItem('bar')) === 'hidden';
+// Who scanned a code first sees only the wallpaper. This is not kept for their next visit
+function welcomeScan() {
+  const { pathname, searchParams } = new URL(location.href);
+  if (!searchParams.has('qr')) return;
+  searchParams.delete('qr');
+  sessionStorage.setItem('bar', 'hidden');
+  const query = String(searchParams);
+  history.replaceState(null, '', pathname.replace(/^\/kural\//, '/wallpaper/').replace(/^\/adhikaram\//, '/wallpaper/adhikaram/') + (query && `?${query}`));
+}
 const barButton = () => iconButton(barHidden() ? 'show' : 'hide', barHidden() ? t.showBar : t.hideBar, `data-bar aria-expanded="${!barHidden()}"`);
 
 // A setting is a list between two buttons that go to the choice before or after
@@ -728,6 +737,7 @@ function wireView(subject) {
     const button = target.closest('[data-bar]');
     if (!button) return;
     localStorage.setItem('bar', barHidden() ? 'shown' : 'hidden');
+    sessionStorage.removeItem('bar');
     view.classList.toggle('bare', barHidden());
     view.querySelector('.settings').open = false;
     button.outerHTML = barButton();
@@ -1116,5 +1126,6 @@ t = texts[language];
 wakeApi();
 drawFrame();
 offerInstall();
+welcomeScan();
 await show();
 if ('serviceWorker' in navigator) keepWeek().catch(console.error);

@@ -74,7 +74,7 @@ router.get('/', limiter, validate, async (req, res) => {
     if (problem) return res.status(400).json({ success: false, error: problem });
   } else if (explanation !== 'none') drawing.explanation = explanationOf(number, explanation);
   const site = process.env.SITE_URL ? new URL(process.env.SITE_URL).origin : `${req.protocol}://${req.get('host')}`;
-  if (qr !== 'none') drawing.link = `${site}/kural/${number}${words ? `?words=${words}` : ''}`;
+  if (qr !== 'none') drawing.link = `${site}/kural/${number}?${words ? `words=${words}&` : ''}qr`; // see welcomeScan in web/app.js
   const png = await pictureOf({ ...drawing, width, height, art: background || (layout && 'letters'), layout, ...(colour === 'grey' ? { grey: true } : { tint: colour }) });
   res.set('Cache-Control', kural === 'random' ? 'no-store' : `public, max-age=${kural === 'today' ? DAY - now % DAY : 7 * DAY}`);
   res.set('Content-Disposition', `${download ? 'attachment' : 'inline'}; filename="kural-${number}-${width}x${height}${colour ? `-${colour}` : ''}.png"`);
