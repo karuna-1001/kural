@@ -147,7 +147,7 @@ The wallpaper art is drawn in `web/wallpapers.js`; its colour sets and places ar
 `web/wallpaper.css`. Each kural's number picks one of 640 mixes of art, colours and place, so a
 kural looks the same to everyone. The palette button gives another background, colours, lettering
 layout and typeface, and sets those four to “any” in the settings.
-The buttons on the wallpaper are in three groups. At the left they fill the window or screen. In the
+The buttons on the wallpaper are in a bar of three groups, which the arrow at its left hides and brings back. At the left they fill the window or screen. In the
 middle, round the number, they go to the kural before, the one after or a random one. At the right
 they show the whole chapter, the meaning and the QR code or not, give a new look, share, and open
 the settings, which choose the words to set large, the background, colours, typeface, text shadow, lettering

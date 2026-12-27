@@ -98,6 +98,8 @@
   "next": "next",
   "shadow": "Text shadow",
   "shadows": { "none": "None", "soft": "Soft", "solid": "Solid", "glow": "Glow" },
+  "hideBar": "Hide the buttons",
+  "showBar": "Show the buttons",
   "shrink": "Shrink",
   "fullScreen": "Full screen",
   "leaveFullScreen": "Leave full screen",

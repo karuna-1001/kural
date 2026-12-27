@@ -24,8 +24,9 @@
 /* The number, at the top in the middle. On the page it is below the buttons, which have one row or two */
 .title { position: absolute; z-index: 1; top: 3cqh; left: 50%; translate: -50%; margin: 0; text-align: center; white-space: nowrap; font: 700 clamp(1.1rem, 2cqw, 2rem)/1.4 var(--kural); color: var(--label, var(--field)); }
 .title span { display: block; font-size: .7em; font-weight: 500; }
-.view > .stage .title { top: 3.4rem; }
-.view.narrow > .stage .title { top: 6.1rem; }
+.view > .stage .title { top: 3.9rem; }
+.view.narrow > .stage .title { top: 6.75rem; }
+.view.bare > .stage .title { top: .9rem; }
 .wall h1 .part { font-size: .85em; font-weight: 400; }
 
 /* The colour sets. --wall is the ground, --first and --second a darker and a lighter shade for the

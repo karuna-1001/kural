@@ -370,10 +370,11 @@ function extrasHtml(kural) {
 }
 
 // The set in the middle has a row of its own where it does not fit between the other two groups
+const BUTTON = 44;
 function arrangeButtons(wall) {
   const view = wall.parentElement.parentElement;
   if (!view.matches('.view')) return; // a picture being made
-  const sides = [...view.querySelectorAll('.group')].map(group => group.offsetWidth);
+  const sides = [...view.querySelectorAll('.group')].map((group, i) => group.offsetWidth + (i ? 0 : BUTTON)); // the button that hides them is at the left
   view.classList.toggle('narrow', view.clientWidth < view.querySelector('.middle').offsetWidth + 2 * Math.max(...sides) + 32);
 }
 
@@ -498,6 +499,8 @@ const icons = {
   gear: icon(`<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a =>
     `<path stroke-width="3.5" d="M12 4.5v-2" transform="rotate(${a} 12 12)"/>`).join('')}`),
   fill: icon('<path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/>'),
+  hide: icon('<path d="M4 4h16M6 16l6-6 6 6"/>'),
+  show: icon('<path d="M4 4h16M6 10l6 6 6-6"/>'),
   shrink: icon('<path d="M10 5v5H5M14 19v-5h5M10 10L4 4M14 14l6 6"/>'),
   full: icon('<path d="M3 4h18v13H3zM8 21h8"/>'),
   window: icon('<path d="M3 4h18v13H3zM8 21h8M9.5 8l5 5M14.5 8l-5 5"/>'),
@@ -515,6 +518,10 @@ const hasMeaning = () => chosenExtras().some(Boolean);
 
 // Shows whether a click goes to the full screen or back to the window
 const fullButton = () => document.fullscreenElement ? iconButton('window', t.leaveFullScreen, 'data-full') : iconButton('full', t.fullScreen, 'data-full');
+
+// The bar with the buttons can be hidden. This one button stays, to bring it back
+const barHidden = () => localStorage.getItem('bar') === 'hidden';
+const barButton = () => iconButton(barHidden() ? 'show' : 'hide', barHidden() ? t.showBar : t.hideBar, `data-bar aria-expanded="${!barHidden()}"`);
 
 // A setting is a list between two buttons that go to the choice before or after
 function pickerHtml(name, label, names, options, chosen, className = '') {
@@ -580,9 +587,10 @@ function viewHtml(subject, filled) {
   const last = kural ? TOTAL : TOTAL / PER_CHAPTER;
   const page = kural ? '/kural' : '/adhikaram', filledPage = kural ? '/wallpaper' : '/wallpaper/adhikaram';
   const base = filled ? filledPage : page, look = lookFor(seedOf(subject));
-  return `<section class="view" data-grey="${chosenGrey()}">
+  return `<section class="view${barHidden() ? ' bare' : ''}" data-grey="${chosenGrey()}">
     <div class="stage">${wallHtml(subject, look)}</div>
     <div class="controls" data-tint="${look.tint}">
+      ${barButton()}
       <div class="group">
         ${filled ? iconLink('shrink', `${page}/${number}${partQuery(subject.part)}`, t.shrink, true, 'data-close') : iconLink('fill', `${filledPage}/${number}${partQuery(subject.part)}`, t.fillScreen, true, 'data-open')}
         ${document.fullscreenEnabled ? fullButton() : ''}
@@ -716,6 +724,16 @@ function wireView(subject) {
     redraw();
   };
   view.querySelectorAll('[data-shuffle]').forEach(button => button.addEventListener('click', shuffle));
+  view.querySelector('.controls').addEventListener('click', ({ target }) => {
+    const button = target.closest('[data-bar]');
+    if (!button) return;
+    localStorage.setItem('bar', barHidden() ? 'shown' : 'hidden');
+    view.classList.toggle('bare', barHidden());
+    view.querySelector('.settings').open = false;
+    button.outerHTML = barButton();
+    view.querySelector('[data-bar]').focus();
+    fitWall(stage.firstElementChild); // the title moves up or down
+  });
   view.querySelector('[data-share]').addEventListener('click', () => openShare(subject, look));
   view.querySelector('[data-full]')?.addEventListener('click', async () => {
     if (document.fullscreenElement) return document.exitFullscreen();
