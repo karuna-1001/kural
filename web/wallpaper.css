@@ -101,7 +101,7 @@
    height in --foot. The code is always dark on light, or scanners would miss it */
 .base { position: absolute; z-index: 2; left: max(.75rem, 3.5cqmin); bottom: max(.75rem, 3.5cqmin); display: flex; align-items: center; gap: max(.8rem, 2.4cqmin); }
 [data-bg="valluvar"] .base { bottom: calc(var(--edge) * 2 + 1.5cqmin); }
-.qr { flex: none; width: max(4.5rem, 14cqmin); --tile: var(--wall); --ink: var(--first); }
+.qr { flex: none; position: relative; z-index: 1; width: max(4.5rem, 14cqmin); --tile: var(--wall); --ink: var(--first); }
 .long .base { display: none; }
 :is([data-tint="kumkum"], [data-tint="night"]) .qr { --tile: var(--second); --ink: var(--wall); }
 [data-grey]:not([data-grey="colour"]) .qr { --tile: #fff; --ink: #000; }

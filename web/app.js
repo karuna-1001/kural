@@ -368,15 +368,6 @@ function extrasHtml(kural) {
   }).join('');
 }
 
-// The set in the middle has a row of its own where it does not fit between the other two groups
-const BUTTON = 44;
-function arrangeButtons(wall) {
-  const view = wall.parentElement.parentElement;
-  if (!view.matches('.view')) return; // a picture being made
-  const sides = [...view.querySelectorAll('.group')].map((group, i) => group.offsetWidth + (i ? 0 : BUTTON)); // the button that hides them is at the left
-  view.classList.toggle('narrow', view.clientWidth < view.querySelector('.middle').offsetWidth + 2 * Math.max(...sides) + 32);
-}
-
 // Shrinks the wallpaper's text until all of it fits inside the padding. If it would get too
 // small to read, as on a phone held sideways, the text scrolls instead
 function fitWall(wall) {
@@ -384,7 +375,6 @@ function fitWall(wall) {
   const first = wall.querySelector('.scene').nextElementSibling, last = wall.lastElementChild;
   wall.classList.remove('long');
   const title = wall.querySelector('.title');
-  arrangeButtons(wall);
   // The text starts below the title, which on the page is level with the buttons or below them
   const clearTitle = () => {
     wall.style.paddingTop = '';
@@ -540,8 +530,9 @@ const iconLink = (name, href, label, enabled = true, extra = '') => enabled
 const iconButton = (name, label, data) =>
   `<button type="button" class="icon" title="${label}" aria-label="${label}" ${data}>${icons[name]}</button>`;
 
-// On or off
-const iconToggle = (name, label, on) => iconButton(name, label, `data-toggle="${name}" aria-pressed="${on}"`);
+// At the top of the settings, with its name
+const tile = (name, label, data) => `<button type="button" class="tile" ${data}>${icons[name]}<span>${label}</span></button>`;
+const tileToggle = (name, label, on) => tile(name, label, `data-toggle="${name}" aria-pressed="${on}"`); // on or off
 const hasMeaning = () => chosenExtras().some(Boolean);
 
 // It is disabled, not taken away, where there is no explanation, so that the other buttons stay in place:
@@ -556,7 +547,7 @@ function showMeaningToggle() {
 // Shows whether a click goes to the full screen or back to the window
 const fullButton = () => document.fullscreenElement ? iconButton('window', t.leaveFullScreen, 'data-full') : iconButton('full', t.fullScreen, 'data-full');
 
-// The bar with the buttons can be hidden. This one button stays, to bring it back
+// Where the wallpaper fills the window the bar with the buttons can be hidden. This one button stays, to bring it back
 const barHidden = () => (sessionStorage.getItem('bar') || localStorage.getItem('bar')) === 'hidden';
 // Who scanned a code first sees only the wallpaper. This is not kept for their next visit
 function welcomeScan() {
@@ -582,7 +573,12 @@ function settingsHtml(subject) {
   const tick = (name, value, label, checked) =>
     `<label><input type="checkbox" name="${name}" value="${value}"${checked ? ' checked' : ''}><span>${label}</span></label>`;
   return `<details class="settings"><summary class="icon" title="${t.settings}" aria-label="${t.settings}">${icons.gear}</summary><form>
-    <button type="button" class="any" data-shuffle>${icons.shuffle}${t.newLook}</button>
+    <div class="tiles">
+      ${tileToggle('ten', t.adhikaram, ten)}
+      ${tileToggle('meaning', t.explanation, false)}
+      ${tileToggle('qr', t.qr, chosenQr())}
+      ${tile('shuffle', t.newLook, 'data-shuffle')}
+    </div>
     ${ten ? '' : `<fieldset class="words">${wordsHtml(subject)}</fieldset>`}
     ${ten ? '' : `<div class="with-api">${pickerHtml('lead', t.lead, t.leads, leads, chosenLead())}</div>`}
     ${pickerHtml('background', t.background, t.backgrounds, ['random', ...wallpapers.map(w => w.id)], chosenArt() || 'random')}
@@ -637,26 +633,20 @@ function viewHtml(subject, filled) {
   const last = kural ? TOTAL : TOTAL / PER_CHAPTER;
   const page = kural ? '/kural' : '/adhikaram', filledPage = kural ? '/wallpaper' : '/wallpaper/adhikaram';
   const base = filled ? filledPage : page, look = lookFor(seedOf(subject));
-  return `<section class="view${barHidden() ? ' bare' : ''}" data-grey="${chosenGrey()}">
+  return `<section class="view${filled && barHidden() ? ' bare' : ''}" data-grey="${chosenGrey()}">
     <div class="stage">${wallHtml(subject, look)}</div>
     <div class="controls" data-tint="${look.tint}">
-      ${barButton()}
+      ${filled ? barButton() : ''}
       <div class="group">
-        ${filled ? iconLink('shrink', `${page}/${number}${partQuery(subject.part)}`, t.shrink, true, 'data-close') : iconLink('fill', `${filledPage}/${number}${partQuery(subject.part)}`, t.fillScreen, true, 'data-open')}
-        ${document.fullscreenEnabled ? fullButton() : ''}
-      </div>
-      <div class="middle">
         ${iconLink('prev', `${base}/${number - 1}`, kural ? t.previousKural : t.previousAdhikaram, number > 1, 'rel="prev"')}
         <b>${number}</b>
         ${iconLink('next', `${base}/${number + 1}`, kural ? t.nextKural : t.nextAdhikaram, number < last, 'rel="next"')}
-        ${iconLink('random', `${base}/${Math.floor(Math.random() * last) + 1}`, kural ? t.anotherKural : t.anotherAdhikaram)}
       </div>
       <div class="group">
-        ${iconToggle('ten', t.adhikaram, !kural)}
-        ${iconToggle('meaning', t.explanation, false)}
-        ${iconToggle('qr', t.qr, chosenQr())}
-        ${iconButton('shuffle', t.newLook, 'data-shuffle')}
+        ${iconLink('random', `${base}/${Math.floor(Math.random() * last) + 1}`, kural ? t.anotherKural : t.anotherAdhikaram)}
         ${iconButton('share', t.shareOrSave, 'data-share')}
+        ${filled && document.fullscreenEnabled ? fullButton() : ''}
+        ${filled ? iconLink('shrink', `${page}/${number}${partQuery(subject.part)}`, t.shrink, true, 'data-close') : iconLink('fill', `${filledPage}/${number}${partQuery(subject.part)}`, t.fillScreen, true, 'data-open')}
         ${settingsHtml(subject)}
       </div>
     </div></section>`;
@@ -740,7 +730,7 @@ function wireView(subject) {
     ten() {
       const number = kural ? kurals[0].chapter.number : (kurals.find(k => k.number === lastKural) || kurals[0]).number;
       const filled = document.body.classList.contains('filled');
-      go(`${filled ? '/wallpaper' : ''}${kural ? '/adhikaram' : filled ? '' : '/kural'}/${number}`).then(() => main.querySelector('[data-toggle="ten"]')?.focus({ preventScroll: true }));
+      go(`${filled ? '/wallpaper' : ''}${kural ? '/adhikaram' : filled ? '' : '/kural'}/${number}`).then(() => main.querySelector('.settings summary')?.focus({ preventScroll: true }));
     },
     qr() {
       localStorage.setItem('qr', chosenQr() ? '' : 'on');
@@ -791,8 +781,6 @@ function wireView(subject) {
   view.querySelector('[data-full]')?.addEventListener('click', async () => {
     if (document.fullscreenElement) return document.exitFullscreen();
     await document.documentElement.requestFullscreen().catch(() => {});
-    const fillLink = view.querySelector('[data-open]');
-    if (!document.body.classList.contains('filled')) go(fillLink.href);
   });
 }
 

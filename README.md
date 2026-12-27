@@ -145,12 +145,11 @@ The header has a theme for the website: as the device is, light, dark, palm leaf
 
 The wallpaper art is drawn in `web/wallpapers.js`; its colour sets and places are in
 `web/wallpaper.css`. Each kural's number picks its mix of art, colours and place, so a
-kural looks the same to everyone. The pulli kolam is worked out from that number too, so each kural has its own. The palette button gives another background, colours, lettering
-layout and typeface, and sets those four to “any” in the settings.
-The buttons on the wallpaper are in a bar of three groups, which the arrow at its left hides and brings back. At the left they fill the window or screen. In the
-middle, round the number, they go to the kural before, the one after or a random one. At the right
-they show the whole chapter, the meaning and the QR code or not, give a new look, share, and open
-the settings, which choose the words to set large, the background, colours, typeface, text shadow, lettering
+kural looks the same to everyone. The pulli kolam is worked out from that number too, so each kural has its own. The buttons on the wallpaper are in a bar over it: the kural before and after
+at the left, and at the right a random kural, sharing, filling the window and the settings. Where it fills the window, two
+more use the whole screen and hide the bar. At the top of the settings four named buttons show the whole chapter, the
+meaning and the QR code or not, and give a new look: another background, colours, lettering layout and typeface. Below them
+are lists to choose the words to set large, the background, colours, typeface, text shadow, lettering
 layout and e-ink greys. Parimelazhagar's commentary is under the kural until another choice is made. It quotes the kural before
 each meaning, and `web/commentary.js` leaves those quotes out; the API still gives his whole text.
 The 1886 English translations can be there too, or G.U. Pope's English verse in large letters with the Tamil kural under it.

@@ -96,35 +96,32 @@ span.icon { opacity: .3; cursor: default; }
   display: flex; min-height: 3.5rem; padding: .35rem .4rem; background: color-mix(in srgb, var(--wall) 88%, transparent); border-bottom: 1px solid var(--parting); color: var(--field);
   transition: opacity .4s;
 }
-.group + .middle + .group { margin-inline-start: auto; }
-.group, .group > span { display: flex; }
-/* The arrows with only the number between them. The wallpaper has its own title below */
-.middle { position: absolute; left: 50%; translate: -50%; display: flex; align-items: center; padding-inline: .6rem; border-inline: 1px solid var(--parting); }
-.middle b { min-width: 2.6em; text-align: center; font: 700 1.15rem/1 var(--kural); font-variant-numeric: tabular-nums; }
-.narrow .controls { min-height: 6.35rem; }
-.narrow .middle { top: 3.45rem; border: 0; }
-.narrow .controls::before { content: ""; position: absolute; inset: 3.3rem .75rem auto; height: 1px; background: var(--parting); }
-.narrow:not(.bare) .controls > [data-bar] { position: absolute; left: .4rem; top: 3.45rem; }
+.group { display: flex; align-items: center; min-width: 0; }
+.group + .group { margin-inline-start: auto; }
+.group b { min-width: 2.6em; text-align: center; font: 700 1.15rem/1 var(--kural); font-variant-numeric: tabular-nums; }
+.controls [data-bar] + .group { margin-inline-start: .3rem; padding-inline-start: .3rem; border-inline-start: 1px solid var(--parting); }
 /* Hidden, but for the button that brings it back */
 .view.bare .controls { right: auto; min-height: 0; background: none; border: 0; }
-.bare .controls::before, .bare :is(.group, .middle) { display: none; }
+.bare .group { display: none; }
 .bare .controls [data-bar] { background: color-mix(in srgb, var(--wall) 70%, transparent); }
 .controls .icon { background: none; color: var(--field); }
 .controls .icon { border-radius: 6px; }
-/* A toggle that is on has a line under it */
-.controls [aria-pressed="true"]::after { content: ""; position: absolute; inset: auto .6rem .25rem; height: 3px; border-radius: 2px; background: currentColor; }
 .controls .icon:is(a, button, summary):hover, .controls .settings[open] > .icon { background: color-mix(in srgb, var(--field) 22%, var(--wall)); }
 .controls span.icon { opacity: 1; }
-.controls :is(span.icon, .icon:disabled) svg { opacity: .35; }
-.controls .icon:disabled { background: none; cursor: default; }
+.controls span.icon svg { opacity: .35; }
 
 /* Settings. Each is a list between two buttons */
 .settings form {
   position: absolute; z-index: 5; right: 0; top: calc(100% + .25rem); width: min(22rem, 100%); max-height: calc(100svh - 9rem); overflow-y: auto;
   padding: .75rem 1rem 1rem; background: var(--ground); color: var(--ink); border-radius: 8px; box-shadow: 0 0 0 1px var(--line), 0 .5rem 2rem rgb(0 0 0 / .25);
 }
-.any { display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; min-height: 2.75rem; margin-bottom: .6rem; background: var(--turmeric); color: #18211d; border: 0; border-radius: 6px; font-weight: 600; }
-.any svg { width: 1.4rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
+/* Four large buttons with their names. One that is on is filled */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; margin-bottom: .8rem; }
+.tile { display: grid; justify-items: center; align-content: start; gap: .25rem; min-height: 4.2rem; padding: .55rem .15rem .4rem; font-size: .8rem; line-height: 1.25; background: none; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.tile svg { width: 1.4rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.tile:hover { background: var(--hover); }
+.tile[aria-pressed="true"] { background: light-dark(#1d6142, #7fcfa5); border-color: transparent; color: light-dark(#fff, #18211d); }
+.tile:disabled { opacity: .4; background: none; cursor: default; }
 .picker { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; margin-bottom: .45rem; }
 .picker label { grid-column: 1 / -1; font-weight: 600; font-size: .92rem; }
 .picker select {
@@ -268,6 +265,9 @@ mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-
   .picker label { grid-column: auto; padding-right: .4rem; font-size: .85rem; line-height: 1.35; }
   .picker select { padding: 0 .3rem; font-size: .95rem; }
   .controls .settings .picker .icon { width: 2.5rem; }
+  .filled .controls { padding-inline: .2rem; } /* it has two more buttons */
+  .filled .controls > .group > *, .filled .controls > [data-bar] { flex: 0 1 2.75rem; min-width: 2rem; }
+  .filled .controls summary.icon { width: 100%; }
   .actions { flex: 1 1 100%; }
   .actions button { flex: 1 1 auto; padding-inline: .5rem; }
   .top { padding-inline: 1rem; column-gap: .6rem; }
