@@ -659,3 +659,6 @@
   :is(.orb, .birds, .k2, .knot) { display: none; }
   .pond { height: min(22cqh, 48cqw); }
 }
+
+/* In a saved picture the number and the names are smaller beside the kural than on the page */
+.shot .title, .shot .wall h1 { font-size: clamp(.95rem, 1.6cqw, 1.6rem); }

@@ -10,13 +10,13 @@ const LINK = { width: 1200, height: 630 }; // of a shared link's picture
 // The picture being drawn, in units of which its shorter side has 630. drawSvg sets them and never
 // waits for anything, so two pictures cannot mix
 let WIDTH, HEIGHT, TALL, MARGIN, LABEL;
-function setPage(width, height) {
+function setPage(width, height, isLink) {
   const unit = Math.min(width, height) / 630;
   WIDTH = width / unit;
   HEIGHT = height / unit;
   TALL = height >= width;
   MARGIN = WIDTH * 0.07; // 7cqw
-  LABEL = TALL ? 28 : 34;
+  LABEL = isLink ? 34 : 21; // a link's picture is seen small, so its label is larger
 }
 const UNITS = 2000; // of widths.json, to the height of a letter
 const web = (name) => fs.readFileSync(path.join(__dirname, '../../web', name), 'utf8');
@@ -47,7 +47,7 @@ const parse = (text) => text
     const values = body.split(/;(?![^(]*\))/).map(d => d.match(/^\s*([\w-]+)\s*:\s*([\s\S]+?)\s*$/)).filter(Boolean)
       .map(([, name, value]) => [name, value]);
     return splitSelectors(selectors)
-      .filter(s => !/::|:not|detailed|decade|long|tiny|data-(grey|font|paal|flip)/.test(s))
+      .filter(s => !/::|:not|decade|long|tiny|data-(grey|font|paal|flip)/.test(s))
       .map(selector => ({ selector, values, weight: (selector.match(/[.[]/g) || []).length }));
   });
 const wideRules = parse(css.replace(/^@container[^{]*\{[\s\S]*?^\}/gm, '').split('\n:is([data-grey')[0]);
@@ -55,9 +55,9 @@ const tallRules = [...wideRules, ...parse(css.match(/^@container \(max-aspect-ra
 const rules = () => TALL ? tallRules : wideRules;
 
 // What the rules say about an element, given its classes and the wall's art and arrangement
-function styleOf(classes, { art, alt }) {
+function styleOf(classes, { art, alt, explained }) {
   const onWall = (part) => part.replace(/\.(wall|scene|stage)/g, '')
-    .replace(`[data-bg="${art}"]`, '').replace('[data-alt]', alt ? '' : '!') === '';
+    .replace(`[data-bg="${art}"]`, '').replace('[data-alt]', alt ? '' : '!').replace('.detailed', explained ? '' : '!') === '';
   const fits = ({ selector }) => {
     const parts = selector.split(/\s*>\s*|\s+/);
     const last = parts.pop();
@@ -170,6 +170,9 @@ const lettersOf = (words) => Array.from(letters.segment(words.normalize('NFC')),
   if (!(segment in widths)) throw new Error(`No width for “${segment}” in “${words}”`);
   return segment;
 });
+// A pulli that does not follow a consonant is a typing error of the source, which fonts show as a dotted
+// circle or not at all. Only the picture leaves it out
+const withoutStrays = (words) => words.normalize('NFC').replace(/([அ-ஔா-ௌ])்/g, '$1').replace(/்(?=[ா-ௌ])/g, '');
 const widthOf = (words, size) => lettersOf(words).reduce((sum, letter) => sum + widths[letter], 0) * size / UNITS;
 // rim: a colour round the letters, which keeps line art clear of them
 function textAt(words, x, y, size, fill, rim) {
@@ -195,20 +198,75 @@ function wrap(lines, size) {
   }, []));
 }
 
+/* ---------- The explanation ---------- */
+
+const EXPLAINED = 20, LEADING = 1.5; // its letters, and its rows in letter heights
+
+// Rows no wider than the column, each of words in one of two colours. As on the website, the words
+// that Parimelazhagar explains, which come before “ = ”, stand out
+function explain({ text, by }, column, size) {
+  const parts = text.split('; ').map((part, i, all) => {
+    const [, term, meaning] = part.match(/^(.+?) = ([\s\S]*)$/) || [null, '', part];
+    return [[term, true], [meaning + (i < all.length - 1 ? ';' : ''), false]];
+  }).flat();
+  const words = [...parts, [`(${by})`, false]].flatMap(([run, strong]) =>
+    withoutStrays(run).split(/\s+/).filter(Boolean).map(word => ({ word, strong })));
+  const rows = [], space = widthOf(' ', size);
+  let x = Infinity;
+  for (const { word, strong } of words) {
+    const width = widthOf(word, size);
+    if (x + width > column) {
+      rows.push([]);
+      x = 0;
+    }
+    rows.at(-1).push({ word, strong, x });
+    x += width + space;
+  }
+  const width = Math.max(...rows.map(row => row.at(-1).x + widthOf(row.at(-1).word, size)));
+  return { rows, size, width, height: rows.length * size * LEADING };
+}
+
+// On a soft patch of the ground, so the art stays behind it
+function explanationAt({ rows, size, width, height }, x, y, vars) {
+  const patch = Array.from({ length: 12 }, (_, i) => 30 - 2.5 * i).map(out =>
+    `<rect x="${x - out}" y="${y - out}" width="${width + 2 * out}" height="${height + 2 * out}" rx="${out + 6}" fill="${vars['--wall']}" fill-opacity=".14"/>`).join('');
+  return patch + rows.map((row, i) => row.map(({ word, strong, x: at }) =>
+    textAt(word, x + at, y + (i * LEADING + 1.05) * size, size, vars[strong ? '--first' : '--field'])).join('')).join('');
+}
+
 // The lettering poster over its label
-function poster(lines, label, layout, vars) {
+function poster(lines, label, layout, vars, explanation) {
+  if (explanation) return explainedPoster(lines, label, layout, vars, explanation);
   const room = TALL ? { width: WIDTH * 0.88, height: HEIGHT * 0.7 } : { width: WIDTH * 0.7, height: HEIGHT * 0.74 };
   const footer = TALL ? label : [label.join('   ')];
-  const { height, texts, art, turn, scale } = lettering(layout, lines, (words) => widthOf(words, 1), room);
-  const colours = [vars['--first'], vars['--second']], pop = blend(vars['--bloom'], 80, vars['--first']);
   const middle = HEIGHT * (TALL ? 0.46 : 0.5), step = LABEL * 1.35;
-  return `<g transform="translate(${WIDTH / 2} ${middle}) rotate(${turn}) scale(${scale}) translate(-500 ${-height / 2})">
-      <g class="poster" fill="none" stroke="${vars['--field']}" stroke-width="3">${art}</g>
-      ${texts.map(({ text, size, x, y, line, chief }) => textAt(text, x, y + size * 0.97, size, chief ? pop : colours[line])).join('')}</g>
+  return `${board(lines, layout, vars, room, WIDTH / 2, middle)}
     ${footer.map((line, i) => {
       const size = fitted(line, LABEL * 0.8);
       return textAt(line, (WIDTH - widthOf(line, size)) / 2, HEIGHT * 0.94 - (footer.length - 1 - i) * step, size, vars['--field']);
     }).join('')}`;
+}
+
+function board(lines, layout, vars, room, x, y) {
+  const { height, texts, art, turn, scale } = lettering(layout, lines, (words) => widthOf(words, 1), room);
+  const colours = [vars['--first'], vars['--second']], pop = blend(vars['--bloom'], 80, vars['--first']);
+  return `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${scale}) translate(-500 ${-height / 2})">
+      <g class="poster" fill="none" stroke="${vars['--field']}" stroke-width="3">${art}</g>
+      ${texts.map(({ text, size, x, y, line, chief }) => textAt(text, x, y + size * 0.97, size, chief ? pop : colours[line])).join('')}</g>`;
+}
+
+// With an explanation the poster is smaller: beside the label and the explanation, or above them
+function explainedPoster(lines, label, layout, vars, explanation) {
+  const top = HEIGHT * 0.03 + LABEL * 2.05, bottom = HEIGHT * 0.95;
+  const column = TALL ? WIDTH - 2 * MARGIN : WIDTH * 0.38, x = TALL ? MARGIN : WIDTH - MARGIN - column;
+  const labelHeight = label.length * LABEL * 1.5 + LABEL * 0.5;
+  let size = EXPLAINED, explained;
+  do explained = explain(explanation, column, size); while (labelHeight + explained.height > (bottom - top) * (TALL ? 0.5 : 1) && (size *= 0.95) > 8);
+  const text = labelHeight + explained.height, start = TALL ? bottom - text : (top + bottom - text) / 2;
+  const room = TALL ? { width: WIDTH * 0.86, height: start - top - LABEL * 1.5 } : { width: x - MARGIN * 1.6, height: (bottom - top) * 0.92 };
+  return board(lines, layout, vars, room, TALL ? WIDTH / 2 : MARGIN * 0.8 + room.width / 2, TALL ? top + room.height / 2 : (top + bottom) / 2) +
+    explanationAt(explained, x, start + labelHeight, vars) +
+    label.map((line, i) => textAt(line, x, start + (i * 1.5 + 1) * LABEL, fitted(line, i ? LABEL * 0.85 : LABEL), vars['--field'])).join('');
 }
 
 // In greys the art has shades an e-ink screen shows well, as [data-grey="16"] in wallpaper.css
@@ -217,13 +275,16 @@ const GREY = { '--wall': '#fff', '--first': '#000', '--second': '#444', '--field
 const DARK_GREY = { ...GREY, '--wall': '#000', '--first': '#fff', '--second': '#bbb', '--field': '#fff', '--line-art': '#999', '--bloom': '#bbb', '--wash': '#000', '--shade': '#000' };
 const canBeDark = ({ art, tint }) => ['kumkum', 'night'].includes(tint) && ['mandala', 'kumkum', 'sandal', 'kolam', 'letters'].includes(art);
 
-// title: at the top in the middle. lines: the large words, one or two lines. label: the small ones under them. part: smaller still, the paal and iyal.
+// explanation: { text, by }, under the label. title: at the top in the middle. lines: the large words, one or two lines. label: the small ones under them. part: smaller still, the paal and iyal.
 // seed: gives the look, of which art and tint can be set. width, height: in pixels
-function drawSvg({ title, lines, label, part, seed, art, tint, grey, width = LINK.width, height = LINK.height }) {
-  setPage(width, height);
+function drawSvg({ title, lines, label, part, explanation, seed, art, tint, grey, width, height }) {
+  const isLink = !width;
+  if (isLink) ({ width, height } = LINK);
+  setPage(width, height, isLink);
   const look = mix(seed);
   if (art) look.art = art;
   if (tint) look.tint = tint;
+  look.explained = !!explanation;
   const vars = {
     ...Object.fromEntries(rules().find(r => r.selector === `[data-tint="${look.tint}"]`).values),
     '--green-edge': rules().find(r => r.selector === '.wall' && r.values[0][0] === '--green-edge').values[0][1],
@@ -239,12 +300,22 @@ function drawSvg({ title, lines, label, part, seed, art, tint, grey, width = LIN
   const centred = ['mandala', 'kumkum'].includes(look.art);
   const PART = LABEL * 0.85, labelHeight = label.length * LABEL * 1.5 + (part ? PART * 1.5 : 0);
   const gap = HEIGHT * { lotus: 0.08, valluvar: 0.05 }[look.art] || HEIGHT * 0.04;
-  const clear = title ? TALL ? HEIGHT * 0.03 + LABEL * 1.9 : HEIGHT * 0.14 : 0; // where the title ends
+  const clear = title ? HEIGHT * 0.03 + LABEL * 2.05 : 0; // where the title ends
   const across = Math.max(0, ...label.map(line => widthOf(line, fitted(line, LABEL))));
+  const highest = Math.max(clear, length(styleOf([], look)['padding-top'] ?? '9cqh'));
+  const column = TALL ? WIDTH - 2 * MARGIN : WIDTH * (centred ? 0.64 : look.art === 'valluvar' ? 0.46 : 0.58);
+  // The explanation shrinks with the kural until there is room for both
+  let explained, below = 0; // its height, with the space above it
+  const explainAt = (scale) => {
+    if (!explanation) return;
+    explained = explain(explanation, column, EXPLAINED * Math.max(0.6, scale));
+    below = explained.height + LABEL * 0.8;
+  };
   if (TALL) {
-    const highest = Math.max(clear, length(styleOf([], look)['padding-top'] ?? '9cqh'));
-    const room = HEIGHT * (centred ? 0.8 : 0.6) - highest - gap - labelHeight; // the art has the rest
-    for (size = Math.min(WIDTH * 0.095, HEIGHT * 0.06); ; size *= 0.95) {
+    const largest = Math.min(WIDTH * 0.095, HEIGHT * 0.06);
+    const room = HEIGHT * (explanation ? 0.92 : centred ? 0.8 : 0.6) - highest - gap - labelHeight; // the art has the rest
+    for (size = largest; ; size *= 0.95) {
+      explainAt(size / largest);
       const wrapped = wrap(lines, size);
       let y = 0;
       rows = wrapped.flatMap((parts, i) => parts.map((text, j) => {
@@ -253,21 +324,30 @@ function drawSvg({ title, lines, label, part, seed, art, tint, grey, width = LIN
       }));
       verseHeight = y + 1.4 * size;
       block = Math.max(across, ...rows.map(({ text }) => widthOf(text, size))) * 60 / size;
-      if (size < 12 || (verseHeight <= room && rows.every(({ text }) => widthOf(text, size) <= WIDTH - 2 * MARGIN))) break;
+      if (size < 12 || (verseHeight + below <= room && rows.every(({ text }) => widthOf(text, size) <= WIDTH - 2 * MARGIN))) break;
     }
+  } else if (explanation) {
+    const largest = size;
+    for (; ; size *= 0.95) {
+      explainAt(size / largest);
+      verseHeight = lines.length * size * 1.5;
+      if (size < 12 || highest + verseHeight + gap + labelHeight + below <= HEIGHT * 0.95) break;
+    }
+    rows = lines.map((text, i) => ({ text, x: i * INDENT * size, y: i * 1.5 * size, i }));
   }
-  const top = centred ? (HEIGHT + clear - verseHeight - gap - labelHeight) / 2
-    : Math.max(clear, length(styleOf([], look)['padding-top'] ?? '9cqh'));
-  const start = centred ? (WIDTH - block * size / 60) / 2 : MARGIN;
+  const top = centred ? Math.max(explanation ? highest : clear, (HEIGHT + clear - verseHeight - gap - labelHeight - below) / 2) : highest;
+  const start = centred && !(TALL && explanation) ? (WIDTH - block * size / 60) / 2 : MARGIN;
   // The label stands on the side the flowers or Valluvar leave free
   const atEnd = ['lotus', 'valluvar'].includes(look.art) !== look.flip;
+  const side = TALL ? MARGIN : centred ? (WIDTH - column) / 2 : atEnd ? WIDTH - MARGIN - column : MARGIN; // of the explanation
   const baseline = 0.68 * 1.5;
 
-  const words = look.art === 'letters' ? poster(lines, part ? [...label, part] : label, look.layout, vars) : rows.map(({ text, x, y, i }) =>
+  const words = look.art === 'letters' ? poster(lines, part ? [...label, part] : label, look.layout, vars, explanation) : rows.map(({ text, x, y, i }) =>
     textAt(text, start + x, top + y + baseline * size, size, vars[i ? '--second' : '--first'], grey && wall)).join('') +
+    (explained ? explanationAt(explained, side, top + verseHeight + gap + labelHeight + LABEL * 0.8, vars) : '') +
     (part ? [...label, part] : label).map((line, i) => {
       const size = fitted(line, i < label.length ? LABEL : PART), width = widthOf(line, size);
-      const x = TALL ? start : centred ? (WIDTH - width) / 2 : atEnd ? WIDTH - MARGIN - width : MARGIN;
+      const x = TALL ? start : explained && !centred ? side : centred ? (WIDTH - width) / 2 : atEnd ? WIDTH - MARGIN - width : MARGIN;
       return textAt(line, x, top + verseHeight + gap + i * 1.5 * LABEL + baseline * size, size, vars['--field'], grey && wall);
     }).join('');
 
@@ -280,7 +360,7 @@ function drawSvg({ title, lines, label, part, seed, art, tint, grey, width = LIN
     ? `<radialGradient id="ground" gradientUnits="userSpaceOnUse" cx="${WIDTH / 2}" cy="${HEIGHT / 2}" r="${Math.hypot(WIDTH, HEIGHT) / 2}"><stop stop-color="${blend(wall, 92, '#fff')}"/><stop offset=".95" stop-color="${blend(wall, 80, shade)}"/></radialGradient>
        <rect width="100%" height="100%" fill="url(#ground)"/>`
     : `<rect width="100%" height="100%" fill="${wall}"/>`;
-  const scene = look.art === 'valluvar' ? placeValluvar(look, vars, top + verseHeight + (TALL ? gap + labelHeight : 0)) : placeArt(look, vars);
+  const scene = look.art === 'valluvar' ? placeValluvar(look, vars, top + verseHeight + (TALL ? gap + labelHeight + below : 0)) : placeArt(look, vars);
   return document(`<style>${paintRules(vars)}</style>${ground}
     <g class="wall" data-bg="${look.art}"${look.alt ? ' data-alt=""' : ''}>${scene}</g>${title ? heading : ''}${words}`, width, height);
 }
@@ -291,4 +371,4 @@ async function drawPicture(subject) {
   return Buffer.from(await png.arrayBuffer());
 }
 
-module.exports = { drawPicture, drawSvg, LINK, tints, sizes, kuralOn, arts: wallpapers.map(w => w.id) };
+module.exports = { drawPicture, explain, drawSvg, LINK, tints, sizes, kuralOn, arts: wallpapers.map(w => w.id) };

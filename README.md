@@ -150,8 +150,8 @@ layout and typeface, and sets those four to “any” in the settings.
 The buttons on the wallpaper go to the kural before, the one after or a random one, give a new look,
 share, and fill the window or screen. The settings, under the gear, switch between one
 kural and its whole chapter, and choose the background, colours, typeface, text shadow, lettering
-layout and e-ink greys. Parimelazhagar's commentary and the 1886 English translations can be shown
-under the kural, or G.U. Pope's English verse in large letters with the Tamil kural under it.
+layout and e-ink greys. Parimelazhagar's commentary is under the kural until another choice is made;
+the 1886 English translations can be there too, or G.U. Pope's English verse in large letters with the Tamil kural under it.
 
 When a link is shared, WhatsApp and others show the kural's wallpaper with its title. The server
 draws that picture at `/preview/kural/{number}.png` and `/preview/adhikaram/{number}.png`
@@ -223,7 +223,7 @@ Returns the 3 divisions with their sections and 133 chapters nested inside.
 ```http
 GET /api/wallpaper?kural=today&size=phone&colour=indigo
 ```
-Returns a PNG picture of a kural, without any of the website's extra texts.
+Returns a PNG picture of a kural with its number, chapter, iyal, paal and one explanation.
 
 | Parameter | Values |
 |---|---|
@@ -232,6 +232,7 @@ Returns a PNG picture of a kural, without any of the website's extra texts.
 | `width`, `height` | A size of your own, instead of `size`: 200 to 3840 pixels a side |
 | `colour` | `sandal`, `turmeric`, `leaf`, `indigo`, `dusk`, `palm`, `kumkum`, `night`, or `grey` for 16 greys (e-ink) |
 | `background` | Any art of the website, such as `lotus` or `gopuram`. The full list is in `/api-docs` |
+| `explanation` | `parimelazhagar` (default, Tamil), `drewlazarus` (English meaning), `gupope` (English verse) or `none` |
 | `download` | `1` to save the file instead of showing it |
 
 Without `colour` or `background`, the kural has the same look as on the website. Pictures have at most 256

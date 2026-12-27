@@ -30,7 +30,7 @@ describe('GET /api/wallpaper', () => {
   });
 
   test.each(['kural=0', 'kural=1331', 'kural=x', 'kural=1&kural=2', 'size=huge', 'width=500', 'size=phone&width=500&height=500', 'width=100&height=100',
-    'width=3841&height=2000', 'width=3000&height=3000', 'width=2000&height=300', 'colour=pink', 'background=cat', 'colour=grey&colour=leaf'
+    'width=3841&height=2000', 'width=3000&height=3000', 'width=2000&height=300', 'colour=pink', 'background=cat', 'colour=grey&colour=leaf', 'explanation=muva'
   ])('refuses %s', async (query) => {
     const res = await get(`?${query}`);
     expect([res.status, res.body.error]).toEqual([400, 'Validation failed']);
@@ -68,9 +68,26 @@ test('when the drawing process stops, only the picture being drawn is lost', asy
 
 test('the API documentation lists every size, colour and background', () => {
   const { arts, sizes, tints } = require('../src/preview/draw');
+  const { explanations } = require('../src/preview/explanations');
   const { parameters } = require('../src/swagger.json').paths['/api/wallpaper'].get;
   const listed = (name) => parameters.find(p => p.name === name).schema.enum;
   expect(listed('size')).toEqual(Object.keys(sizes));
   expect(listed('colour')).toEqual([...tints, 'grey']);
   expect(listed('background')).toEqual(arts);
+  expect(listed('explanation')).toEqual([...explanations, 'none']);
+});
+
+test('has Parimelazhagar\'s explanation unless another or none is asked for', async () => {
+  const [usual, his, english, none] = await Promise.all(['', '&explanation=parimelazhagar', '&explanation=drewlazarus', '&explanation=none']
+    .map(async more => (await get(`?kural=5&width=400&height=400${more}`)).body));
+  expect(usual.equals(his)).toBe(true);
+  expect(usual.equals(english) || usual.equals(none) || english.equals(none)).toBe(false);
+});
+
+test('the font has every letter of every explanation', () => {
+  const { explain } = require('../src/preview/draw');
+  const { explanationOf, explanations } = require('../src/preview/explanations');
+  for (const id of explanations) for (let number = 1; number <= 1330; number++) {
+    expect(explain(explanationOf(number, id), 500, 20).height).toBeGreaterThan(0);
+  }
 });

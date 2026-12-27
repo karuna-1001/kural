@@ -399,6 +399,21 @@
             }
           },
           {
+            "name": "explanation",
+            "in": "query",
+            "description": "The text under the kural: Parimelazhagar's commentary in Tamil, the meaning in English by W.H. Drew and John Lazarus, G.U. Pope's English verse, or none",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "parimelazhagar",
+                "drewlazarus",
+                "gupope",
+                "none"
+              ],
+              "default": "parimelazhagar"
+            }
+          },
+          {
             "name": "download",
             "in": "query",
             "description": "1 to save the file instead of showing it",

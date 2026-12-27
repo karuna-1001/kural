@@ -348,10 +348,13 @@ function showTheme() {
 // Which verse is large at the top: the Tamil, or Pope's English with the Tamil under it
 const leads = ['ta', 'en'];
 const chosenLead = () => leads.find(l => l === localStorage.getItem('lead')) || leads[0];
-const chosenExtras = () => (localStorage.getItem('extras') || '').split(' ');
+// Until something is chosen, one explanation in the wallpaper's language
+const chosenExtras = () => (localStorage.getItem('extras') ?? { ta: 'parimelazhagar', en: 'drewlazarus' }[chosenLead()]).split(' ');
 
 // Parimelazhagar's commentary reads "words of the kural = meaning; words = meaning"
-const extraText = (text) => esc(text).split('; ').map(part => part.replace(/^(.+?) = /, '<b>$1</b> ')).join('; ').replace(/\n/g, '<br>');
+// A pulli that does not follow a consonant is a typing error of the source, which shows as a dotted circle
+const withoutStrays = (text) => text.normalize('NFC').replace(/([அ-ஔா-ௌ])்/g, '$1').replace(/்(?=[ா-ௌ])/g, '');
+const extraText = (text) => esc(withoutStrays(text)).split('; ').map(part => part.replace(/^(.+?) = /, '<b>$1</b> ')).join('; ').replace(/\n/g, '<br>');
 
 const popeOf = (kural) => kural.translations.en.find(w => w.translator_id === 'gupope');
 function extrasHtml(kural) {
@@ -463,7 +466,7 @@ function wallHtml(subject, { art, tint, flip, alt, layout, font }) {
   const { kurals, kural = kurals[0] } = subject;
   const { chapter, section, division } = kural;
   const lead = subject.kural?.translations ? chosenLead() : 'ta', words = texts[lead];
-  const part = `<span class="part">${words.paals[division.number]}, ${esc(nameOf(section, lead))}</span>`;
+  const part = `<span class="part">${words.paalNames[division.number]}, ${esc(nameOf(section, lead))}</span>`;
   let className = 'wall', content, title;
   if (subject.kural) {
     const added = extrasHtml(kural);
@@ -552,6 +555,8 @@ function wireView(subject) {
       return;
     }
     localStorage.setItem(target.name, new FormData(currentTarget).getAll(target.name).join(' '));
+    // The usual explanation follows the language
+    if (target.name === 'lead') currentTarget.querySelectorAll('[name="extras"]').forEach(box => { box.checked = chosenExtras().includes(box.value); });
     look = lookFor(seed);
     if (target.name === 'grey') view.dataset.grey = target.value;
     if (target.name === 'form') {
@@ -686,17 +691,25 @@ function openShare({ kural, kurals }, look) {
       return;
     }
     const subjects = what === 'one' ? [{ kural, kurals }] : what === 'together' ? [{ kurals }] : kurals.map(k => ({ kural: k, kurals }));
-    const shot = makeShot(what === 'separate' && kural ? { kural, kurals } : subjects[0], look, w, h, holder);
+    const first = what === 'separate' && kural ? { kural, kurals } : subjects[0];
+    const shot = makeShot(first, look, w, h, holder);
     const room = dialog.querySelector('.preview'), text = room.querySelector('output');
     shown = [w, h];
     text.textContent = `${w} × ${h}`;
     scale = Math.min(room.clientWidth / w, (room.clientHeight - text.offsetHeight) / h, drag ? drag.scale : Infinity);
     Object.assign(holder.style, { width: `${w * scale}px`, height: `${h * scale}px` });
-    shot.style.transform = `scale(${w * scale / shot.offsetWidth})`;
+    const fitShot = (made) => { made.style.transform = `scale(${w * scale / made.offsetWidth})`; };
+    fitShot(shot);
     state.textContent = t.preparing;
     const name = what === 'one' ? `kural-${kural.number}` : `adhikaram-${chapter.number}`;
     timer = setTimeout(async () => {
       try {
+        // The picture waits for its explanation, or goes without if the API does not answer
+        if (lacksWorks(first) && navigator.onLine) {
+          await loadWorks(kurals).catch(console.error);
+          if (mine !== turn) return;
+          if (kurals[0].translations) fitShot(makeShot(first, look, w, h, holder));
+        }
         const made = await makeFiles(subjects, look, w, h, format, `${name}-${w}x${h}`);
         if (mine !== turn) return;
         files = made;

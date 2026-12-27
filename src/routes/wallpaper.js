@@ -4,6 +4,7 @@ const rateLimit = require('express-rate-limit');
 const { query, matchedData } = require('express-validator');
 const { arts, kuralOn, sizes, tints } = require('../preview/draw');
 const { cardFor, inRange, TOTAL } = require('../preview/cards');
+const { explanationOf, explanations } = require('../preview/explanations');
 const { pictureOf } = require('../preview/pictures');
 const visitor = require('../middleware/visitor');
 const { handleValidationErrors } = require('../middleware/validators');
@@ -40,17 +41,19 @@ const validate = [
   }),
   choice('colour', [...tints, 'grey']),
   choice('background', arts),
+  choice('explanation', [...explanations, 'none']),
   choice('download', ['1']),
   handleValidationErrors
 ];
 
 router.get('/', limiter, validate, async (req, res) => {
-  const { kural, size = 'computer', colour, background, download, ...sides } = matchedData(req);
+  const { kural, size = 'computer', colour, background, explanation = 'parimelazhagar', download, ...sides } = matchedData(req);
   const now = Math.floor(Date.now() / 1000) + INDIA, today = new Date(now * 1000);
   const number = kural === 'random' ? 1 + Math.floor(Math.random() * TOTAL)
     : kural === 'today' ? kuralOn(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()) : +kural;
   const [width, height] = sides.width ? [sides.width, sides.height] : sizes[size];
   const { drawing } = await cardFor('kural', String(number));
+  if (explanation !== 'none') drawing.explanation = explanationOf(number, explanation);
   const png = await pictureOf({ ...drawing, width, height, art: background, ...(colour === 'grey' ? { grey: true } : { tint: colour }) });
   res.set('Cache-Control', kural === 'random' ? 'no-store' : `public, max-age=${kural === 'today' ? DAY - now % DAY : 7 * DAY}`);
   res.set('Content-Disposition', `${download ? 'attachment' : 'inline'}; filename="kural-${number}-${width}x${height}${colour ? `-${colour}` : ''}.png"`);

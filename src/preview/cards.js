@@ -6,8 +6,7 @@ const TOTAL = 1330, CHAPTERS = 133, PER_CHAPTER = 10;
 const inRange = (text, max) => /^\d{1,4}$/.test(text) && +text >= 1 && +text <= max;
 
 const SITE = 'திருக்குறள்';
-const PAALS = { 1: 'அறம்', 2: 'பொருள்', 3: 'இன்பம்' };
-const partOf = ({ division, section }) => `${PAALS[division.number]}, ${section.name}`;
+const partOf = ({ division, section }) => `${division.name}, ${section.name}`;
 const home = {
   title: SITE,
   description: 'ஒவ்வொரு நாளும் ஒரு குறள். 1330 திருக்குறள்களையும் படிக்க, தேட.',

@@ -25,6 +25,7 @@
   "copyFailed": "Could not copy",
   "allDivisions": "All",
   "paals": { "1": "Aram", "2": "Porul", "3": "Inbam" },
+  "paalNames": { "1": "Arathuppaal", "2": "Porutpaal", "3": "Inbathuppaal" },
   "divisionFilter": "Choose a paal",
   "resultsFor": "Results for “{q}”",
   "resultCount": "{n} kurals",
