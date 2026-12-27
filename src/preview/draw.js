@@ -210,6 +210,18 @@ function wrap(lines, size) {
   });
 }
 
+/* ---------- The title ---------- */
+
+// The paal, iyal, adhikaram and number, in one row, or in two where that is too wide
+let titleRows = [];
+const TITLE_LEADING = 1.45;
+const rowsOfTitle = (parts, room) => widthOf(parts.join(' '), LABEL) <= room ? [parts.join(' ')] : parts;
+const titleEnd = () => HEIGHT * 0.03 + LABEL * (2.05 + (titleRows.length - 1) * TITLE_LEADING);
+const titleAt = (fill, rim) => titleRows.map((row, i) => {
+  const size = fitted(row, LABEL);
+  return textAt(row, (WIDTH - widthOf(row, size)) / 2, HEIGHT * 0.03 + LABEL * (1 + i * TITLE_LEADING), size, fill, rim);
+}).join('');
+
 /* ---------- The label, and the QR code in the corner ---------- */
 
 // whole: when only some words are large, the kural's two lines, each a list of { word, strong }.
@@ -290,7 +302,7 @@ function explanationAt(text, x, y, vars) {
 // The lettering poster over its label
 function poster(lines, labelIn, layout, vars, explanation, link) {
   if (explanation) return explainedPoster(lines, labelIn, layout, vars, explanation, link);
-  const label = labelIn(WIDTH - 2 * beside(link)), top = HEIGHT * 0.03 + LABEL * 2.05, start = HEIGHT * 0.96 - label.height;
+  const label = labelIn(WIDTH - 2 * beside(link)), top = titleEnd(), start = Math.min(HEIGHT * 0.96, link && TALL && !label.height ? HEIGHT - CORNER - CODE : HEIGHT) - label.height;
   const room = { width: WIDTH * (TALL ? 0.88 : 0.7), height: start - top - LABEL };
   return board(lines, layout, vars, room, WIDTH / 2, top + room.height / 2) + label.at((WIDTH - label.width) / 2, start, 0.5);
 }
@@ -305,10 +317,10 @@ function board(lines, layout, vars, room, x, y) {
 
 // With an explanation the poster is smaller: beside the label and the explanation, or above them
 function explainedPoster(lines, labelIn, layout, vars, explanation, link) {
-  const top = HEIGHT * 0.03 + LABEL * 2.05, bottom = HEIGHT * 0.95;
+  const top = titleEnd(), bottom = HEIGHT * 0.95;
   const column = TALL ? WIDTH - MARGIN - beside(link) : WIDTH * 0.38, x = TALL ? MARGIN : WIDTH - MARGIN - column;
   const end = link && !TALL ? HEIGHT - CODE - CORNER - LABEL : bottom; // of the text
-  const label = labelIn(column), labelHeight = label.height + LABEL * 0.5;
+  const label = labelIn(column), labelHeight = label.height && label.height + LABEL * 0.5;
   let size = explainedSize(), explained;
   do explained = explain(explanation, column, size); while (labelHeight + explained.height > (end - top) * (TALL ? 0.5 : 1) && (size *= 0.95) > 8);
   const text = labelHeight + explained.height, start = TALL ? bottom - text : Math.min((top + bottom - text) / 2, end - text);
@@ -324,7 +336,7 @@ const GREY = { '--wall': '#fff', '--first': '#000', '--second': '#444', '--field
 const DARK_GREY = { ...GREY, '--wall': '#000', '--first': '#fff', '--second': '#bbb', '--field': '#fff', '--line-art': '#999', '--bloom': '#bbb', '--wash': '#000', '--shade': '#000' };
 const canBeDark = ({ art, tint }) => ['kumkum', 'night'].includes(tint) && ['mandala', 'kumkum', 'sandal', 'kolam', 'letters'].includes(art);
 
-// explanation: { text, by }, under the label. title: at the top in the middle. lines: the large words, one or two lines. label: the small ones under them. part: smaller still, the paal and iyal.
+// explanation: { text, by }, under the label. title: at the top in the middle, in parts that can have a row each. lines: the large words, one or two lines. label: the small ones under them. part: smaller still, the paal and iyal.
 // whole, link: see labelOf.
 // seed: gives the look, of which art and tint can be set. width, height: in pixels
 function drawSvg({ title, lines, label, part, whole, link, explanation, seed, art, tint, layout, grey, width, height }) {
@@ -337,6 +349,7 @@ function drawSvg({ title, lines, label, part, whole, link, explanation, seed, ar
   if (layout) look.layout = layout;
   if (link) look.flip = !['lotus', 'valluvar'].includes(look.art); // the art stands at the left, clear of the code
   look.explained = !!(explanation || whole); // the art is smaller then
+  titleRows = title ? rowsOfTitle(title, look.art === 'letters' ? WIDTH * 0.72 : WIDTH - 2 * MARGIN) : []; // a flower is in the corner there
   const vars = {
     ...Object.fromEntries(rules().find(r => r.selector === `[data-tint="${look.tint}"]`).values),
     '--green-edge': rules().find(r => r.selector === '.wall' && r.values[0][0] === '--green-edge').values[0][1],
@@ -353,7 +366,7 @@ function drawSvg({ title, lines, label, part, whole, link, explanation, seed, ar
   let verseHeight = lines.length * size * 1.5;
   const centred = ['mandala', 'kumkum'].includes(look.art);
   const gap = HEIGHT * { lotus: 0.08, valluvar: 0.05 }[look.art] || HEIGHT * 0.04;
-  const clear = title ? HEIGHT * 0.03 + LABEL * 2.05 : 0; // where the title ends
+  const clear = title ? titleEnd() : 0;
   const valluvar = look.art === 'valluvar';
   const highest = Math.max(clear, valluvar && LONG ? HEIGHT * 0.12 : length(styleOf([], look)['padding-top'] ?? '9cqh'));
   const lowest = HEIGHT * (PHONE ? valluvar ? 0.7 : LONG ? 0.82 : 0.92 : explanation ? 0.92 : centred ? 0.8 : 0.6); // the art has the rest
@@ -361,12 +374,13 @@ function drawSvg({ title, lines, label, part, whole, link, explanation, seed, ar
   const column = TALL ? WIDTH - MARGIN - right : WIDTH * (centred ? 0.64 : valluvar ? 0.46 : link ? 0.45 : 0.58);
   const labelIn = (width) => labelOf({ whole, label, part }, width, vars, grey);
   const sign = labelIn(TALL || (explanation || whole) && !centred ? column : WIDTH * 0.86), labelHeight = sign.height, across = sign.width;
+  const lead = labelHeight && LABEL * 0.8; // over the explanation
   // The explanation shrinks with the kural until there is room for both
   let explained, below = 0; // its height, with the space above it
   const explainAt = (scale) => {
     if (!explanation) return;
     explained = explain(explanation, column, explainedSize() * Math.max(PHONE ? 0.72 : 0.6, scale));
-    below = explained.height + LABEL * 0.8;
+    below = explained.height + lead;
   };
   if (TALL) {
     const largest = whole ? Math.min(WIDTH * 0.16, HEIGHT * (valluvar ? 0.07 : 0.09)) : !PHONE ? Math.min(WIDTH * 0.095, HEIGHT * 0.06)
@@ -406,13 +420,13 @@ function drawSvg({ title, lines, label, part, whole, link, explanation, seed, ar
   const labelLeft = TALL ? start : explained && !centred ? side : centred ? (WIDTH - sign.width) / 2 : atEnd ? WIDTH - (whole ? right : MARGIN) - sign.width : MARGIN;
   const words = look.art === 'letters' ? poster(lines, labelIn, look.layout, vars, explanation, link) : rows.map(({ text, x, y, i }) =>
     textAt(text, start + x, top + y + baseline * size, size, vars[i ? '--second' : '--first'], grey && wall)).join('') +
-    (explained ? explanationAt(explained, side, top + verseHeight + gap + labelHeight + LABEL * 0.8, vars) : '') +
+    (explained ? explanationAt(explained, side, top + verseHeight + gap + labelHeight + lead, vars) : '') +
     (whole ? patchAt(labelLeft, labelTop, sign, vars) : '') + sign.at(labelLeft, labelTop, TALL || (explained && !centred) ? 0 : centred ? 0.5 : atEnd && !whole ? 1 : 0);
 
   // The mandala hangs from the top there, so a patch of the ground keeps the title clear
   const patch = look.art === 'kumkum' && !look.alt ? `<radialGradient id="patch"><stop offset=".6" stop-color="${wall}"/><stop offset="1" stop-color="${wall}" stop-opacity="0"/></radialGradient>
-    <ellipse cx="${WIDTH / 2}" cy="${HEIGHT * 0.03 + LABEL * 0.7}" rx="170" ry="36" fill="url(#patch)"/>` : '';
-  const heading = title && patch + textAt(title, (WIDTH - widthOf(title, LABEL)) / 2, HEIGHT * 0.03 + LABEL, LABEL, vars['--field'], grey && wall);
+    <ellipse cx="${WIDTH / 2}" cy="${HEIGHT * 0.03 + LABEL * (0.7 + (titleRows.length - 1) * 0.7)}" rx="${Math.max(170, 0.62 * Math.max(...titleRows.map(row => widthOf(row, LABEL))))}" ry="${36 * titleRows.length}" fill="url(#patch)"/>` : '';
+  const heading = title && patch + titleAt(vars['--field'], grey && wall);
   const shade = vars['--shade'] || vars['--line-art'];
   const ground = look.art === 'kumkum' && !grey
     ? `<radialGradient id="ground" gradientUnits="userSpaceOnUse" cx="${WIDTH / 2}" cy="${HEIGHT / 2}" r="${Math.hypot(WIDTH, HEIGHT) / 2}"><stop stop-color="${blend(wall, 92, '#fff')}"/><stop offset=".95" stop-color="${blend(wall, 80, shade)}"/></radialGradient>

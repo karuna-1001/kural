@@ -566,25 +566,25 @@ function wallHtml(subject, { art, tint, flip, alt, layout, font }) {
   const { chapter, section, division } = kural;
   const chosen = subject.kural && chosenWords(subject);
   const lead = chosen ? (subject.part.which === 'e' ? 'en' : 'ta') : subject.kural?.translations ? chosenLead() : 'ta', words = texts[lead];
-  const part = `<span class="part">${words.paalNames[division.number]}, ${esc(nameOf(section, lead))}</span>`;
   let className = 'wall', content, title;
   if (subject.kural) {
     const added = chosen ? '' : extrasHtml(kural);
     if (added || (chosen && art !== 'letters')) className += ' detailed';
     if (chosen) className += ' partial';
     const day = subject.today?.toLocaleDateString(lead === 'en' ? 'en-IN' : 'ta', { day: 'numeric', month: 'long' });
-    title = `${words.siteName} ${kural.number}${day ? `<span>${words.today}, ${day}</span>` : ''}`;
+    // In one row, or in two where that is too wide
+    title = `<span>${words.paalNames[division.number]}, ${esc(nameOf(section, lead))},</span> <span>${esc(nameOf(chapter, lead))}, ${words.kural} ${kural.number}</span>${day ? `<small>${words.today}, ${day}</small>` : ''}`;
     const large = chosen ? chosen.large : lead === 'en' ? popeOf(kural).text.split('\n').map(line => line.trim()) : linesOf(kural);
     content = `${art === 'letters' ? `<p class="poster" lang="${lead}" data-layout="${layout}" data-lines="${esc(JSON.stringify(large))}"></p>` : `<p class="verse${large.length === 1 ? ' single' : ''}" lang="${lead}">${verse(large)}</p>`}
-      <div class="about"><div class="sign">${chosen ? `<p class="whole" lang="${lead}">${chosen.whole}</p>` : ''}<h1>${esc(nameOf(chapter, lead))} ${part}</h1></div><div class="extras">${added}</div></div>`;
+      <div class="about">${chosen ? `<p class="whole" lang="${lead}">${chosen.whole}</p>` : ''}<div class="extras">${added}</div></div>`;
   } else {
     className += ' decade';
     title = `${words.siteName} ${kurals[0].number}–${kurals.at(-1).number}`;
-    content = `<div class="about"><h1>${esc(nameOf(chapter, lead))} ${part}</h1></div>
+    content = `<div class="about"><h1>${esc(nameOf(chapter, lead))} <span>${words.paalNames[division.number]}, ${esc(nameOf(section, lead))}</span></h1></div>
       <ol class="couplets" lang="ta">${kurals.map(k => `<li><b>${k.number}</b><p>${verse(linesOf(k))}</p></li>`).join('')}</ol>`;
   }
   return `<div class="${className}" lang="${lead}" data-bg="${art}" data-tint="${tint}"${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${font}" data-shadow="${chosenShadow()}"${chosenQr() ? ' data-qr' : ''}>
-    <p class="title">${title}</p>${qrHtml(subject)}<div class="scene">${wallpapers.find(w => w.id === art).draw()}</div>${content}</div>`;
+    <p class="title"${subject.kural ? ' role="heading" aria-level="1"' : ''}>${title}</p>${qrHtml(subject)}<div class="scene">${wallpapers.find(w => w.id === art).draw()}</div>${content}</div>`;
 }
 
 // subject: { kurals: the chapter's ten, kural: the one to show, or none for all ten }
