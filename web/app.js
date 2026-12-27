@@ -1,4 +1,4 @@
-import { kuralOn, layouts, lettering, mix, sizes, tints, wallpapers } from './wallpapers.js';
+import { flowerDot, kuralOn, layouts, lettering, mix, sizes, tints, wallpapers } from './wallpapers.js';
 import { qrPicture } from './qr.js';
 import { meaningOf } from './commentary.js';
 import { drawImage, makePdf, makePptx, makeZip, pngOf } from './export.js';
@@ -388,10 +388,37 @@ function fitWall(wall) {
   // The text starts below the title, which on the page is level with the buttons or below them
   const clearTitle = () => {
     wall.style.paddingTop = '';
+    // Two rows have no flower between them
+    title.classList.remove('rows');
+    title.style.fontSize = '';
+    const [one, two] = title.querySelectorAll('span');
+    if (two && two.offsetTop > one.offsetTop + 4) {
+      title.classList.add('rows');
+      const { fontSize, maxWidth } = getComputedStyle(title), room = Math.min(parseFloat(maxWidth) || Infinity, wall.clientWidth * 0.92);
+      const wide = Math.max(one.scrollWidth, two.scrollWidth);
+      if (wide > room) title.style.fontSize = `${parseFloat(fontSize) * room / wide}px`;
+    }
     const end = title.offsetTop + title.offsetHeight + Math.min(16, wall.clientHeight * 0.02);
     if (parseFloat(getComputedStyle(wall).paddingTop) < end) wall.style.paddingTop = `${end}px`;
   };
   clearTitle();
+  // and ends above the code and the small kural
+  const base = wall.querySelector('.base'), small = base?.querySelector('.whole');
+  wall.style.paddingBottom = '';
+  wall.style.setProperty('--foot', '0px');
+  if (base) {
+    if (small) {
+      small.style.fontSize = '';
+      const room = wall.clientWidth - 2 * base.offsetLeft - small.offsetLeft;
+      if (small.offsetWidth > room) small.style.fontSize = `${parseFloat(getComputedStyle(small).fontSize) * room / small.offsetWidth}px`;
+    }
+    const foot = wall.clientHeight - base.offsetTop + Math.min(20, wall.clientHeight * 0.02), usual = parseFloat(getComputedStyle(wall).paddingBottom);
+    // On a long wall the art stands between the text and the base
+    const artBetween = wall.clientWidth / wall.clientHeight <= 0.6 && !ten && !['letters', 'valluvar'].includes(wall.dataset.bg);
+    wall.style.paddingBottom = `${artBetween ? usual + foot : Math.max(usual, foot)}px`;
+    wall.style.setProperty('--foot', `${foot}px`);
+    wall.style.setProperty('--sink', `${Math.max(0, foot - usual)}px`);
+  }
   const { paddingTop, paddingBottom } = getComputedStyle(wall);
   const top = parseFloat(paddingTop) - 1, bottom = wall.clientHeight - parseFloat(paddingBottom) + 1;
   const tooWide = () => {
@@ -399,27 +426,17 @@ function fitWall(wall) {
     const { firstElementChild: a, lastElementChild: b } = ten;
     return b.offsetLeft + b.offsetWidth - a.offsetLeft > ten.clientWidth + 1;
   };
-  // Whether words run into the QR code
-  const qr = wall.querySelector('.qr'), range = document.createRange();
-  const meets = () => {
-    if (!qr) return false;
-    const code = qr.getBoundingClientRect();
-    return [...wall.querySelectorAll('.extras p, .whole span, .couplets span')].some(part => {
-      range.selectNodeContents(part);
-      const { right, bottom } = range.getBoundingClientRect();
-      return right > code.left - 4 && bottom > code.top - 2;
-    });
-  };
   // On a tall wall Valluvar sits under the words, which make room for him
   const crowded = () => art && !ten && wall.clientHeight > wall.clientWidth && art.clientHeight < wall.clientHeight * 0.22;
   let size = 1;
   for (; size > 0.5; size -= 0.05) {
     wall.style.setProperty('--fit', size);
     fitVerse(wall);
-    if (first.offsetTop >= top && last.offsetTop + last.offsetHeight <= bottom && !tooWide() && !meets() && !(size > 0.7 && crowded())) break;
+    if (first.offsetTop >= top && last.offsetTop + last.offsetHeight <= bottom && !tooWide() && !(size > 0.7 && crowded())) break;
   }
   if (size <= 0.5) {
     wall.classList.add('long');
+    wall.style.paddingBottom = '';
     clearTitle();
     wall.style.setProperty('--fit', ten ? 0.6 : 0.8);
     fitVerse(wall);
@@ -482,6 +499,14 @@ function qrHtml(subject) {
   if (!chosenQr()) return '';
   const { size, content } = qrPicture(addressOf(subject) + (subject.part ? '&qr' : '?qr'));
   return `<svg class="qr" viewBox="0 0 ${size} ${size}" role="img" aria-label="${t.qr}">${content}</svg>`;
+}
+// Beside the code the kural is small: whole when only some words are large, or else in its other spelling,
+// which is the traditional one unless that is large already. English words have both under them
+const chosenSmall = () => localStorage.getItem('small') !== '';
+function smallHtml({ kural, part }, chosen) {
+  const english = part?.which === 'e', rows = chosen ? [`<p lang="${english ? 'en' : 'ta'}">${chosen.whole}</p>`] : [];
+  if (kural && chosenSmall() && (!chosen || english)) rows.push(`<p lang="ta">${verse(linesOf(kural, form === 'easy' ? 'traditional' : 'easy'))}</p>`);
+  return rows.join('');
 }
 
 /* ---------- The wallpaper, in the reader or filling the window ---------- */
@@ -563,18 +588,22 @@ function settingsHtml(subject) {
     ${pickerHtml('shadow', t.shadow, t.shadows, shadows, chosenShadow(), 'shadows')}
     ${pickerHtml('grey', t.eink, { colour: t.colour, 2: '2', 4: '4', 16: '16' }, ['colour', ...greys], chosenGrey())}
     ${ten ? '' : `<fieldset class="with-api meanings"><legend>${t.explanation}</legend>${extras.map(({ id }) => tick('extras', id, t.extras[id], chosen.includes(id))).join('')}</fieldset>`}
-    <fieldset class="switch">${tick('form', 'traditional', t.traditional, form === 'traditional')}</fieldset></form></details>`;
+    <fieldset class="switch">${tick('form', 'traditional', t.traditional, form === 'traditional')}${ten ? '' : tick('small', 'on', t.small, chosenSmall())}</fieldset></form></details>`;
 }
 
 // What a wallpaper shows: one kural with the added texts, or a chapter's ten kurals
 // The words on it are in the wallpaper's own language, whatever the interface is in
+// Between the names is a small flower, as at a dot of a kolam. draw.js has the same one
+const dot = `<svg class="dot" viewBox="0 0 12 12" aria-hidden="true">${flowerDot}</svg>`;
+const names = (...parts) => parts.map(esc).join(dot);
 function wallHtml(subject, { art, tint, flip, alt, layout, font }) {
   // In a few greys the second arrangement leaves no clear place for ten kurals, nor these for one
   if (chosenGrey() !== 'colour' && (!subject.kural || ['mandala', 'lotus', 'pond', 'peacock'].includes(art))) alt = false;
-  if (chosenQr()) flip = !['lotus', 'valluvar'].includes(art); // the art stands at the left, clear of the code
   const { kurals, kural = kurals[0] } = subject;
   const { chapter, section, division } = kural;
   const chosen = subject.kural && chosenWords(subject);
+  const small = smallHtml(subject, chosen);
+  if (small || chosenQr()) flip = ['lotus', 'valluvar'].includes(art); // the art stands at the right, clear of the code
   const lead = chosen ? (subject.part.which === 'e' ? 'en' : 'ta') : subject.kural?.translations ? chosenLead() : 'ta', words = texts[lead];
   let className = 'wall', content, title;
   if (subject.kural) {
@@ -583,18 +612,18 @@ function wallHtml(subject, { art, tint, flip, alt, layout, font }) {
     if (chosen) className += ' partial';
     const day = subject.today?.toLocaleDateString(lead === 'en' ? 'en-IN' : 'ta', { day: 'numeric', month: 'long' });
     // In one row, or in two where that is too wide
-    title = `<span>${words.paalNames[division.number]}, ${esc(nameOf(section, lead))},</span> <span>${esc(nameOf(chapter, lead))}, ${words.kural} ${kural.number}</span>${day ? `<small>${words.today}, ${day}</small>` : ''}`;
+    title = `<span>${names(words.paalNames[division.number], nameOf(section, lead))}</span>${dot}<span>${names(nameOf(chapter, lead), `${words.kural} ${kural.number}`)}</span>${day ? `<small>${words.today}, ${day}</small>` : ''}`;
     const large = chosen ? chosen.large : lead === 'en' ? popeOf(kural).text.split('\n').map(line => line.trim()) : linesOf(kural);
     content = `${art === 'letters' ? `<p class="poster" lang="${lead}" data-layout="${layout}" data-lines="${esc(JSON.stringify(large))}"></p>` : `<p class="verse${large.length === 1 ? ' single' : ''}" lang="${lead}">${verse(large)}</p>`}
-      <div class="about">${chosen ? `<p class="whole" lang="${lead}">${chosen.whole}</p>` : ''}<div class="extras">${added}</div></div>`;
+      <div class="about"><div class="extras">${added}</div></div>`;
   } else {
     className += ' decade';
     title = `${words.siteName} ${kurals[0].number}–${kurals.at(-1).number}`;
-    content = `<div class="about"><h1>${esc(nameOf(chapter, lead))} <span>${words.paalNames[division.number]}, ${esc(nameOf(section, lead))}</span></h1></div>
+    content = `<div class="about"><h1>${esc(nameOf(chapter, lead))} <span>${names(words.paalNames[division.number], nameOf(section, lead))}</span></h1></div>
       <ol class="couplets" lang="ta">${kurals.map(k => `<li><b>${k.number}</b><p>${verse(linesOf(k))}</p></li>`).join('')}</ol>`;
   }
-  return `<div class="${className}" lang="${lead}" data-bg="${art}" data-tint="${tint}"${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${font}" data-shadow="${chosenShadow()}"${chosenQr() ? ' data-qr' : ''}>
-    <p class="title"${subject.kural ? ' role="heading" aria-level="1"' : ''}>${title}</p>${qrHtml(subject)}<div class="scene">${wallpapers.find(w => w.id === art).draw()}</div>${content}</div>`;
+  return `<div class="${className}" lang="${lead}" data-bg="${art}" data-tint="${tint}"${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${font}" data-shadow="${chosenShadow()}">
+    <p class="title"${subject.kural ? ' role="heading" aria-level="1"' : ''}>${title}</p>${small || chosenQr() ? `<div class="base">${qrHtml(subject)}${small ? `<div class="whole">${small}</div>` : ''}</div>` : ''}<div class="scene">${wallpapers.find(w => w.id === art).draw()}</div>${content}</div>`;
 }
 
 // subject: { kurals: the chapter's ten, kural: the one to show, or none for all ten }

@@ -25,6 +25,9 @@
 /* The paal, iyal, adhikaram and number, at the top in the middle, in two rows where one is too wide. On the page it is below the buttons, which have one row or two */
 .title { position: absolute; z-index: 1; top: 3cqh; left: 50%; translate: -50%; margin: 0; width: max-content; max-width: 92cqw; text-align: center; font: 600 clamp(1rem, 1.7cqw, 1.8rem)/1.45 var(--kural); color: var(--label, var(--field)); }
 .title span { display: inline-block; }
+.dot { width: .62em; height: .62em; margin: 0 .5em; vertical-align: .08em; opacity: .75; }
+.title.rows > span { display: block; width: max-content; margin-inline: auto; white-space: nowrap; }
+.title.rows > .dot { display: none; }
 .title small { display: block; font-size: .8em; font-weight: 500; }
 [data-bg="letters"] .title { max-width: 72cqw; } /* clear of the flower in the corner */
 .view > .stage .title { top: 3.9rem; }
@@ -83,37 +86,27 @@
 .wall.detailed { gap: 3cqh; }
 .scene > svg { position: absolute; overflow: visible; }
 
-/* The QR code in the bottom right corner. It is always dark on light, or scanners would miss it */
-.wall { --code: max(4.5rem, 14.5cqmin); --corner: 3.5cqmin; }
-.qr { position: absolute; z-index: 2; right: var(--corner); bottom: var(--corner); width: var(--code); --tile: var(--wall); --ink: var(--first); }
-[data-bg="valluvar"] .qr { bottom: 9.5cqh; }
-.long .qr { display: none; }
+/* At the bottom left, the QR code and the small kural beside it. app.js ends the text above them, and has their
+   height in --foot. The code is always dark on light, or scanners would miss it */
+.base { position: absolute; z-index: 2; left: max(.75rem, 3.5cqmin); bottom: max(.75rem, 3.5cqmin); display: flex; align-items: center; gap: max(.8rem, 2.4cqmin); }
+[data-bg="valluvar"] .base { bottom: calc(var(--edge) * 2 + 1.5cqmin); }
+.qr { flex: none; width: max(4.5rem, 14cqmin); --tile: var(--wall); --ink: var(--first); }
+.long .base { display: none; }
 :is([data-tint="kumkum"], [data-tint="night"]) .qr { --tile: var(--second); --ink: var(--wall); }
 [data-grey]:not([data-grey="colour"]) .qr { --tile: #fff; --ink: #000; }
 .qr .tile { fill: var(--tile); }
 .qr .ink { fill: var(--ink); }
-/* Text beside the code ends before it */
-@container (min-aspect-ratio: 1001/1000) {
-  .wall.wall[data-qr]:is(.detailed, .partial):not([data-bg="mandala"], [data-bg="kumkum"], [data-bg="letters"], [data-bg="valluvar"]) .about { max-width: 45cqw; margin-inline-end: max(0px, var(--code) + var(--corner) + 1.2rem - 7cqw); }
-}
-@container (min-aspect-ratio: 6001/10000) and (max-aspect-ratio: 1/1) {
-  .wall.wall[data-qr]:is(.detailed, .partial):not([data-bg="valluvar"]) .about { margin-inline-end: max(0px, var(--code) + var(--corner) + 1.2rem - 7cqw); }
-}
-@container (max-aspect-ratio: 1/1) {
-  .wall.wall[data-qr][data-bg="letters"]:not(.decade) .about { margin-inline-end: max(0px, var(--code) + var(--corner) + 1.2rem - 6cqw); }
-}
-
-/* Only some words large. The whole kural is small, over the label, at the bottom */
-.whole { position: relative; isolation: isolate; margin: 0; font: 600 clamp(1rem, 1.7cqw, 1.8rem)/1.5 var(--kural); font-stretch: 85%; color: var(--label, var(--field)); }
+/* The small kural */
+.whole { position: relative; isolation: isolate; margin: 0; white-space: nowrap; font: 600 clamp(1rem, 1.7cqw, 1.8rem)/1.5 var(--kural); font-stretch: 85%; color: var(--label, var(--field)); }
+.whole p { margin: 0; }
+.whole p + p { margin-top: .3em; }
 .whole span { display: block; }
 .whole b { font-weight: 700; color: var(--first); }
 .whole::before { content: ""; position: absolute; inset: -.8rem; z-index: -1; filter: blur(.7rem); background: color-mix(in srgb, var(--patch, var(--wall)) 78%, transparent); }
 .partial .extras { display: none; }
 .wall.partial .verse { font-size: calc(min(7cqw, 13cqh) * var(--fit, 1)); }
 .wall.partial .verse.single { font-size: calc(min(10cqw, 20cqh) * var(--fit, 1)); }
-.wall.wall.wall.partial:not([data-bg="valluvar"], .long) .about { margin-top: auto; }
 .wall.partial:is([data-bg="mandala"], [data-bg="kumkum"]) .verse { margin-block: auto; }
-.wall.partial:not([data-bg="valluvar"]) { padding-bottom: 5cqh; }
 
 /* Centred backgrounds */
 .wall:is([data-bg="mandala"], [data-bg="kumkum"]) { align-items: center; }
@@ -429,7 +422,8 @@
 .corner { stroke: var(--line-art); width: 13cqw; }
 .corner.c1 { left: 1cqh; top: 1cqh; }
 .corner.c2 { right: 1cqh; bottom: 1cqh; }
-.wall[data-bg="letters"].detailed { display: grid; grid-template: minmax(0, 1fr) / auto 1fr; align-items: center; gap: 4cqw; padding: 6cqh 5cqw; }
+.wall[data-bg="letters"].detailed { display: grid; grid-template: minmax(0, 1fr) / 1fr auto; align-items: center; gap: 4cqw; padding: 6cqh 5cqw; }
+.wall[data-bg="letters"].detailed .about { grid-area: 1 / 1; }
 .detailed .poster { width: 46cqw; height: calc(84cqh * var(--fit, 1)); }
 
 /* Mirrored. The label moves to the side the art has left */
@@ -438,9 +432,18 @@
   [data-bg="lotus"][data-flip] .about { align-self: flex-start; }
   :is([data-bg="pond"], [data-bg="sandal"], [data-bg="gopuram"], [data-bg="palmyra"], [data-bg="peacock"], [data-bg="kolam"], [data-bg="lamp"], [data-bg="mango"], [data-bg="vine"], [data-bg="twins"], [data-bg="hills"], [data-bg="contour"], [data-bg="shapes"], [data-bg="flora"], [data-bg="rings"])[data-flip] .about { align-self: flex-end; }
   .wall[data-bg="valluvar"][data-flip] { grid-template-columns: 1fr auto; }
-  [data-bg="valluvar"][data-flip] .art { grid-area: 2 / 2; }
+  [data-bg="valluvar"][data-flip] .art { grid-area: 2 / 2; height: calc(100% + var(--sink, 0px)); margin-bottom: calc(-1 * var(--sink, 0px)); }
   [data-bg="valluvar"][data-flip] .about { grid-area: 2 / 1; justify-self: start; }
   [data-bg="valluvar"][data-flip] .extras::before { left: -1.5rem; right: 0; }
+}
+
+/* On a wide screen the space is shared: above the kural, under it, and under the explanation. src/preview/draw.js
+   does the same */
+@container (min-aspect-ratio: 1001/1000) {
+  .wall.wall.wall:not(.decade, .long, [data-bg="valluvar"], [data-bg="letters"]) { justify-content: space-evenly; gap: 2cqh; padding-block: 5cqh; }
+  .wall.wall.wall:not(.decade, .long, [data-bg="valluvar"], [data-bg="letters"]) :is(.about, .verse) { margin-block: 0; }
+  .wall.wall[data-bg="valluvar"]:not(.decade, .long) { padding-top: 13cqh; }
+  .wall.wall[data-bg="valluvar"]:not(.decade, .long) .about { align-self: center; margin-top: 0; }
 }
 
 /* On a tall screen the lines wrap, so the letters can stay large */
@@ -558,6 +561,12 @@
   .wall[data-bg="valluvar"].detailed { padding-top: 6cqh; padding-bottom: calc(var(--edge) * 2.1); }
   [data-bg="valluvar"] .about { grid-area: 2 / 1; justify-self: start; margin-top: 3cqh; }
   .art { grid-area: 3 / 1; justify-self: center; max-height: min(40cqh, 78cqw); }
+}
+
+/* and the art stands on the code and the small kural. Patterns go on behind them */
+@container (max-aspect-ratio: 1/1) {
+  .wall.wall:not(.long, [data-bg="valluvar"]) .scene { display: block; position: absolute; inset: 0 0 var(--foot, 0px); overflow: clip; }
+  .wall:is([data-bg="mandala"], [data-bg="kumkum"], [data-bg="contour"], [data-bg="rings"], [data-bg="letters"], [data-bg="sandal"]) .scene.scene.scene { overflow: visible; }
 }
 
 /* On a phone the kural is as large as it can be, in the middle of the wall. src/preview/draw.js does

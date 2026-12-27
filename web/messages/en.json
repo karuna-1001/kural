@@ -16,6 +16,7 @@
     "midnight": "Midnight"
   },
   "traditional": "Traditional spelling",
+  "small": "Small kural in the other spelling",
   "previousKural": "Previous kural",
   "nextKural": "Next kural",
   "previousAdhikaram": "Previous adhikaram",
@@ -24,8 +25,8 @@
   "copied": "Copied",
   "copyFailed": "Could not copy",
   "allDivisions": "All",
-  "paals": { "1": "Aram", "2": "Porul", "3": "Inbam" },
-  "paalNames": { "1": "Arathuppaal", "2": "Porutpaal", "3": "Inbathuppaal" },
+  "paals": { "1": "Virtue", "2": "Wealth", "3": "Love" },
+  "paalNames": { "1": "Book of Virtue", "2": "Book of Wealth", "3": "Book of Love" },
   "divisionFilter": "Choose a paal",
   "resultsFor": "Results for “{q}”",
   "resultCount": "{n} kurals",

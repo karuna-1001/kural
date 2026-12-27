@@ -455,6 +455,17 @@
             }
           },
           {
+            "name": "small",
+            "in": "query",
+            "description": "none leaves out the kural in its traditional spelling, small beside the QR code. Not used with words, as the whole kural stands there then",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
+          },
+          {
             "name": "download",
             "in": "query",
             "description": "1 to save the file instead of showing it",

@@ -31,7 +31,7 @@ describe('GET /api/wallpaper', () => {
 
   test.each(['kural=0', 'kural=1331', 'kural=x', 'kural=1&kural=2', 'size=huge', 'width=500', 'size=phone&width=500&height=500', 'width=100&height=100',
     'width=3841&height=2000', 'width=3000&height=3000', 'width=2000&height=300', 'colour=pink', 'background=cat', 'colour=grey&colour=leaf', 'explanation=muva',
-    'words=0', 'words=2-', 'words=a', 'layout=star', 'layout=big&background=lotus', 'qr=1'
+    'words=0', 'words=2-', 'words=a', 'layout=star', 'layout=big&background=lotus', 'qr=1', 'small=1'
   ])('refuses %s', async (query) => {
     const res = await get(`?${query}`);
     expect([res.status, res.body.error]).toEqual([400, 'Validation failed']);
@@ -137,6 +137,6 @@ test('every kural can be laid out with one word large and a QR code, in every le
     const whole = drawing.lines.map(line => line.split(' ').map((word, i) => ({ word, strong: !i })));
     const layout = layouts[number % layouts.length], link = `https://example.com/kural/${number}`;
     expect(drawSvg({ ...drawing, art: 'letters', layout, link, width: 1170, height: 2532 })).not.toMatch(/NaN|undefined|Infinity/);
-    expect(drawSvg({ ...drawing, lines: [first], whole, link, width: 1920, height: 1080 })).not.toMatch(/NaN|undefined|Infinity/);
+    expect(drawSvg({ ...drawing, lines: [first], small: whole, partial: true, link, width: 1920, height: 1080 })).not.toMatch(/NaN|undefined|Infinity/);
   }
 }, 30000);

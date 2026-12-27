@@ -155,7 +155,8 @@ layout and e-ink greys. Parimelazhagar's commentary is under the kural until ano
 each meaning, and `web/commentary.js` leaves those quotes out; the API still gives his whole text.
 The 1886 English translations can be there too, or G.U. Pope's English verse in large letters with the Tamil kural under it.
 
-Every wallpaper has a QR code in its bottom right corner that opens its kural or chapter on the website. It holds only the
+Every wallpaper has a QR code at its bottom left that opens its kural or chapter on the website. Beside it the kural is
+small in its traditional spelling, or whole when only some of its words are large. The code holds only the
 address, with `?qr` at its end: who scans it first sees only the filled wallpaper, and the arrow in its corner brings
 the buttons. `web/qr.js` makes it without a library. With `?words=1-2` after a kural's address only its
 first two words are large, and the whole kural is small at the bottom; `t` before the numbers counts
@@ -241,6 +242,7 @@ Returns a PNG picture of a kural with its number, chapter, iyal, paal and one ex
 | `colour` | `sandal`, `turmeric`, `leaf`, `indigo`, `dusk`, `palm`, `kumkum`, `night`, or `grey` for 16 greys (e-ink) |
 | `background` | Any art of the website, such as `lotus` or `gopuram`. The full list is in `/api-docs` |
 | `explanation` | `parimelazhagar` (default, Tamil), `drewlazarus` (English meaning), `gupope` (English verse) or `none` |
+| `small` | `none` leaves out the kural in its traditional spelling, small beside the QR code |
 | `download` | `1` to save the file instead of showing it |
 
 Without `colour` or `background`, the kural has the same look as on the website. Pictures have at most 256

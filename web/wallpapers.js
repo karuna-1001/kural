@@ -856,3 +856,6 @@ export const mix = (seed) => {
     layout: layouts[round % layouts.length]
   };
 };
+
+// The flower between the names at the top, in a square of 12
+export const flowerDot = '<path fill="currentColor" d="M6 5.6C3.6 4 3.9 1.6 6 0 8.1 1.6 8.4 4 6 5.6ZM6.4 6C8 3.6 10.4 3.9 12 6 10.4 8.1 8 8.4 6.4 6ZM6 6.4C8.4 8 8.1 10.4 6 12 3.9 10.4 3.6 8 6 6.4ZM5.6 6C4 8.4 1.6 8.1 0 6 1.6 3.9 4 3.6 5.6 6Z"/>';
