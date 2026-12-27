@@ -31,6 +31,7 @@ const font = {
 const { wallpapers, mix, lettering, layouts, tints, sizes, kuralOn } = new Function(
   `${web('wallpapers.js').replace(/^export /gm, '')}\nreturn { wallpapers, mix, lettering, layouts, tints, sizes, kuralOn };`)();
 const { qrPicture } = new Function(`${web('qr.js').replace(/^export /gm, '')}\nreturn { qrPicture };`)();
+const { meaningOf } = new Function(`${web('commentary.js').replace(/^export /gm, '')}\nreturn { meaningOf };`)();
 const { encodePng } = new Function(`${web('png.js').replace(/^export /gm, '')}\nreturn { encodePng };`)();
 
 /* ---------- The part of wallpaper.css that applies to a picture of one kural ---------- */
@@ -174,9 +175,6 @@ const lettersOf = (words) => Array.from(letters.segment(words.normalize('NFC')),
   if (!(segment in widths)) throw new Error(`No width for “${segment}” in “${words}”`);
   return segment;
 });
-// A pulli that does not follow a consonant is a typing error of the source, which fonts show as a dotted
-// circle or not at all. Only the picture leaves it out
-const withoutStrays = (words) => words.normalize('NFC').replace(/([அ-ஔா-ௌ])்/g, '$1').replace(/்(?=[ா-ௌ])/g, '');
 const widthOf = (words, size) => lettersOf(words).reduce((sum, letter) => sum + widths[letter], 0) * size / UNITS;
 // rim: a colour round the letters, which keeps line art clear of them
 function textAt(words, x, y, size, fill, rim) {
@@ -262,24 +260,18 @@ const beside = (link) => Math.max(MARGIN, link ? CODE + CORNER + LABEL * 0.9 : 0
 const LEADING = 1.5; // its rows, in letter heights
 const explainedSize = () => PHONE ? 25 : 20;
 
-// Rows no wider than the column, each of words in one of two colours. As on the website, the words
-// that Parimelazhagar explains, which come before “ = ”, stand out
+// Rows no wider than the column
 function explain({ text, by }, column, size) {
-  const parts = text.split('; ').map((part, i, all) => {
-    const [, term, meaning] = part.match(/^(.+?) = ([\s\S]*)$/) || [null, '', part];
-    return [[term, true], [meaning + (i < all.length - 1 ? ';' : ''), false]];
-  }).flat();
-  const words = [...parts, [`(${by})`, false]].flatMap(([run, strong]) =>
-    withoutStrays(run).split(/\s+/).filter(Boolean).map(word => ({ word, strong })));
+  const words = `${meaningOf(text)} (${by})`.split(/\s+/);
   const rows = [], space = widthOf(' ', size);
   let x = Infinity;
-  for (const { word, strong } of words) {
+  for (const word of words) {
     const width = widthOf(word, size);
     if (x + width > column) {
       rows.push([]);
       x = 0;
     }
-    rows.at(-1).push({ word, strong, x });
+    rows.at(-1).push({ word, x });
     x += width + space;
   }
   const width = Math.max(...rows.map(row => row.at(-1).x + widthOf(row.at(-1).word, size)));
@@ -291,8 +283,8 @@ const patchAt = (x, y, { width, height }, vars) => Array.from({ length: 12 }, (_
     `<rect x="${x - out}" y="${y - out}" width="${width + 2 * out}" height="${height + 2 * out}" rx="${out + 6}" fill="${vars['--wall']}" fill-opacity=".14"/>`).join('');
 function explanationAt(text, x, y, vars) {
   const { rows, size } = text;
-  return patchAt(x, y, text, vars) + rows.map((row, i) => row.map(({ word, strong, x: at }) =>
-    textAt(word, x + at, y + (i * LEADING + 1.05) * size, size, vars[strong ? '--first' : '--field'])).join('')).join('');
+  return patchAt(x, y, text, vars) + rows.map((row, i) => row.map(({ word, x: at }) =>
+    textAt(word, x + at, y + (i * LEADING + 1.05) * size, size, vars['--field'])).join('')).join('');
 }
 
 // The lettering poster over its label
@@ -366,7 +358,7 @@ function drawSvg({ title, lines, label, part, whole, link, explanation, seed, ar
   const highest = Math.max(clear, valluvar && LONG ? HEIGHT * 0.12 : length(styleOf([], look)['padding-top'] ?? '9cqh'));
   const lowest = HEIGHT * (PHONE ? valluvar ? 0.7 : LONG ? 0.82 : 0.92 : explanation ? 0.92 : centred ? 0.8 : 0.6); // the art has the rest
   const right = LONG || valluvar && TALL ? MARGIN : beside(link); // where the explanation ends
-  const column = TALL ? WIDTH - MARGIN - right : WIDTH * (centred ? 0.64 : valluvar ? 0.46 : link ? 0.5 : 0.58);
+  const column = TALL ? WIDTH - MARGIN - right : WIDTH * (centred ? 0.64 : valluvar ? 0.46 : link ? 0.45 : 0.58);
   const labelIn = (width) => labelOf({ whole, label, part }, width, vars, grey);
   const sign = labelIn(TALL || (explanation || whole) && !centred ? column : WIDTH * 0.86), labelHeight = sign.height, across = sign.width;
   // The explanation shrinks with the kural until there is room for both

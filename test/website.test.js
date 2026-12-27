@@ -79,6 +79,22 @@ describe('shared links', () => {
     }
   });
 
+  test('shows the commentary without the words it quotes from the kural', () => {
+    const source = fs.readFileSync(path.join(__dirname, '../web/commentary.js'), 'utf8').replace(/^export /gm, '');
+    const { meaningOf } = new Function(`${source}; return { meaningOf };`)();
+    const { explanationOf } = require('../src/preview/explanations');
+    const shown = (number) => meaningOf(explanationOf(number, 'parimelazhagar').text);
+    expect(shown(1)).toBe('எழுத்துக்கள் எல்லாம் அகரமாகிய முதலை உடையன; அதுபோல உலகம் ஆதிபகவனாகிய முதலை உடைத்து.');
+    expect(shown(2)).toContain('பயன் யாது? மெய்யுணர்வினை');
+    expect(shown(118)).toBe('முன்னே தான்சமனாகநின்று பின் தன்கண் வைத்த பாரத்தை வரையறுக்குந் துலாம்போல அமைந்து இலக்கணங்களான் அமைந்து ஒருபக்கத்துக் கோடாமை சான்றோர்க்கு அழகாம்.');
+    expect(shown(1182)).toMatch(/^\(யான் ஆற்றியுளேன் ஆகவும்\) இப்பசப்புத்தான்/); // his own remark
+    for (let number = 1; number <= 1330; number++) {
+      expect(shown(number)).not.toMatch(/=|^[;,:]|[;,]\s*[;,:]/);
+      expect(shown(number).length).toBeGreaterThan(30);
+    }
+    for (const id of ['drewlazarus', 'gupope']) expect(meaningOf(explanationOf(1, id).text)).toBe(explanationOf(1, id).text);
+  });
+
   // The rows of one that a scanner read correctly
   test('makes QR codes', () => {
     const source = fs.readFileSync(path.join(__dirname, '../web/qr.js'), 'utf8').replace(/^export /gm, '');

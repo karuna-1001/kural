@@ -151,8 +151,9 @@ The buttons on the wallpaper are in a bar of three groups, which the arrow at it
 middle, round the number, they go to the kural before, the one after or a random one. At the right
 they show the whole chapter, the meaning and the QR code or not, give a new look, share, and open
 the settings, which choose the words to set large, the background, colours, typeface, text shadow, lettering
-layout and e-ink greys. Parimelazhagar's commentary is under the kural until another choice is made;
-the 1886 English translations can be there too, or G.U. Pope's English verse in large letters with the Tamil kural under it.
+layout and e-ink greys. Parimelazhagar's commentary is under the kural until another choice is made. It quotes the kural before
+each meaning, and `web/commentary.js` leaves those quotes out; the API still gives his whole text.
+The 1886 English translations can be there too, or G.U. Pope's English verse in large letters with the Tamil kural under it.
 
 Every wallpaper has a QR code in its bottom right corner that opens its kural or chapter on the website. It holds only the
 address, with `?qr` at its end: who scans it first sees only the filled wallpaper, and the arrow in its corner brings

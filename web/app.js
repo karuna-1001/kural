@@ -1,5 +1,6 @@
 import { kuralOn, layouts, lettering, mix, sizes, tints, wallpapers } from './wallpapers.js';
 import { qrPicture } from './qr.js';
+import { meaningOf } from './commentary.js';
 import { drawImage, makePdf, makePptx, makeZip, pngOf } from './export.js';
 
 const TOTAL = 1330;
@@ -353,10 +354,7 @@ const chosenLead = () => leads.find(l => l === localStorage.getItem('lead')) || 
 // Until something is chosen, one explanation in the wallpaper's language
 const chosenExtras = () => (localStorage.getItem('extras') ?? { ta: 'parimelazhagar', en: 'drewlazarus' }[chosenLead()]).split(' ');
 
-// Parimelazhagar's commentary reads "words of the kural = meaning; words = meaning"
-// A pulli that does not follow a consonant is a typing error of the source, which shows as a dotted circle
-const withoutStrays = (text) => text.normalize('NFC').replace(/([அ-ஔா-ௌ])்/g, '$1').replace(/்(?=[ா-ௌ])/g, '');
-const extraText = (text) => esc(withoutStrays(text)).split('; ').map(part => part.replace(/^(.+?) = /, '<b>$1</b> ')).join('; ').replace(/\n/g, '<br>');
+const extraText = (text) => esc(meaningOf(text)).replace(/\n/g, '<br>');
 
 const popeOf = (kural) => kural.translations.en.find(w => w.translator_id === 'gupope');
 function extrasHtml(kural) {
