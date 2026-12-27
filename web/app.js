@@ -369,17 +369,12 @@ function extrasHtml(kural) {
   }).join('');
 }
 
-// The buttons for another kural stand at both sides of its number: between the other two groups where
-// there is room, and else in a row of their own
-const BUTTON = 44;
-function arrangeButtons(wall, title) {
+// The set in the middle has a row of its own where it does not fit between the other two groups
+function arrangeButtons(wall) {
   const view = wall.parentElement.parentElement;
   if (!view.matches('.view')) return; // a picture being made
-  const [left, right] = [...view.querySelectorAll('.group')].map(group => group.offsetWidth);
-  const half = title.offsetWidth / 2 + 6;
-  view.style.setProperty('--title', `${2 * half}px`);
-  view.style.setProperty('--step', `${Math.min(BUTTON, (view.clientWidth / 2 - half) / 2)}px`); // smaller beside a long date on a phone
-  view.classList.toggle('narrow', view.clientWidth / 2 < half + 2 * BUTTON + Math.max(left, right) + 16);
+  const sides = [...view.querySelectorAll('.group')].map(group => group.offsetWidth);
+  view.classList.toggle('narrow', view.clientWidth < view.querySelector('.middle').offsetWidth + 2 * Math.max(...sides) + 32);
 }
 
 // Shrinks the wallpaper's text until all of it fits inside the padding. If it would get too
@@ -389,7 +384,7 @@ function fitWall(wall) {
   const first = wall.querySelector('.scene').nextElementSibling, last = wall.lastElementChild;
   wall.classList.remove('long');
   const title = wall.querySelector('.title');
-  arrangeButtons(wall, title);
+  arrangeButtons(wall);
   // The text starts below the title, which on the page is level with the buttons or below them
   const clearTitle = () => {
     wall.style.paddingTop = '';
@@ -404,11 +399,24 @@ function fitWall(wall) {
     const { firstElementChild: a, lastElementChild: b } = ten;
     return b.offsetLeft + b.offsetWidth - a.offsetLeft > ten.clientWidth + 1;
   };
+  // Whether words run into the QR code
+  const qr = wall.querySelector('.qr'), range = document.createRange();
+  const meets = () => {
+    if (!qr) return false;
+    const code = qr.getBoundingClientRect();
+    return [...wall.querySelectorAll('.extras p, .whole span, .couplets span')].some(part => {
+      range.selectNodeContents(part);
+      const { right, bottom } = range.getBoundingClientRect();
+      return right > code.left - 4 && bottom > code.top - 2;
+    });
+  };
+  // On a tall wall Valluvar sits under the words, which make room for him
+  const crowded = () => art && !ten && wall.clientHeight > wall.clientWidth && art.clientHeight < wall.clientHeight * 0.22;
   let size = 1;
   for (; size > 0.5; size -= 0.05) {
     wall.style.setProperty('--fit', size);
     fitVerse(wall);
-    if (first.offsetTop >= top && last.offsetTop + last.offsetHeight <= bottom && !tooWide()) break;
+    if (first.offsetTop >= top && last.offsetTop + last.offsetHeight <= bottom && !tooWide() && !meets() && !(size > 0.7 && crowded())) break;
   }
   if (size <= 0.5) {
     wall.classList.add('long');
@@ -539,6 +547,7 @@ function settingsHtml(subject) {
 function wallHtml(subject, { art, tint, flip, alt, layout, font }) {
   // In a few greys the second arrangement leaves no clear place for ten kurals, nor these for one
   if (chosenGrey() !== 'colour' && (!subject.kural || ['mandala', 'lotus', 'pond', 'peacock'].includes(art))) alt = false;
+  if (chosenQr()) flip = !['lotus', 'valluvar'].includes(art); // the art stands at the left, clear of the code
   const { kurals, kural = kurals[0] } = subject;
   const { chapter, section, division } = kural;
   const chosen = subject.kural && chosenWords(subject);
@@ -553,15 +562,15 @@ function wallHtml(subject, { art, tint, flip, alt, layout, font }) {
     title = `${words.siteName} ${kural.number}${day ? `<span>${words.today}, ${day}</span>` : ''}`;
     const large = chosen ? chosen.large : lead === 'en' ? popeOf(kural).text.split('\n').map(line => line.trim()) : linesOf(kural);
     content = `${art === 'letters' ? `<p class="poster" lang="${lead}" data-layout="${layout}" data-lines="${esc(JSON.stringify(large))}"></p>` : `<p class="verse${large.length === 1 ? ' single' : ''}" lang="${lead}">${verse(large)}</p>`}
-      <div class="about"><div class="sign">${qrHtml(subject)}<div>${chosen ? `<p class="whole" lang="${lead}">${chosen.whole}</p>` : ''}<h1>${esc(nameOf(chapter, lead))} ${part}</h1></div></div><div class="extras">${added}</div></div>`;
+      <div class="about"><div class="sign">${chosen ? `<p class="whole" lang="${lead}">${chosen.whole}</p>` : ''}<h1>${esc(nameOf(chapter, lead))} ${part}</h1></div><div class="extras">${added}</div></div>`;
   } else {
     className += ' decade';
     title = `${words.siteName} ${kurals[0].number}–${kurals.at(-1).number}`;
-    content = `<div class="about"><div class="sign"><h1>${esc(nameOf(chapter, lead))} ${part}</h1>${qrHtml(subject)}</div></div>
+    content = `<div class="about"><h1>${esc(nameOf(chapter, lead))} ${part}</h1></div>
       <ol class="couplets" lang="ta">${kurals.map(k => `<li><b>${k.number}</b><p>${verse(linesOf(k))}</p></li>`).join('')}</ol>`;
   }
-  return `<div class="${className}" lang="${lead}" data-bg="${art}" data-tint="${tint}"${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${font}" data-shadow="${chosenShadow()}">
-    <p class="title">${title}</p><div class="scene">${wallpapers.find(w => w.id === art).draw()}</div>${content}</div>`;
+  return `<div class="${className}" lang="${lead}" data-bg="${art}" data-tint="${tint}"${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${font}" data-shadow="${chosenShadow()}"${chosenQr() ? ' data-qr' : ''}>
+    <p class="title">${title}</p>${qrHtml(subject)}<div class="scene">${wallpapers.find(w => w.id === art).draw()}</div>${content}</div>`;
 }
 
 // subject: { kurals: the chapter's ten, kural: the one to show, or none for all ten }
@@ -580,8 +589,9 @@ function viewHtml(subject, filled) {
       </div>
       <div class="middle">
         ${iconLink('prev', `${base}/${number - 1}`, kural ? t.previousKural : t.previousAdhikaram, number > 1, 'rel="prev"')}
-        <div>${iconLink('next', `${base}/${number + 1}`, kural ? t.nextKural : t.nextAdhikaram, number < last, 'rel="next"')}
-        ${iconLink('random', `${base}/${Math.floor(Math.random() * last) + 1}`, kural ? t.anotherKural : t.anotherAdhikaram)}</div>
+        <b>${number}</b>
+        ${iconLink('next', `${base}/${number + 1}`, kural ? t.nextKural : t.nextAdhikaram, number < last, 'rel="next"')}
+        ${iconLink('random', `${base}/${Math.floor(Math.random() * last) + 1}`, kural ? t.anotherKural : t.anotherAdhikaram)}
       </div>
       <div class="group">
         ${iconToggle('ten', t.adhikaram, !kural)}

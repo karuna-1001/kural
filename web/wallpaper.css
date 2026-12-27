@@ -21,12 +21,11 @@
 .wall .verse span + span { color: var(--second); }
 .wall h1 { margin: 0; font: 700 clamp(1.1rem, 2cqw, 2rem)/1.5 var(--kural); color: var(--label, var(--field)); }
 .wall h1 span { display: block; font-weight: 500; }
-/* The number, at the top in the middle. On the page it stands between the buttons for the kural before
-   and after, level with the other buttons where there is room, and below them elsewhere */
+/* The number, at the top in the middle. On the page it is below the buttons, which have one row or two */
 .title { position: absolute; z-index: 1; top: 3cqh; left: 50%; translate: -50%; margin: 0; text-align: center; white-space: nowrap; font: 700 clamp(1.1rem, 2cqw, 2rem)/1.4 var(--kural); color: var(--label, var(--field)); }
 .title span { display: block; font-size: .7em; font-weight: 500; }
-.view > .stage .title { top: .4rem; min-height: 2.75rem; display: grid; align-content: center; }
-.view.narrow > .stage .title { top: 3.15rem; }
+.view > .stage .title { top: 3.4rem; }
+.view.narrow > .stage .title { top: 6.1rem; }
 .wall h1 .part { font-size: .85em; font-weight: 400; }
 
 /* The colour sets. --wall is the ground, --first and --second a darker and a lighter shade for the
@@ -82,22 +81,32 @@
 .wall.detailed { gap: 3cqh; }
 .scene > svg { position: absolute; overflow: visible; }
 
-/* The QR code beside the label. It is always dark on light, or scanners would miss it */
-.sign { position: relative; z-index: 1; display: flex; align-items: center; gap: 1rem; }
-.sign h1 { text-align: start !important; }
-.qr { flex: none; width: max(4.7rem, 14cqmin); --tile: var(--wall); --ink: var(--first); }
+/* The QR code in the bottom right corner. It is always dark on light, or scanners would miss it */
+.wall { --code: max(4.5rem, 14.5cqmin); --corner: 3.5cqmin; }
+.qr { position: absolute; z-index: 2; right: var(--corner); bottom: var(--corner); width: var(--code); --tile: var(--wall); --ink: var(--first); }
+[data-bg="valluvar"] .qr { bottom: 9.5cqh; }
+.long .qr { display: none; }
 :is([data-tint="kumkum"], [data-tint="night"]) .qr { --tile: var(--second); --ink: var(--wall); }
 [data-grey]:not([data-grey="colour"]) .qr { --tile: #fff; --ink: #000; }
 .qr .tile { fill: var(--tile); }
 .qr .ink { fill: var(--ink); }
-.wall:is([data-bg="mandala"], [data-bg="kumkum"], [data-bg="letters"]):not(.detailed, .decade) .sign { justify-content: center; }
-.decade .sign { gap: 3cqw; }
+/* Text beside the code ends before it */
+@container (min-aspect-ratio: 1001/1000) {
+  .wall.wall[data-qr]:is(.detailed, .partial):not([data-bg="mandala"], [data-bg="kumkum"], [data-bg="letters"], [data-bg="valluvar"]) .about { max-width: 50cqw; margin-inline-end: max(0px, var(--code) + var(--corner) + 1.2rem - 7cqw); }
+}
+@container (min-aspect-ratio: 6001/10000) and (max-aspect-ratio: 1/1) {
+  .wall.wall[data-qr]:is(.detailed, .partial):not([data-bg="valluvar"]) .about { margin-inline-end: max(0px, var(--code) + var(--corner) + 1.2rem - 7cqw); }
+}
+@container (max-aspect-ratio: 1/1) {
+  .wall.wall[data-qr][data-bg="letters"]:not(.decade) .about { margin-inline-end: max(0px, var(--code) + var(--corner) + 1.2rem - 6cqw); }
+}
+.wall:is(.detailed, .partial):not([data-bg="mandala"], [data-bg="kumkum"], [data-bg="letters"]) h1 { text-align: start !important; }
 
 /* Only some words large. The whole kural is small, over the label, at the bottom */
 .whole { margin: 0; font: 600 clamp(1rem, 1.7cqw, 1.8rem)/1.5 var(--kural); font-stretch: 85%; color: var(--label, var(--field)); }
 .whole span { display: block; }
 .whole b { font-weight: 700; color: var(--first); }
-.partial .sign { isolation: isolate; }
+.partial .sign { position: relative; isolation: isolate; }
 .partial .sign::before { content: ""; position: absolute; inset: -.8rem; z-index: -1; filter: blur(.7rem); background: color-mix(in srgb, var(--patch, var(--wall)) 78%, transparent); }
 .partial .extras { display: none; }
 .wall.partial .verse { font-size: calc(min(7cqw, 13cqh) * var(--fit, 1)); }

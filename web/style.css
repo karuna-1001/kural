@@ -91,11 +91,11 @@ span.icon { opacity: .3; cursor: default; }
 /* The buttons lie on the wallpaper, in its own colours */
 .controls { position: absolute; z-index: 3; inset: .4rem .4rem auto; display: flex; justify-content: space-between; pointer-events: none; transition: opacity .4s; }
 .controls :is(.icon, .settings) { pointer-events: auto; }
-.group, .group > span, .middle > div { display: flex; }
-/* --title is as wide as the number, which is on the wallpaper itself */
-.middle { position: absolute; left: 50%; width: max-content; translate: -50%; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--title); }
-.controls .middle .icon { width: var(--step); }
-.middle > .icon { justify-self: end; }
+.group, .group > span { display: flex; }
+/* The arrows with only the number between them. The wallpaper has its own title below */
+.middle { position: absolute; left: 50%; translate: -50%; display: flex; align-items: center; background: color-mix(in srgb, var(--wall) 70%, transparent); border-radius: 6px; color: var(--field); }
+.middle b { min-width: 2.6em; text-align: center; font: 700 1.15rem/1 var(--kural); font-variant-numeric: tabular-nums; }
+.controls .middle .icon { background: none; box-shadow: none; }
 .narrow .middle { top: 2.75rem; }
 .controls .icon { background: color-mix(in srgb, var(--wall) 70%, transparent); color: var(--field); }
 .controls .icon { border-radius: 6px; }
