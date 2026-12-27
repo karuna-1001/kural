@@ -113,7 +113,8 @@ span.icon { opacity: .3; cursor: default; }
 .controls [aria-pressed="true"]::after { content: ""; position: absolute; inset: auto .6rem .25rem; height: 3px; border-radius: 2px; background: currentColor; }
 .controls .icon:is(a, button, summary):hover, .controls .settings[open] > .icon { background: color-mix(in srgb, var(--field) 22%, var(--wall)); }
 .controls span.icon { opacity: 1; }
-.controls span.icon svg { opacity: .35; }
+.controls :is(span.icon, .icon:disabled) svg { opacity: .35; }
+.controls .icon:disabled { background: none; cursor: default; }
 
 /* Settings. Each is a list between two buttons */
 .settings form {

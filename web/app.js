@@ -61,6 +61,7 @@ async function wakeApi() {
   const call = () => awake(`${API}/api/couplets/1`);
   while (API && !await call().catch(() => false)) await pause(30000);
   document.documentElement.dataset.api = 'ready';
+  showMeaningToggle();
   if (API) setInterval(() => { if (!document.hidden) call().catch(() => {}); }, 10 * 60000);
 }
 
@@ -514,6 +515,15 @@ const iconButton = (name, label, data) =>
 const iconToggle = (name, label, on) => iconButton(name, label, `data-toggle="${name}" aria-pressed="${on}"`);
 const hasMeaning = () => chosenExtras().some(Boolean);
 
+// It is disabled, not taken away, where there is no explanation, so that the other buttons stay in place:
+// for ten kurals, for chosen words, and until the API answers
+function showMeaningToggle() {
+  const button = main.querySelector('[data-toggle="meaning"]');
+  if (!button) return;
+  button.disabled = !document.documentElement.dataset.api || !!main.querySelector('.stage :is(.decade, .partial)');
+  button.ariaPressed = !button.disabled && hasMeaning();
+}
+
 // Shows whether a click goes to the full screen or back to the window
 const fullButton = () => document.fullscreenElement ? iconButton('window', t.leaveFullScreen, 'data-full') : iconButton('full', t.fullScreen, 'data-full');
 
@@ -610,7 +620,7 @@ function viewHtml(subject, filled) {
       </div>
       <div class="group">
         ${iconToggle('ten', t.adhikaram, !kural)}
-        ${kural ? `<span class="with-api meanings">${iconToggle('meaning', t.explanation, hasMeaning())}</span>` : ''}
+        ${iconToggle('meaning', t.explanation, false)}
         ${iconToggle('qr', t.qr, chosenQr())}
         ${iconButton('shuffle', t.newLook, 'data-shuffle')}
         ${iconButton('share', t.shareOrSave, 'data-share')}
@@ -627,6 +637,7 @@ function wireView(subject) {
     stage.innerHTML = wallHtml(subject, look);
     view.querySelector('.controls').dataset.tint = look.tint;
     fitWall(stage.firstElementChild);
+    showMeaningToggle();
     fetchWorks();
   };
   // Adds the commentary and translations when they come later than the kural
@@ -638,6 +649,7 @@ function wireView(subject) {
     redraw();
   };
   fitWall(stage.firstElementChild);
+  showMeaningToggle();
   fetchWorks();
   stageSize.disconnect();
   stageSize.observe(stage);
@@ -689,7 +701,7 @@ function wireView(subject) {
   });
   const showToggles = () => {
     view.querySelector('[data-toggle="qr"]').ariaPressed = chosenQr();
-    if (kural) view.querySelector('[data-toggle="meaning"]').ariaPressed = hasMeaning();
+    showMeaningToggle();
   };
   const toggles = {
     ten() {
