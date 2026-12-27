@@ -11,7 +11,8 @@
   --turmeric: #f5bd1f;
   --field: #1d6142;
   --accent: light-dark(#1d6142, #7fcfa5);
-  --kural: "Anek Tamil", "Noto Sans Tamil", "Tamil Sangam MN", sans-serif;
+  --plain: "Anek Tamil", "Noto Sans Tamil", "Tamil Sangam MN", sans-serif;
+  --kural: var(--plain); /* a wallpaper can have another typeface for its large words, see wallpaper.css */
   --text: "Noto Sans Tamil", "Tamil Sangam MN", system-ui, sans-serif;
 }
 /* The theme chosen in the header. Without one, the page is light or dark as the device is */

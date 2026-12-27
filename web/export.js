@@ -31,7 +31,7 @@ async function loadStyles(families) {
 // Only the typefaces the element uses, as each one adds to the size
 const styles = (element) => {
   const wall = getComputedStyle(element.querySelector('.wall'));
-  const families = wall.getPropertyValue('--kural') + wall.getPropertyValue('--text');
+  const families = wall.getPropertyValue('--kural') + wall.getPropertyValue('--plain') + wall.getPropertyValue('--text');
   if (!stylesFor.has(families)) stylesFor.set(families, loadStyles(families).catch((err) => { stylesFor.delete(families); throw err; }));
   return stylesFor.get(families);
 };

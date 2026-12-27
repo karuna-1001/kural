@@ -23,7 +23,7 @@
 .wall h1 { margin: 0; font: 700 clamp(1.1rem, 2cqw, 2rem)/1.5 var(--kural); color: var(--label, var(--field)); }
 .wall h1 span { display: block; font-weight: 500; }
 /* The paal, iyal, adhikaram and number, at the top in the middle, in two rows where one is too wide. On the page it is below the buttons, which have one row or two */
-.title { position: absolute; z-index: 1; top: 3cqh; left: 50%; translate: -50%; margin: 0; width: max-content; max-width: 92cqw; text-align: center; font: 600 clamp(1rem, 1.7cqw, 1.8rem)/1.45 var(--kural); color: var(--label, var(--field)); }
+.title { position: absolute; z-index: 1; top: 3cqh; left: 50%; translate: -50%; margin: 0; width: max-content; max-width: 92cqw; text-align: center; font: 600 clamp(1rem, 1.7cqw, 1.8rem)/1.45 var(--plain); color: var(--label, var(--field)); }
 .title span { display: inline-block; }
 .dot { width: .62em; height: .62em; margin: 0 .5em; vertical-align: .08em; opacity: .75; }
 .title.rows > span { display: block; width: max-content; margin-inline: auto; white-space: nowrap; }
@@ -87,7 +87,7 @@
 .extras p { margin: 0; }
 .extras p + p { margin-top: .8em; }
 /* The Tamil kural under the English verse */
-.extras .under { font: 600 1.45em/1.5 var(--kural); font-stretch: 85%; }
+.extras .under { font: 600 1.45em/1.5 var(--plain); font-stretch: 85%; }
 .under span { display: block; color: var(--first); }
 .under span + span { padding-inline-start: 1.6em; color: var(--second); }
 .extras .under + p { margin-top: .3em; }
@@ -108,7 +108,7 @@
 .qr .tile { fill: var(--tile); }
 .qr .ink { fill: var(--ink); }
 /* The small kural */
-.whole { position: relative; isolation: isolate; margin: 0; white-space: nowrap; font: 600 clamp(1rem, 1.7cqw, 1.8rem)/1.5 var(--kural); font-stretch: 85%; color: var(--label, var(--field)); }
+.whole { position: relative; isolation: isolate; margin: 0; white-space: nowrap; font: 600 clamp(1rem, 1.7cqw, 1.8rem)/1.5 var(--plain); font-stretch: 85%; color: var(--label, var(--field)); }
 .whole p { margin: 0; }
 .whole p + p { margin-top: .3em; }
 .whole .note.note { margin-top: .15em; font-size: .72em; font-weight: 500; opacity: .85; }
