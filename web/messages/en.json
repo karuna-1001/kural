@@ -68,14 +68,24 @@
     "flora": "Line flowers",
     "rings": "Loops and washes"
   },
+  "words": "Large words",
+  "wordsHint": "Tap a word, then another to take all between. The whole kural stays below in small letters.",
+  "wholeKural": "Whole kural large",
+  "qr": "QR code",
   "layout": "Lettering layout",
   "layouts": {
     "random": "Any",
     "block": "Rows",
     "round": "Circle",
     "steps": "Steps",
-    "big": "One big word",
-    "slant": "Slanted"
+    "big": "Longest word big",
+    "slant": "Slanted",
+    "first": "First word big",
+    "middle": "Middle word big",
+    "last": "Last word big",
+    "ribbon": "Word on a ribbon",
+    "paper": "Paper strips",
+    "loops": "Looping line"
   },
   "extras": {
     "parimelazhagar": "Parimelazhagar (Tamil)",
@@ -139,7 +149,6 @@
   "saveThenPost": "Ready. Save it, then share it.",
   "exportFailed": "The file could not be made. Try again.",
   "badSize": "The size must be between {min} and {max}.",
-  "view": "View",
   "font": "Typeface",
   "fonts": {
     "random": "Any",

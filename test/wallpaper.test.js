@@ -30,7 +30,8 @@ describe('GET /api/wallpaper', () => {
   });
 
   test.each(['kural=0', 'kural=1331', 'kural=x', 'kural=1&kural=2', 'size=huge', 'width=500', 'size=phone&width=500&height=500', 'width=100&height=100',
-    'width=3841&height=2000', 'width=3000&height=3000', 'width=2000&height=300', 'colour=pink', 'background=cat', 'colour=grey&colour=leaf', 'explanation=muva'
+    'width=3841&height=2000', 'width=3000&height=3000', 'width=2000&height=300', 'colour=pink', 'background=cat', 'colour=grey&colour=leaf', 'explanation=muva',
+    'words=0', 'words=2-', 'words=a', 'layout=star', 'layout=big&background=lotus', 'qr=1'
   ])('refuses %s', async (query) => {
     const res = await get(`?${query}`);
     expect([res.status, res.body.error]).toEqual([400, 'Validation failed']);
@@ -100,5 +101,42 @@ test('every kural can be laid out on a phone, a square and a screen', async () =
     const { drawing } = await cardFor('kural', String(number)), explanation = explanationOf(number, 'parimelazhagar');
     const [width, height] = [[1170, 2532], [1080, 1080], [1920, 1080]][number % 3];
     expect(drawSvg({ ...drawing, explanation, width, height })).toContain('</svg>');
+  }
+}, 30000);
+
+describe('words, layout and QR code', () => {
+  const shaped = 'width=400&height=600';
+  test('sets only some words large', async () => {
+    const [part, whole] = [await get(`?kural=1&words=1-2&${shaped}`), await get(`?kural=1&${shaped}`)];
+    expect([part.status, whole.status]).toEqual([200, 200]);
+    expect(part.body.equals(whole.body)).toBe(false);
+  });
+
+  test.each(['words=3-2', 'words=7-8'])('refuses %s, as kural 1 has seven words', async (query) => {
+    const res = await get(`?kural=1&${query}`);
+    expect([res.status, res.body.error]).toEqual([400, 'words must be from 1 to 7 for this kural']);
+  });
+
+  test('the QR code can be left out', async () => {
+    const [plain, coded] = [await get(`?kural=1&qr=none&${shaped}`), await get(`?kural=1&${shaped}`)];
+    expect(plain.status).toBe(200);
+    expect(plain.body.equals(coded.body)).toBe(false);
+  });
+
+  const { layouts } = require('../src/preview/draw');
+  test.each(layouts)('draws the layout %s', async (layout) => {
+    expect((await get(`?kural=391&layout=${layout}&${shaped}`)).type).toBe('image/png');
+  });
+});
+
+test('every kural can be laid out with one word large and a QR code, in every lettering layout', async () => {
+  const { drawSvg, layouts } = require('../src/preview/draw');
+  const { cardFor } = require('../src/preview/cards');
+  for (let number = 1; number <= 1330; number++) {
+    const { drawing } = await cardFor('kural', String(number)), [first] = drawing.lines[0].split(' ');
+    const whole = drawing.lines.map(line => line.split(' ').map((word, i) => ({ word, strong: !i })));
+    const layout = layouts[number % layouts.length], link = `https://example.com/kural/${number}`;
+    expect(drawSvg({ ...drawing, art: 'letters', layout, link, width: 1170, height: 2532 })).not.toMatch(/NaN|undefined|Infinity/);
+    expect(drawSvg({ ...drawing, lines: [first], whole, link, width: 1920, height: 1080 })).not.toMatch(/NaN|undefined|Infinity/);
   }
 }, 30000);

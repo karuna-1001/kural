@@ -414,6 +414,47 @@
             }
           },
           {
+            "name": "words",
+            "in": "query",
+            "description": "Only these words large, by their place in the kural: a number or a range, such as 1-2. The whole kural is then small at the bottom, and there is no explanation",
+            "schema": {
+              "type": "string",
+              "example": "1-2"
+            }
+          },
+          {
+            "name": "layout",
+            "in": "query",
+            "description": "How the lettering is laid out. Gives the background letters",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "block",
+                "round",
+                "steps",
+                "big",
+                "first",
+                "middle",
+                "last",
+                "ribbon",
+                "paper",
+                "loops",
+                "slant"
+              ]
+            }
+          },
+          {
+            "name": "qr",
+            "in": "query",
+            "description": "none leaves out the QR code, which opens the kural on the website",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
+          },
+          {
             "name": "download",
             "in": "query",
             "description": "1 to save the file instead of showing it",

@@ -21,17 +21,12 @@
 .wall .verse span + span { color: var(--second); }
 .wall h1 { margin: 0; font: 700 clamp(1.1rem, 2cqw, 2rem)/1.5 var(--kural); color: var(--label, var(--field)); }
 .wall h1 span { display: block; font-weight: 500; }
-/* The number, at the top in the middle. On the page the buttons are at the top right, so it stands
-   level with them where there is room, and below them elsewhere */
+/* The number, at the top in the middle. On the page it stands between the buttons for the kural before
+   and after, level with the other buttons where there is room, and below them elsewhere */
 .title { position: absolute; z-index: 1; top: 3cqh; left: 50%; translate: -50%; margin: 0; text-align: center; white-space: nowrap; font: 700 clamp(1.1rem, 2cqw, 2rem)/1.4 var(--kural); color: var(--label, var(--field)); }
 .title span { display: block; font-size: .7em; font-weight: 500; }
 .view > .stage .title { top: .4rem; min-height: 2.75rem; display: grid; align-content: center; }
-@container (max-width: 58rem) {
-  .view > .stage .title { top: 3.15rem; min-height: 0; }
-}
-@container (max-width: 68rem) {
-  .filled .view > .stage .title { top: 3.15rem; min-height: 0; }
-}
+.view.narrow > .stage .title { top: 3.15rem; }
 .wall h1 .part { font-size: .85em; font-weight: 400; }
 
 /* The colour sets. --wall is the ground, --first and --second a darker and a lighter shade for the
@@ -86,6 +81,30 @@
 .extras cite::after { content: ")"; }
 .wall.detailed { gap: 3cqh; }
 .scene > svg { position: absolute; overflow: visible; }
+
+/* The QR code beside the label. It is always dark on light, or scanners would miss it */
+.sign { position: relative; z-index: 1; display: flex; align-items: center; gap: 1rem; }
+.sign h1 { text-align: start !important; }
+.qr { flex: none; width: max(4.7rem, 14cqmin); --tile: var(--wall); --ink: var(--first); }
+:is([data-tint="kumkum"], [data-tint="night"]) .qr { --tile: var(--second); --ink: var(--wall); }
+[data-grey]:not([data-grey="colour"]) .qr { --tile: #fff; --ink: #000; }
+.qr .tile { fill: var(--tile); }
+.qr .ink { fill: var(--ink); }
+.wall:is([data-bg="mandala"], [data-bg="kumkum"], [data-bg="letters"]):not(.detailed, .decade) .sign { justify-content: center; }
+.decade .sign { gap: 3cqw; }
+
+/* Only some words large. The whole kural is small, over the label, at the bottom */
+.whole { margin: 0; font: 600 clamp(1rem, 1.7cqw, 1.8rem)/1.5 var(--kural); font-stretch: 85%; color: var(--label, var(--field)); }
+.whole span { display: block; }
+.whole b { font-weight: 700; color: var(--first); }
+.partial .sign { isolation: isolate; }
+.partial .sign::before { content: ""; position: absolute; inset: -.8rem; z-index: -1; filter: blur(.7rem); background: color-mix(in srgb, var(--patch, var(--wall)) 78%, transparent); }
+.partial .extras { display: none; }
+.wall.partial .verse { font-size: calc(min(7cqw, 13cqh) * var(--fit, 1)); }
+.wall.partial .verse.single { font-size: calc(min(10cqw, 20cqh) * var(--fit, 1)); }
+.wall.wall.wall.partial:not([data-bg="valluvar"], .long) .about { margin-top: auto; }
+.wall.partial:is([data-bg="mandala"], [data-bg="kumkum"]) .verse { margin-block: auto; }
+.wall.partial:not([data-bg="valluvar"]) { padding-bottom: 5cqh; }
 
 /* Centred backgrounds */
 .wall:is([data-bg="mandala"], [data-bg="kumkum"]) { align-items: center; }
@@ -388,6 +407,10 @@
 }
 .poster svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--field); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .poster .solid { fill: var(--field); stroke: none; }
+.poster .tail { fill: var(--field); stroke: none; opacity: .55; }
+.poster .stitch { stroke: var(--wall); }
+.poster .sheet-1 { fill: var(--first); stroke: none; }
+.poster .sheet-2 { fill: var(--second); stroke: none; }
 .board { position: relative; flex: none; }
 .poster .row { position: absolute; line-height: 1.3; }
 .poster .f1 { font-stretch: 75%; }
@@ -397,6 +420,7 @@
 .poster .f5 { font-family: "Arima", sans-serif; }
 .poster .line-2 { color: var(--second); }
 .poster .chief { color: color-mix(in srgb, var(--bloom) 80%, var(--first)); }
+.poster .on { color: var(--wall); text-shadow: none; }
 .wall:not([data-font="anek"]) .poster .row { font-family: var(--kural); }
 .corner { stroke: var(--line-art); width: 13cqw; }
 .corner.c1 { left: 1cqh; top: 1cqh; }
@@ -567,6 +591,17 @@
   .wall.wall.wall[data-bg="valluvar"]:not(.decade, .long) { padding-top: 12cqh; }
 }
 
+@container (max-aspect-ratio: 1/1) {
+  .wall.wall.wall.partial .verse { font-size: calc(min(16cqw, 9cqh) * var(--fit, 1)); }
+  .wall.wall.wall.partial[data-bg="valluvar"] .verse { font-size: calc(min(16cqw, 7cqh) * var(--fit, 1)); }
+}
+@container (max-aspect-ratio: 3/4) {
+  .wall.wall.wall.partial:not([data-bg="valluvar"]) .verse { margin-block: auto; }
+}
+@container (max-aspect-ratio: 3/5) {
+  .wall.wall.wall.partial:not(.long, [data-bg="letters"], [data-bg="valluvar"]) { padding-bottom: 21cqh; }
+}
+
 /* A chapter's ten kurals: two columns, or one on a tall screen */
 .wall.decade.decade.decade {
   --size: calc(min(2.05cqw, 3.7cqh) * var(--fit, 1)); --numbers: calc(var(--size) * 1.9);
@@ -688,4 +723,4 @@
 }
 
 /* In a saved picture the number and the names are smaller beside the kural than on the page */
-.shot .title, .shot .wall h1 { font-size: clamp(.95rem, 1.6cqw, 1.6rem); }
+.shot .title, .shot .wall h1, .shot .whole { font-size: clamp(.95rem, 1.6cqw, 1.6rem); }

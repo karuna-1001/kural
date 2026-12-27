@@ -89,11 +89,18 @@ span.icon { opacity: .3; cursor: default; }
 .icon::-webkit-details-marker { display: none; }
 
 /* The buttons lie on the wallpaper, in its own colours */
-.controls { position: absolute; z-index: 3; inset: .4rem .4rem auto; display: flex; justify-content: flex-end; pointer-events: none; transition: opacity .4s; }
-.controls > * { pointer-events: auto; }
-.controls .icon { background: color-mix(in srgb, var(--wall) 70%, transparent); color: var(--field); border-radius: 0; }
-.controls > .icon:first-child { border-radius: 6px 0 0 6px; }
-.controls > :last-child, .controls > :last-child > .icon { border-radius: 0 6px 6px 0; }
+.controls { position: absolute; z-index: 3; inset: .4rem .4rem auto; display: flex; justify-content: space-between; pointer-events: none; transition: opacity .4s; }
+.controls :is(.icon, .settings) { pointer-events: auto; }
+.group, .group > span, .middle > div { display: flex; }
+/* --title is as wide as the number, which is on the wallpaper itself */
+.middle { position: absolute; left: 50%; width: max-content; translate: -50%; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--title); }
+.controls .middle .icon { width: var(--step); }
+.middle > .icon { justify-self: end; }
+.narrow .middle { top: 2.75rem; }
+.controls .icon { background: color-mix(in srgb, var(--wall) 70%, transparent); color: var(--field); }
+.controls .icon { border-radius: 6px; }
+/* A toggle that is on has a line under it */
+.controls [aria-pressed="true"]::after { content: ""; position: absolute; inset: auto .6rem .25rem; height: 3px; border-radius: 2px; background: currentColor; }
 .controls .icon:is(a, button, summary):hover, .controls .settings[open] > .icon { background: color-mix(in srgb, var(--field) 22%, var(--wall)); }
 .controls span.icon { opacity: 1; }
 .controls span.icon svg { opacity: .35; }
@@ -116,6 +123,14 @@ span.icon { opacity: .3; cursor: default; }
 /* Layouts are for the lettering alone, and shadows for screens with colour */
 body:not(:has(.stage .poster)) .layouts, body:has(.view:not([data-grey="colour"])) .shadows { display: none; }
 .settings fieldset { margin: .8rem 0 0; padding: 0; border: 0; }
+/* The kural's words, to choose some of them */
+.settings .words { margin: 0 0 .7rem; }
+.words p { margin: 0 0 .3rem; font-size: .85rem; line-height: 1.45; color: var(--quiet); }
+.words div { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .35rem; }
+.words button { min-height: 2.5rem; padding: 0 .6rem; font: 600 1rem var(--kural); color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+.words button:hover { background: var(--hover); }
+.words button[aria-pressed="true"] { background: var(--turmeric); border-color: var(--turmeric); color: #18211d; }
+body:has(.stage .partial) .meanings { display: none; }
 .settings legend { padding: 0; font-weight: 600; font-size: .92rem; }
 .settings fieldset label { display: flex; align-items: center; gap: .5rem; min-height: 2.25rem; font-size: .92rem; line-height: 1.4; cursor: pointer; }
 .settings input { width: 1.1rem; height: 1.1rem; margin: 0; flex: none; accent-color: light-dark(#1d6142, #7fcfa5); }
@@ -131,28 +146,35 @@ body:not(:has(.stage .poster)) .layouts, body:has(.view:not([data-grey="colour"]
 .shot { transform-origin: 0 0; font: 1rem/1.7 var(--text); }
 .shot .stage { height: 100%; }
 .workshop { position: fixed; left: -100000px; top: 0; }
-.share {
-  width: min(56rem, 100% - 1.5rem); max-height: calc(100svh - 1.5rem); padding: 1.25rem; border: 0; border-radius: 10px;
-  background: var(--ground); color: var(--ink); box-shadow: 0 0 0 1px var(--line);
-}
-.share[open] { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
-.share::backdrop { background: rgb(0 0 0 / .6); }
-.preview { height: min(30rem, 70svh); display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; }
-.preview output { padding-top: .5rem; color: var(--quiet); font-variant-numeric: tabular-nums; }
+/* The wallpaper as it will be, over a strip with the sizes and what to do with it */
+.share { width: 100vw; height: 100svh; max-width: none; max-height: none; padding: 0; border: 0; overflow: hidden; background: none; color: var(--ink); }
+.share[open] { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
+.share::backdrop { background: rgb(12 16 14 / .88); }
+.preview { margin: 1.25rem 1.5rem .75rem; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; }
+.preview output { padding-top: .5rem; color: #cfd6d2; font-variant-numeric: tabular-nums; }
 .frame { position: relative; }
 .frame > div { overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
 /* The corner to drag */
 .handle { position: absolute; right: -1.1rem; bottom: -1.1rem; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; cursor: nwse-resize; touch-action: none; }
 .handle::before { content: ""; position: absolute; inset: .75rem; border-radius: 50%; background: var(--turmeric); border: 2px solid #18211d; box-shadow: 0 0 0 2px #fff; }
-.share form { display: grid; align-content: center; gap: .9rem; min-width: 0; }
-.share label { display: grid; gap: .2rem; font-weight: 600; min-width: 0; }
+.share form { display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; min-width: 0; padding: .8rem max(1rem, 50vw - 38rem) .6rem; background: var(--ground); border-top: 1px solid var(--line); }
+.sizes { display: flex; gap: .4rem; min-width: 0; margin: 0; padding: .2rem .2rem .5rem; border: 0; overflow-x: auto; scrollbar-width: thin; }
+.sizes label { flex: none; position: relative; display: grid; justify-items: center; align-content: center; gap: .2rem; min-width: 5rem; padding: .4rem .6rem; font-size: .82rem; line-height: 1.35; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+.sizes label:hover { background: var(--hover); }
+.sizes label:has(:checked) { background: var(--turmeric); border-color: var(--turmeric); color: #18211d; }
+.sizes label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 1px; }
+.share .sizes input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.sizes svg { width: 1.6rem; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.making { display: flex; flex-wrap: wrap; gap: .5rem; }
+.share .making select { flex: 1 1 9rem; width: auto; }
 .share :is(select, input) {
   width: 100%; min-width: 0; height: 2.75rem; padding: 0 .6rem; font: 400 1rem var(--text); color: var(--ink); background: var(--ground);
   border: 1px solid var(--quiet); border-radius: 6px;
 }
-.custom { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.custom { display: grid; grid-template-columns: repeat(2, minmax(0, 14rem)); gap: .75rem; }
+.custom label { display: flex; align-items: center; gap: .5rem; font-size: .9rem; }
 .custom[hidden] { display: none; }
-.state { min-height: 1.7em; color: var(--quiet); }
+.state { min-height: 1.5em; margin: 0; font-size: .9rem; line-height: 1.5; color: var(--quiet); }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .actions button { min-height: 2.75rem; padding: .3rem 1.1rem; background: transparent; border: 1px solid currentColor; border-radius: 6px; }
 .actions .main { background: var(--turmeric); color: #18211d; font-weight: 600; }
@@ -166,20 +188,20 @@ body:not(:has(.stage .poster)) .layouts, body:has(.view:not([data-grey="colour"]
 .filled .idle .controls:not(:focus-within, :has([open])) { opacity: 0; }
 
 .view:not([data-grey="colour"]) .controls { --wall: #fff; --field: #000; transition: none; }
-.view:not([data-grey="colour"]) .controls > * { box-shadow: 0 0 0 1px #000; }
+.view:not([data-grey="colour"]) .controls .icon { box-shadow: 0 0 0 1px #000; }
 .view:not([data-grey="colour"]) .controls .icon { background: #fff; }
 
-/* The full row of nine buttons fits a phone */
+/* A row of eight buttons fits a phone */
 @media (max-width: 27rem) {
-  .controls > .icon, .controls summary { width: min(2.75rem, calc((100vw - .8rem) / 9)); }
+  .controls .icon { width: min(2.75rem, calc((100vw - 3rem) / 8)); }
 }
 @media (min-width: 56rem) {
   body.reader { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: max(100svh, 34rem); }
-  .reader main { gap: .75rem 1.5rem; grid-template: "pick view" auto "ten view" minmax(0, 1fr) / clamp(20rem, 28vw, 44rem) minmax(0, 1fr); min-height: 0; }
+  .reader main { gap: .75rem 1.5rem; grid-template: "pick view" auto "ten view" minmax(0, 1fr) / clamp(20rem, 31vw, 46rem) minmax(0, 1fr); min-height: 0; }
   .ten { overflow: hidden auto; }
   /* The ten share the height, each in the middle of its row */
   .ten .kurals { min-height: 100%; display: grid; grid: auto-flow 1fr / minmax(0, 1fr); }
-  .reader .ten .kurals a { height: 100%; padding-block: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; overflow: clip; }
+  .reader .ten .kurals a { min-height: 100%; padding-block: .4rem; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; overflow: clip; }
   .ten .kurals li:last-child { border: 0; }
   .stage { height: auto; }
 }
@@ -198,10 +220,12 @@ body:not(:has(.stage .poster)) .layouts, body:has(.view:not([data-grey="colour"]
 .lines { display: block; font: 500 clamp(.75rem, 3.8vw, 1.35rem)/1.65 var(--kural); }
 .lines span { display: block; }
 .kurals small { font-size: .9rem; color: var(--quiet); }
-.ten .kurals a { padding: .35rem .75rem; }
-.ten .kurals b { font-size: calc(var(--letters, 1rem) * 2.6); }
+.ten .kurals a { padding: .6rem 1rem; }
+/* Beside the second line, which is always the short one: nothing runs over it */
+.ten .kurals b { right: 1rem; top: calc(50% + var(--letters, 1rem) * .75); font-size: calc(var(--letters, 1rem) * 1.5); }
 /* app.js sets --letters, so that the longest line fills the width */
-.ten .lines { font-size: var(--letters, 1rem); line-height: 1.38; font-stretch: 80%; white-space: nowrap; }
+/* An open typeface of usual width, as these letters are small */
+.ten .lines { font: 400 var(--letters, 1rem)/1.5 var(--text); white-space: nowrap; }
 .ten [aria-current] b { color: color-mix(in srgb, var(--accent) 38%, var(--ground)); }
 .ten [aria-current] { background: var(--chosen); box-shadow: inset 5px 0 var(--accent); }
 mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-inline: .12em; }
@@ -230,9 +254,9 @@ mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-
   .picker { grid-template-columns: minmax(0, 6fr) minmax(0, 8fr) auto auto; align-items: center; margin-bottom: .3rem; }
   .picker label { grid-column: auto; padding-right: .4rem; font-size: .85rem; line-height: 1.35; }
   .picker select { padding: 0 .3rem; font-size: .95rem; }
-  .settings .picker .icon { width: 2.5rem; }
-  .share[open] { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1rem; }
-  .preview { height: 34svh; }
+  .controls .settings .picker .icon { width: 2.5rem; }
+  .actions { flex: 1 1 100%; }
+  .actions button { flex: 1 1 auto; padding-inline: .5rem; }
   .top { padding-inline: 1rem; column-gap: .6rem; }
   .name { font-size: 1.25rem; }
   .theme { max-width: 5.5rem; }
@@ -241,5 +265,5 @@ mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-
   .paals { gap: .4rem; }
   .paals button { flex: 1 1 auto; padding-inline: .4rem; }
   .hint { text-align: start; }
-  .lines, .ten .lines { font-stretch: 75%; }
+  .lines { font-stretch: 75%; }
 }

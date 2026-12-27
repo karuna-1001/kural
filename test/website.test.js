@@ -64,8 +64,8 @@ describe('shared links', () => {
     expect([res.body.readUInt32BE(16), res.body.readUInt32BE(20)]).toEqual([1200, 630]);
   });
 
-  // The lettering comes every twentieth kural, each time in the next of its five layouts
-  test.each([16, 36, 56, 76, 96])('draws the lettering of kural %i', async (number) => {
+  // The lettering comes every twentieth kural, each time in the next of its eleven layouts
+  test.each(Array.from({ length: 11 }, (_, i) => 16 + 20 * i))('draws the lettering of kural %i', async (number) => {
     expect((await request.get(`/preview/kural/${number}.png`)).type).toBe('image/png');
   });
 
@@ -77,6 +77,17 @@ describe('shared links', () => {
       const { texts } = lettering(layout, lines, words => words.length * 0.6, { width: 700, height: 500 });
       expect(lines.map((_, line) => texts.filter(t => t.line === line).map(t => t.text).join(' '))).toEqual(lines);
     }
+  });
+
+  // The rows of one that a scanner read correctly
+  test('makes QR codes', () => {
+    const source = fs.readFileSync(path.join(__dirname, '../web/qr.js'), 'utf8').replace(/^export /gm, '');
+    const { qrOf } = new Function(`${source}; return { qrOf };`)();
+    const hash = (text) => require('crypto').createHash('sha256').update(qrOf(text).map(row => row.map(Number).join('')).join('\n')).digest('hex').slice(0, 16);
+    expect(qrOf('https://kural-psi.vercel.app/kural/391')).toHaveLength(29);
+    expect(hash('https://kural-psi.vercel.app/kural/391')).toBe('4738a23267844656');
+    expect(hash('https://kural-psi.vercel.app/kural/1330?words=t1-7')).toBe('5ecbacdb4e4d69dd');
+    expect(() => qrOf('x'.repeat(107))).toThrow('too long');
   });
 
   test('there is no picture of a kural that does not exist', async () => {

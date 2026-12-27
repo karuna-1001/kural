@@ -147,11 +147,17 @@ The wallpaper art is drawn in `web/wallpapers.js`; its colour sets and places ar
 `web/wallpaper.css`. Each kural's number picks one of 640 mixes of art, colours and place, so a
 kural looks the same to everyone. The palette button gives another background, colours, lettering
 layout and typeface, and sets those four to “any” in the settings.
-The buttons on the wallpaper go to the kural before, the one after or a random one, give a new look,
-share, and fill the window or screen. The settings, under the gear, switch between one
-kural and its whole chapter, and choose the background, colours, typeface, text shadow, lettering
+The buttons on the wallpaper are in three groups. At the left they fill the window or screen. In the
+middle, round the number, they go to the kural before, the one after or a random one. At the right
+they show the whole chapter, the meaning and the QR code or not, give a new look, share, and open
+the settings, which choose the words to set large, the background, colours, typeface, text shadow, lettering
 layout and e-ink greys. Parimelazhagar's commentary is under the kural until another choice is made;
 the 1886 English translations can be there too, or G.U. Pope's English verse in large letters with the Tamil kural under it.
+
+Every wallpaper has a QR code that opens its kural or chapter on the website. It holds only the
+address, and `web/qr.js` makes it without a library. With `?words=1-2` after a kural's address only its
+first two words are large, and the whole kural is small at the bottom; `t` before the numbers counts
+in the traditional spelling and `e` in Pope's English.
 
 When a link is shared, WhatsApp and others show the kural's wallpaper with its title. The server
 draws that picture at `/preview/kural/{number}.png` and `/preview/adhikaram/{number}.png`
@@ -159,7 +165,7 @@ draws that picture at `/preview/kural/{number}.png` and `/preview/adhikaram/{num
 own, because it can crash. Its font, Anek Tamil,
 is under the SIL Open Font License (`src/preview/OFL.txt`).
 
-In the share window, pick a screen size or drag the corner of the preview to set the picture's
+The share button opens a strip of sizes under the wallpaper. Pick one, or drag the corner of the preview to set the picture's
 width and height.
 
 The share button saves or shares what is on screen at a chosen size: one kural, a chapter's ten
