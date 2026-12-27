@@ -3,6 +3,7 @@
 // Names are in messages/ta.json under "backgrounds".
 
 const n1 = (value) => value.toFixed(1);
+const n2 = (value) => value.toFixed(2);
 const range = (count) => Array.from({ length: count }, (_, i) => i);
 const svg = (className, viewBox, content) =>
   `<svg class="${className}" viewBox="${viewBox}" aria-hidden="true">${content}</svg>`;
@@ -237,34 +238,6 @@ function palmyra(height, lean = 0) {
     ${[[-9, 6], [9, 6], [0, 16]].map(([x, y]) => `<circle class="fruit" cx="${x}" cy="${y - height}" r="8"/>`).join('')}</g>`;
 }
 
-// One tail feather growing from 0,0, with an eye near its end
-const tailFeather = (angle, length, w = 17) => `<g transform="rotate(${angle})"><path class="feather" d="M0 0C${-w * 0.4} ${-length * 0.5} ${-w} ${-length * 0.72} 0 ${-length}C${w} ${-length * 0.72} ${w * 0.4} ${-length * 0.5} 0 0Z"/>
-  <path class="tip" d="M0 ${-length + w * 2.2}C${-w * 0.45} ${-length + w * 1.6} ${-w * 0.35} ${-length + w} 0 ${-length + w * 0.5}C${w * 0.35} ${-length + w} ${w * 0.45} ${-length + w * 1.6} 0 ${-length + w * 2.2}Z"/>${bar(8, n1(length - w * 2.4))}${bead(length + w * 0.5, 2.6)}</g>`;
-// A peacock from the side, its long tail sweeping down behind it, standing on 0,0
-function peacock() {
-  const tail = [[126, 214], [84, 262], [119, 262], [90, 292], [112, 296], [97, 316], [104, 322]];
-  return `<g transform="translate(14 -108)">${tail.map(([angle, length]) => tailFeather(angle, length, 21)).join('')}${[[120, 164], [87, 182], [112, 196], [96, 206], [104, 214]].map(([angle, length]) => tailFeather(angle, length, 16)).join('')}
-      ${[[114, 104], [94, 112], [104, 122]].map(([angle, length]) => tailFeather(angle, length, 13)).join('')}</g>
-    <path d="M-30 -70L-34 -5M-50 2L-34 -5L-38 5M-34 -5L-20 3M-8 -70L-6 -5M-22 2L-6 -5L-9 5M-6 -5L8 3"/>
-    <path class="body" d="M-80 -252C-80 -274 -48 -274 -48 -250C-48 -222 -30 -204 -24 -178C-16 -148 12 -136 48 -124C38 -90 10 -64 -24 -66C-58 -68 -84 -92 -80 -124C-76 -152 -50 -160 -54 -188C-58 -212 -80 -226 -80 -252Z"/>
-    <path class="tip" d="M-80 -255L-103 -244L-78 -241Z"/><circle class="solid" cx="-66" cy="-254" r="3.2"/><path d="M-78 -238C-70 -232 -58 -234 -48 -242"/>
-    <path d="M44 -124C6 -134 -46 -132 -54 -108C-56 -86 -26 -78 -6 -88C10 -98 2 -114 -12 -110C-22 -106 -20 -96 -12 -96M22 -110C10 -92 -4 -80 -24 -76"/>
-    <path d="M-60 -200Q-50 -192 -40 -202M-52 -184Q-42 -176 -32 -188M-52 -168Q-40 -158 -26 -172M-62 -150Q-48 -140 -28 -154"/>
-    ${[-26, -4, 18].map(a => place(-64, -270, 1, `${bar(0, 20)}${bead(23, 2.8)}`, a)).join('')}`;
-}
-// A single feather growing from 0,0, bending to a side
-function feather(bend) {
-  const at = (t) => [bend * t * t, -400 * t];
-  const wide = (t) => 46 * Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 0.2) / 0.86))) ** 0.6;
-  const edge = (side) => range(31).map(i => { const t = 0.2 + i * 0.0267, [x, y] = at(t); return `${n1(x + side * wide(t))} ${n1(y)}`; });
-  const barbs = range(11).map(i => {
-    const t = 0.24 + i * 0.05, [x, y] = at(t);
-    return [-1, 1].map(side => `M${n1(x)} ${n1(y)}Q${n1(x + side * wide(t + 0.04) * 0.6)} ${n1(y - 10)} ${n1(at(t + 0.07)[0] + side * wide(t + 0.07) * 0.9)} ${n1(at(t + 0.07)[1])}`).join('');
-  }).join('');
-  return `<path class="feather" d="M${edge(-1).join('L')}Q${bend * 1.12} -440 ${edge(1).reverse().join('L')}Z"/><path class="hairs" d="${barbs}"/><path d="M0 0Q0 -200 ${n1(bend * 0.7)} -334"/>
-    ${place(n1(bend * 0.82), -362, 1, '<ellipse class="body" rx="25" ry="33"/><ellipse class="tip" cy="5" rx="16" ry="21"/><path class="body" d="M0 20C-12 14 -10 -2 0 4C10 -2 12 14 0 20Z"/>', n1(Math.atan2(bend * 1.6, 400) * 180 / Math.PI))}`;
-}
-
 /* ---------- Lamps ---------- */
 
 const flame = (x, y, scale) => place(x, y, scale, '<path class="flame" d="M0 4C-13 -4 -9 -22 0 -42C9 -22 13 -4 0 4Z"/>');
@@ -346,15 +319,17 @@ function creeper(waves) {
     `<use href="#scroll" transform="translate(${i * L} 0)${i % 2 ? ' scale(1 -1)' : ''}"/>`).join('')}`;
 }
 
-// Two peacocks back to back over their tails, as in a festival kolam
-function twinPeacocks() {
-  const bird = `<path class="body" d="M4 34C2 4 44 6 50 -24C54 -48 30 -60 36 -88C42 -112 74 -110 78 -88L98 -80L77 -76C72 -64 66 -58 74 -40C88 -6 66 30 18 42Z"/>
-    <path d="M24 28C48 22 66 2 60 -20M34 32C58 26 74 4 68 -22M46 -92C52 -100 64 -100 68 -90M44 -76C50 -70 60 -70 66 -74M20 20C16 8 34 12 40 0C46 -10 34 -16 30 -8"/>
-    <circle class="solid" cx="62" cy="-88" r="3"/>${[-14, 6, 26].map(a => place(56, -105, 1, `${bar(0, 15)}${bead(18, 2.6)}`, a)).join('')}`;
-  return `<g transform="translate(0 34)">${[180, 156, 204, 132, 228, 108, 252].map((a, i) => tailFeather(a, 112 - Math.floor((i + 1) / 2) * 5)).join('')}</g>${both(bird)}
-    <path class="body" d="M0 46C-12 34 -12 20 0 8C12 20 12 34 0 46Z"/>
-    <path d="M0 0C-18 -16 -18 -34 0 -50C18 -34 18 -16 0 0ZM0 -50C-9 -60 -9 -68 0 -76C9 -68 9 -60 0 -50Z"/>${[[0, -25, 4], [0, -63, 2], [0, 27, 3], [0, -88, 3], [-14, -62, 2], [14, -62, 2], [0, -100, 2]].map(([x, y, r]) => `<circle class="solid" cx="${x}" cy="${y}" r="${r}"/>`).join('')}`;
-}
+// An annam, the swan of old poems, looking left at a lotus. It stands on a line at 46
+const annam = () => `<path class="feather" d="M128 -8C166 -14 186 -52 164 -82C150 -98 126 -88 132 -70C136 -60 148 -62 146 -72C156 -58 150 -36 122 -28Z"/><path class="feather" d="M116 14C172 18 212 -28 196 -72C192 -46 172 -10 126 -10Z"/>
+  <path d="M128 4C160 0 184 -20 192 -46M130 -18C146 -24 156 -36 158 -50"/>
+  <path class="body" d="M24 -84L46 -80C58 -72 60 -60 50 -44C32 -18 34 8 58 22C86 36 124 26 136 -4C140 -16 138 -30 130 -40C122 -24 106 -18 94 -24C78 -32 74 -46 82 -62C92 -84 86 -110 62 -112C46 -112 40 -100 42 -91Z"/>
+  <path d="M42 -91L46 -80M56 -46C40 -22 42 0 60 12M66 -48C52 -26 50 -14 56 -4"/><circle class="solid" cx="59" cy="-96" r="3.2"/>
+  <path class="petals-line" d="M64 8C54 -14 84 -26 124 -16C116 12 86 24 64 8ZM72 5C70 -8 88 -14 110 -10C102 6 84 14 72 5ZM80 2C82 -4 90 -7 98 -6"/>
+  <path d="M46 -70C52 -64 62 -62 72 -66M50 -62C56 -56 66 -54 74 -58"/>${[-24, -4, 16].map(a => place(64, -110, 1, `${bar(0, 15)}${bead(18.5, 2.8)}`, a)).join('')}
+  <path d="M78 28V44M94 28V44M66 46H84M86 46H104"/>`;
+// The lotus on its stem before the annam, and water under them
+const annamLotus = '<path d="M0 44C-6 20 6 0 0 -28"/><g class="petals"><path d="M0 -28C-26 -28 -34 -44 -32 -58C-18 -54 -6 -46 0 -28ZM0 -28C26 -28 34 -44 32 -58C18 -54 6 -46 0 -28ZM0 -28C-18 -40 -20 -58 -12 -72C-2 -62 4 -46 0 -28ZM0 -28C18 -40 20 -58 12 -72C2 -62 -4 -46 0 -28ZM0 -28C-10 -44 -10 -64 0 -80C10 -64 10 -44 0 -28Z"/></g><path class="blade" d="M-2 18C-14 6 -30 8 -36 18C-26 26 -12 28 -2 18Z"/>';
+const water = (from, to) => `<path d="${[54, 62].map((y, i) => `M${from + i * 14} ${y}${range(Math.floor((to - from - i * 28) / 28)).map(() => 'q7 -5 14 0t14 0').join('')}`).join('')}"/>`;
 // One line in loops about a lotus
 function knotKolam() {
   const knot = (size, loop, n) => (t) => [0, 1].map(k => [Math.cos, Math.sin][k](t * 2 * Math.PI) * size + [Math.cos, Math.sin][k](-(n - 1) * t * 2 * Math.PI) * loop);
@@ -745,6 +720,113 @@ const meadow = () => place(70, 480, 1, branch(250, 60, 5, 62, fanFlower()), -10)
 // Long thin loops that come in from the right and from below, clear of the words
 const loops = (className) => svg(`loops ${className}`, '0 0 600 600', `<path d="M900 40C600-30 350 110 340 290 330 470 590 520 900 400M900 80C640 20 400 140 390 290 380 430 610 470 900 350M60 900C20 560 110 270 270 280 430 290 460 560 400 900M100 900C70 590 150 330 270 335 390 340 410 590 350 900"/>`);
 
+/* ---------- Tamil crafts and places ---------- */
+
+// A change of shade over the whole wallpaper, from the first class to the last
+const cover = (id, stops, down = true) => `<svg class="cover" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><linearGradient id="${id}" x2="${down ? 0 : 1}" y2="${down ? 1 : 0}">${stops.map((name, i) =>
+  `<stop class="${name}" offset="${n1(i / (stops.length - 1))}"/>`).join('')}</linearGradient><path fill="url(#${id})" d="M0 0H100V100H0Z"/></svg>`;
+const gold = (id) => `<linearGradient id="${id}" x2=".4" y2="1"><stop class="gold-1"/><stop class="gold-2" offset=".45"/><stop class="gold-3" offset="1"/></linearGradient>`;
+const solidDiamond = (x, y, w, h) => `M${x} ${y - h}L${x + w} ${y}L${x} ${y + h}L${x - w} ${y}Z`;
+const LONG = 4800; // of a strip 130 high, so that it reaches across any screen
+const strip = (className, content) => svg(`strip ${className}`, `0 0 ${LONG} 130`, content);
+const across = (step, draw) => range(LONG / step).map(i => draw(i * step, i)).join('');
+
+// The border of a Kanchipuram sari: temple points over a band of gold flowers, or of diamonds
+const sariBorder = (className, flowers) => strip(className, `${gold('zari')}<path class="zari" d="${across(40, x => `M${x} 34l20 -34 20 34z`)}"/>
+  <path class="deep" d="${across(40, x => `M${x + 11} 34l9 -17 9 17z`)}"/><path class="sari" d="M0 34H${LONG}V130H0Z"/>
+  <path class="zari" d="M0 34H${LONG}v4H0ZM0 50H${LONG}v3H0ZM0 112H${LONG}V130H0Z"/><path class="butta" fill-opacity="1" d="${across(20, x => solidDiamond(x + 10, 44, 5, 3))}"/>
+  ${flowers ? `<path class="zari-line" d="${across(60, (x, i) => i % 2 ? '' : [0, 45, 90, 135, 180, 225, 270, 315].map(a => {
+    const [sin, cos] = [Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180)], at = (r, w) => `${n1(x + 30 + r * sin + w * cos)} ${n1(82 - r * cos + w * sin)}`;
+    return `M${at(6, 0)}Q${at(15, -8)} ${at(24, 0)}Q${at(15, 8)} ${at(6, 0)}`;
+  }).join(''))}"/><path class="zari" d="${across(120, x => solidDiamond(x + 90, 82, 11, 21))}"/>`
+    : `<path class="zari-line" d="${across(60, x => solidDiamond(x + 30, 82, 30, 25) + solidDiamond(x + 30, 82, 19, 16))}"/><path class="zari" d="${across(60, x => solidDiamond(x + 30, 82, 8, 7))}"/>`}`);
+// Small gold motifs all over the silk
+const buttas = () => svg('field-art two', '0 0 3600 900', `<path class="butta" d="${range(9).flatMap(r => range(30).map(c => {
+  const x = 60 + c * 120 + r % 2 * 60, y = 50 + r * 100;
+  return solidDiamond(x, y - 9, 3, 6) + solidDiamond(x, y + 9, 3, 6) + solidDiamond(x - 9, y, 6, 3) + solidDiamond(x + 9, y, 6, 3);
+})).join('')}"/>`);
+
+// Athangudi floor tiles, 130 wide: a star of leaves with circles at the corners, or rounds in squares
+const starTile = (x) => `<g transform="translate(${x} 0)"><path class="tile-1" d="M0 0H130V130H0Z"/><g transform="translate(65 65) scale(.65)">
+  <g class="tile-2">${around(4, petal(10, 92, 32))}</g><g class="tile-4">${around(4, petal(16, 62, 15), 0.5)}</g><g class="tile-1">${around(4, petal(30, 72, 11))}</g><circle class="tile-3" r="12"/></g>
+  ${[0, 130].flatMap(a => [0, 130].map(b => { const [u, v] = [a ? -1 : 1, b ? -1 : 1], corner = (r) => `M${a} ${b}h${u * r}A${r} ${r} 0 0 ${u * v > 0 ? 1 : 0} ${a} ${b + v * r}Z`; return `<path class="tile-3" d="${corner(34)}"/><path class="tile-1" d="${corner(25)}"/><path class="tile-2" d="${corner(14)}"/>`; })).join('')}</g>`;
+const roundTile = (x, i) => `<g transform="translate(${x} 0)"><path class="${i % 2 ? 'tile-2' : 'tile-1'}" d="M0 0H130V130H0Z"/><g transform="translate(65 65)"><path class="${i % 2 ? 'tile-1' : 'tile-3'}" d="M0 -58L58 0L0 58L-58 0Z"/><circle class="tile-4" r="33"/><circle class="tile-1" r="27"/>
+  <g class="${i % 2 ? 'tile-3' : 'tile-2'}">${around(8, petal(5, 25, 6))}</g></g></g>`;
+const tiles = (className, tile) => strip(className, `${across(130, tile)}<path class="joint" d="M0 1H${LONG}${across(130, x => `M${x} 0V130`)}"/>`);
+// Their outlines on the ground, only below the kural and at the right, clear of the words
+const tileLines = () => svg('field-art', '0 0 1800 900', range(5).flatMap(r => range(10).map(c => {
+  const x = c * 180 + 90, y = r * 180 + 90, strength = Math.min(0.4, x / 1800 * 0.9 + y / 900 * 0.5 - 0.9);
+  return strength < 0.04 ? '' : `<path stroke-width="2" stroke-opacity="${n2(strength)}" d="M${x} ${y - 90}Q${x + 38} ${y - 38} ${x + 90} ${y}Q${x + 38} ${y + 38} ${x} ${y + 90}Q${x - 38} ${y + 38} ${x - 90} ${y}Q${x - 38} ${y - 38} ${x} ${y - 90}M${x - 26} ${y}a26 26 0 1 0 52 0a26 26 0 1 0 -52 0"/>`;
+})).join(''));
+
+// The edge of a Pattamadai mat: coloured stripes with the weave across them. The ground stays plain for the words
+const weave = `<path class="weave" stroke-dasharray="10 10" d="${range(13).map(r => `M${r % 2 * 10} ${r * 10 + 5}H${LONG}`).join('')}"/>`;
+const matEdge = (className, wide) => strip(className, `<path class="tile-1" d="M0 0H${LONG}V130H0Z"/><path class="tile-3" d="M0 0H${LONG}V20H0ZM0 110H${LONG}V130H0Z"/><path class="tile-4" d="M0 26H${LONG}v5H0ZM0 99H${LONG}v5H0Z"/>
+  <path class="tile-2" d="${across(80, x => wide ? solidDiamond(x + 40, 65, 38, 29) : `M${x} 38h40v13h13v28h-13v13h-40v-13h13v-28h-13z`)}"/><path class="tile-1" d="${across(80, x => wide ? solidDiamond(x + 40, 65, 24, 18) : '')}"/><path class="tile-3" d="${across(80, x => solidDiamond(x + (wide ? 40 : 66), 65, 11, wide ? 9 : 22))}"/>${weave}`);
+
+// A kolam of steps, 800 wide, with a flower in the middle and at each corner
+function stepKolam(className) {
+  const steps = (a, b, c) => [[0, 1], [1, 0], [0, -1], [-1, 0]].map(([p, q], i) => {
+    const corner = [[-c, a], [c, a], [c, b], [b, b], [b, c]].map(([x, y]) => i % 2 ? [y, -x] : [x, y]).map(([x, y]) => i > 1 ? [-x, -y] : [x, y]);
+    return corner.map(([x, y]) => `${x} ${y}`).join('L');
+  }).join('L');
+  const flower = `${around(8, petal(8, 46, 13))}<circle class="solid" r="6"/>`;
+  return svg(`steps ${className}`, '-400 -400 800 800', `${[0, 15, 30].map(d => `<path d="M${steps(330 - d, 235 - d, 130 - d)}Z"/>`).join('')}${[0, 14].map(d => `<path d="M0 ${d - 196}L${196 - d} 0L0 ${196 - d}L${d - 196} 0Z"/>`).join('')}
+    ${around(8, petal(22, 112, 28))}${around(8, petal(24, 80, 14))}<circle class="solid" r="12"/>${around(4, `<g transform="translate(0 -355)">${around(8, petal(5, 36, 10))}</g>`)}${around(4, `<g transform="translate(0 -372)">${flower}</g>`, 0.5)}`);
+}
+
+// Rings of tied dots, in rows or in big squares on their points. They are fainter near the words
+function ties(className, rows) {
+  const ring = (x, y) => [[0, 1], [22, 8], [44, 16], [66, 24]].flatMap(([r, count]) => range(count).map(i => [x + r * Math.cos(i * 2 * Math.PI / count), y + r * Math.sin(i * 2 * Math.PI / count), 5]));
+  const square = (x, y) => range(5).flatMap(k => [66 - k * 15].flatMap(r => range(4).flatMap(side => range(5 - k).map(i => {
+    const f = i / (5 - k), [a, b] = [[1 - f, f], [-f, 1 - f], [f - 1, -f], [f, f - 1]][side];
+    return [x + a * r, y + b * r, 5];
+  }))));
+  const groups = range(6).flatMap(r => range(12).map(c => [90 + c * 170 + r % 2 * 85, 80 + r * 152]));
+  return svg(`ties ${className}`, '300 0 1700 900', groups.map(([x, y]) => {
+    const strength = Math.min(0.75, x / 2000 * 0.6 + y / 900 * 1.1 - 0.85);
+    if (strength < 0.06) return '';
+    return `<path fill-opacity="${n2(strength)}" d="${[...(rows ? ring : square)(x, y), [x + 85, y, 5], [x + 85, y - 17, 3.5], [x + 85, y + 17, 3.5]].map(([a, b, size]) => `M${n1(a - size)} ${n1(b)}a${size} ${size} 0 1 0 ${size * 2} 0a${size} ${size} 0 1 0 ${-size * 2} 0`).join('')}"/>`;
+  }).join(''));
+}
+
+// A palm leaf with writing scratched on it, from 0,0 to the right
+const palmLeaf = (w, h) => `<path class="palm-leaf" d="M8 ${h * 0.08}Q${w / 2} ${-h * 0.05} ${w - 8} ${h * 0.05}L${w} ${h / 2}L${w - 8} ${h * 0.95}Q${w / 2} ${h * 1.05} 8 ${h * 0.94}L0 ${h / 2}Z"/>
+  <path class="written" stroke-dasharray="9 4 5 3 13 5 6 4 10 7" d="${[0.28, 0.52, 0.76].map((f, i) => `M${w * 0.06} ${n1(h * f)}H${n1(w * 0.44)}M${n1(w * 0.55)} ${n1(h * f)}H${n1(w * (i === 2 ? 0.8 : 0.94))}`).join('')}"/><circle class="hole" cx="${w / 2}" cy="${h / 2}" r="6"/>`;
+const leafGold = '<linearGradient id="leaf-gold" y2="1"><stop class="palm-1"/><stop class="palm-2" offset="1"/></linearGradient>';
+const leafStack = () => svg('olai stand one', '0 0 640 480', `${leafGold}${[[10, -3], [122, 2], [234, -2], [346, 1.5]].map(([y, turn]) => place(10, y + (turn < 0 ? 16 : 0), 1, palmLeaf(620, 92), turn)).join('')}<path class="cord" d="M322 -20C300 90 340 190 318 290S336 420 322 500"/>`);
+const leafFan = () => svg('olai two', '0 0 640 480', `${leafGold}${range(7).map(i => place(590, 470, 1, `<g transform="translate(-610 -46)">${palmLeaf(620, 78)}</g>`, 4 + i * 12)).join('')}<circle class="hole" cx="588" cy="463" r="9"/><path class="cord" d="M588 463C620 420 660 500 612 520"/>`);
+
+// Valluvar's statue on its rock off Kanyakumari: the hand shows three fingers, for the three books
+const statue = (className) => svg(`statue ${className}`, '-130 -430 260 430', `<path class="rock" d="M-190 6C-170 -24 -140 -22 -118 -40L-92 -44L-80 -58H82L98 -42C130 -36 160 -16 190 6Z"/>
+  <path class="rock" d="M-74 -56V-70H-64V-122H-72V-134H-52V-146H52V-134H72V-122H64V-70H74V-56ZM-40 -146V-158H40V-146Z"/>
+  <path class="rock" d="M-26 -158C-30 -196 -27 -226 -24 -252C-32 -262 -36 -284 -32 -308C-28 -324 -16 -330 -9 -333L-8 -342C-16 -350 -17 -368 -11 -377C-8 -383 -5 -385 -4 -388C-9 -394 -6 -404 0 -404C6 -404 9 -394 4 -388C5 -385 8 -383 11 -377C17 -368 16 -350 8 -342L9 -333C18 -330 28 -324 32 -310L42 -282L38 -318L34 -326L35 -341L38 -329L40 -344L43 -329L47 -342L47 -324L45 -316C50 -296 52 -276 48 -266C44 -258 36 -262 32 -270L26 -282C28 -268 26 -258 24 -250C28 -222 31 -194 27 -158Z"/>`);
+const dawn = () => svg('dawn', '0 0 400 400', '<radialGradient id="halo"><stop class="halo-1"/><stop class="halo-2" offset="1"/></radialGradient><circle class="halo" fill="url(#halo)" cx="200" cy="200" r="200"/><circle class="disc" cx="200" cy="200" r="78"/>');
+const sea = () => svg('sea', '0 0 7200 180', `<linearGradient id="water" y2="1"><stop class="water-1"/><stop class="water-2" offset="1"/></linearGradient><path fill="url(#water)" d="M0 0H7200V190H0Z"/>
+  ${range(6).map(r => `<path class="wave" d="M${-r % 2 * 40} ${18 + r * 27}${range(90).map(() => `q20 ${-5 - r} 40 0t40 0`).join('')}"/>`).join('')}`);
+const boats = () => svg('boats', '0 0 260 120', [[60, 1], [190, 0.62]].map(([x, k]) => place(x, 112, k, '<path class="rock" d="M-46 -12Q0 4 50 -16Q36 6 0 6Q-34 6 -46 -12ZM-3 -10V-100L2 -100V-10ZM6 -96Q50 -60 40 -20H6ZM-7 -84Q-34 -50 -32 -20H-7Z"/>')).join(''));
+
+// The five lands of old Tamil poems, one before the other
+const fiveLands = () => {
+  const edge = (y, high, start) => range(61).map(k => [k * 120, y + high * Math.sin(k * 0.62 + start) + high * 0.35 * Math.sin(k * 0.27 + start * 2)]);
+  const lands = [[110, 88, 0.4], [250, 46, 1.9], [360, 28, 3.2], [450, 30, 4.6], [560, 9, 1]].map(line => edge(...line));
+  const on = (i, step, draw) => range(60).filter(k => k % step === 0).map(k => draw(lands[i][k][0], lands[i][k][1], k)).join('');
+  const things = ['', `<path class="tree" d="${on(1, 1, (x, y, k) => range(2 + k % 2).map(j => { const h = 46 + (k * 7 + j * 13) % 26, at = x + j * 40 - 30; return `M${at} ${n1(y + 12)}l-17 ${-h * 0.45}h9l-13 ${-h * 0.35}h9l12 ${-h * 0.4}l12 ${h * 0.4}h9l-13 ${h * 0.35}h9l-17 ${h * 0.45}z`; }).join(''))}"/>`,
+    `<path class="sprouts" d="${on(2, 1, (x, y) => range(3).map(j => `M${x + j * 40} ${n1(y + 42 + j % 2 * 18)}q-2 -12 -9 -17M${x + j * 40} ${n1(y + 42 + j % 2 * 18)}v-22M${x + j * 40} ${n1(y + 42 + j % 2 * 18)}q2 -12 9 -17`).join(''))}"/>`, '',
+    `<path class="wave" d="${range(3).map(r => `M0 ${596 + r * 32}${range(90).map(() => 'q20 -9 40 0t40 0').join('')}`).join('')}"/>`];
+  return svg('lands', '0 0 7200 700', lands.map((line, i) => `<path class="land-${i + 1}" d="${smooth(line, false)}V720H0Z"/>${things[i]}`).join(''));
+};
+
+// An arch as in a Thanjavur painting, 480 wide: gold set with stones, and a gold lotus inside
+function goldArch(className) {
+  const turn = (r, a) => [n1(r * Math.cos(a)), n1(-r * Math.sin(a) - 240)];
+  const stones = [...range(23).map(i => turn(192, Math.PI * i / 22)), ...range(6).flatMap(i => [[-192, -204 + i * 38], [192, -204 + i * 38]])];
+  const flames = range(19).map(i => { const a = Math.PI * i / 18, [x, y] = turn(218, a); return place(x, y, 1, '<path class="gold" d="M-13 0C-16 -14 -5 -20 0 -38C5 -20 16 -14 13 0Z"/>', 90 - i * 10); }).join('');
+  return svg(`arch ${className}`, '-250 -500 500 500', `${gold('gold')}<path class="niche" d="M-170 0V-240A170 170 0 0 1 170 -240V0Z"/>${flames}
+    <path class="gold" fill-rule="evenodd" d="M-220 0V-240A220 220 0 0 1 220 -240V0H166V-240A166 166 0 0 0 -166 -240V0Z"/>${stones.map(([x, y], i) => `<circle class="${i % 2 ? 'pearl' : i % 4 ? 'stone-2' : 'stone-1'}" cx="${x}" cy="${y}" r="${i % 2 ? 6 : 9.5}"/>`).join('')}
+    <g transform="translate(0 -78)">${[-78, 78, -52, 52, -26, 26, 0].map(a => `<g class="gold" transform="rotate(${a})">${petal(0, 138, 30)}</g>`).join('')}</g><path class="gold" d="M-120 -78H120L104 -58H-104ZM-86 -58H86V-46H-86ZM-134 -46H134V-26H-134ZM-166 -26H166V0H-166Z"/>`);
+}
+
 /* ---------- The wallpapers ---------- */
 
 export const wallpapers = [
@@ -763,11 +845,6 @@ export const wallpapers = [
   },
   { id: 'hills', draw: () => orb() + hills() },
   {
-    id: 'peacock',
-    draw: () => svg('bird-one one', '-108 -300 462 310', peacock()) + svg('feathers two', '0 0 500 500',
-      place(520, 500, 1, feather(-90), -52) + place(520, 510, 1.08, feather(-90), -27) + place(520, 520, 1, feather(-80), -4))
-  },
-  {
     id: 'lotus',
     draw: () => wash('w1') + svg('blooms', '0 0 400 400',
       lotus(118, 190, 0.95, -8) + lotus(80, 400, 2, 14) + lotus(300, 372, 0.6, 6)) + drops('red', lowSpeckles.slice(0, 7))
@@ -776,8 +853,16 @@ export const wallpapers = [
   { id: 'contour', draw: contours },
   {
     id: 'kolam',
-    draw: () => pulliKolam('k1 one', [1, 3, 5, 7, 9, 7, 5, 3, 1], (x, y) => Math.abs(x) + Math.abs(y) === 2.5) + pulliKolam('k2 one', [1, 3, 5, 3, 1]) +
-      pulliKolam('band two', Array(3).fill(61), (x, y) => y === 0 && Math.abs(x) % 3 === 1.5)
+    // Every kural has a kolam of its own: its number picks how the dots lie and where the line turns back
+    draw: (number = 0) => {
+      const shapes = [[1, 3, 5, 7, 9, 7, 5, 3, 1], [3, 5, 7, 9, 7, 5, 3], [3, 3, 9, 9, 9, 3, 3], [5, 7, 9, 9, 9, 7, 5], [1, 3, 9, 7, 9, 7, 9, 3, 1]];
+      const turns = (salt) => (x, y) => { // the same in all four quarters
+        const [a, b] = [Math.abs(x), Math.abs(y)].sort((p, q) => p - q);
+        return (Math.imul(number * 31 + salt + a * 14 + b * 226, 2654435761) >>> 8) % 100 < 30;
+      };
+      return pulliKolam('k1 one', shapes[number % shapes.length], turns(7)) + pulliKolam('k2 one', [1, 3, 5, 3, 1], turns(5)) +
+        pulliKolam('band two', Array(3).fill(61), (x, y) => turns(3)(Math.abs((x + 300) % 6 - 3), y));
+    }
   },
   {
     id: 'pond',
@@ -826,10 +911,19 @@ export const wallpapers = [
     draw: () => blob('b1', 1.2, 0.5) + blob('b2', 3.1, 0.6) + blob('b3', 0.2, 0.5) + blob('b4', 4.4, 0.7) + blob('b5', 2.5, 0.4) + loops('one') + loops('two')
   },
   {
-    id: 'twins',
-    draw: () => svg('pair one', '-130 -130 260 290', twinPeacocks()) + svg('knot one', '-118 -118 236 236', knotKolam()) +
-      svg('pair two', '-400 -130 800 290', twinPeacocks() + place(-255, 34, 1, knotKolam()) + place(255, 34, 1, knotKolam()))
-  }
+    id: 'annam',
+    draw: () => svg('pair one', '-44 -140 256 210', annam() + annamLotus + water(-40, 210)) + svg('knot one', '-118 -118 236 236', knotKolam()) +
+      svg('pair two', '-212 -140 424 210', both(annam()) + annamLotus + water(-210, 210))
+  },
+  { id: 'silk', draw: () => cover('sheen', ['shade-2', 'shade-1', 'shade-2'], false) + buttas() + sariBorder('one', true) + sariBorder('two', false) },
+  { id: 'olai', draw: () => cover('dusk', ['shade-1', 'shade-2']) + leafStack() + leafFan() },
+  { id: 'tiles', draw: () => tileLines() + tiles('one', starTile) + tiles('two', roundTile) },
+  { id: 'thinai', draw: fiveLands },
+  { id: 'padi', draw: () => cover('earth', ['shade-1', 'shade-2'], false) + stepKolam('stand one') + stepKolam('two') },
+  { id: 'kumari', draw: () => cover('sky', ['shade-1', 'shade-1', 'shade-3']) + dawn() + sea() + statue('stand one') + statue('two') + boats() },
+  { id: 'sungudi', draw: () => cover('dye', ['shade-1', 'shade-3'], false) + ties('one', true) + ties('two', false) },
+  { id: 'thanjavur', draw: () => cover('glow', ['shade-1', 'shade-2'], false) + goldArch('stand one') + goldArch('two') },
+  { id: 'mat', draw: () => cover('straw', ['shade-1', 'shade-2']) + matEdge('one', true) + matEdge('two', false) }
 ];
 
 // Sizes of a saved picture: width and height in pixels
@@ -845,7 +939,7 @@ export const kuralOn = (year, month, date) => (Math.floor(Date.UTC(year, month, 
 export const tints = ['sandal', 'turmeric', 'leaf', 'indigo', 'dusk', 'palm', 'kumkum', 'night'];
 
 // A whole number gives one mix of art, colours and place, always the same one. Neighbouring
-// numbers differ in art and colours, and 640 in a row are all different. layout is for the lettering
+// numbers differ in art and colours, and 224 in a row are all different. layout is for the lettering
 export const mix = (seed) => {
   const round = Math.floor(seed / wallpapers.length), place = seed + round + Math.floor(seed / (wallpapers.length * tints.length));
   return {

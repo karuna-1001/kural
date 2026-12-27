@@ -229,7 +229,7 @@ async function keepWeek() {
   const worker = navigator.serviceWorker;
   await worker.register('/sw.js');
   if (!worker.controller) await new Promise(done => worker.addEventListener('controllerchange', done, { once: true }));
-  const urls = ['/kurals.json', ...performance.getEntriesByType('resource').map(r => r.name).filter(url => url.startsWith('https://fonts.'))];
+  const urls = ['/kurals.json', ...performance.getEntriesByType('resource').map(r => r.name).filter(url => /^https:\/\/(fonts\.|cdn\.jsdelivr\.net\/)/.test(url))];
   for (let ahead = 0; ahead < 7 && wantsWorks(); ahead++) {
     const day = new Date();
     day.setDate(day.getDate() + ahead);
@@ -338,7 +338,7 @@ const greys = ['2', '4', '16'];
 const chosenGrey = () => greys.find(g => g === localStorage.getItem('grey')) || 'colour';
 
 // The typefaces are named in wallpaper.css, and loaded only when one is on screen
-const fonts = ['anek', 'serif', 'catamaran', 'baloo', 'arima', 'kavivanar'];
+const fonts = ['anek', 'serif', 'catamaran', 'baloo', 'arima', 'kavivanar', 'tiro', 'coiny', 'hind', 'karla', 'azhagu', 'thendral', 'katagami', 'thimir', 'turtle'];
 const chosenFont = () => ['random', ...fonts].find(f => f === localStorage.getItem('font')) || fonts[0];
 const shadows = ['none', 'soft', 'solid', 'glow'];
 const chosenShadow = () => shadows.find(s => s === localStorage.getItem('shadow')) || shadows[0];
@@ -501,11 +501,12 @@ function qrHtml(subject) {
   return `<svg class="qr" viewBox="0 0 ${size} ${size}" role="img" aria-label="${t.qr}">${content}</svg>`;
 }
 // Beside the code the kural is small: whole when only some words are large, or else in its other spelling,
-// which is the traditional one unless that is large already. English words have both under them
+// which is the traditional one unless that is large already, with a note of what that is. English words have both under them
 const chosenSmall = () => localStorage.getItem('small') !== '';
-function smallHtml({ kural, part }, chosen) {
+function smallHtml({ kural, part }, chosen, lead) {
   const english = part?.which === 'e', rows = chosen ? [`<p lang="${english ? 'en' : 'ta'}">${chosen.whole}</p>`] : [];
-  if (kural && chosenSmall() && (!chosen || english)) rows.push(`<p lang="ta">${verse(linesOf(kural, form === 'easy' ? 'traditional' : 'easy'))}</p>`);
+  const other = form === 'easy' ? 'traditional' : 'easy';
+  if (kural && chosenSmall() && (!chosen || english)) rows.push(`<p lang="ta">${verse(linesOf(kural, other))}</p><p class="note" lang="${lead}">${texts[lead].forms[other]}</p>`);
   return rows.join('');
 }
 
@@ -513,6 +514,9 @@ function smallHtml({ kural, part }, chosen) {
 
 const icon = (paths) => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
 const icons = {
+  search: icon('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>'),
+  globe: icon('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 2.6 4.2 5.6 4.2 9S15 18.4 12 21c-3-2.6-4.2-5.6-4.2-9S9 5.6 12 3z"/>'),
+  theme: icon('<circle cx="12" cy="12" r="8.5"/><path fill="currentColor" stroke="none" d="M12 3.5a8.5 8.5 0 0 1 0 17z"/>'),
   prev: icon('<path d="M15 5l-7 7 7 7"/>'),
   next: icon('<path d="M9 5l7 7-7 7"/>'),
   share: icon('<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.7l7-4M8.3 13.3l7 4"/>'),
@@ -598,13 +602,13 @@ const dot = `<svg class="dot" viewBox="0 0 12 12" aria-hidden="true">${flowerDot
 const names = (...parts) => parts.map(esc).join(dot);
 function wallHtml(subject, { art, tint, flip, alt, layout, font }) {
   // In a few greys the second arrangement leaves no clear place for ten kurals, nor these for one
-  if (chosenGrey() !== 'colour' && (!subject.kural || ['mandala', 'lotus', 'pond', 'peacock'].includes(art))) alt = false;
+  if (chosenGrey() !== 'colour' && (!subject.kural || ['mandala', 'lotus', 'pond'].includes(art))) alt = false;
   const { kurals, kural = kurals[0] } = subject;
   const { chapter, section, division } = kural;
   const chosen = subject.kural && chosenWords(subject);
-  const small = smallHtml(subject, chosen);
-  if (small || chosenQr()) flip = ['lotus', 'valluvar'].includes(art); // the art stands at the right, clear of the code
   const lead = chosen ? (subject.part.which === 'e' ? 'en' : 'ta') : subject.kural?.translations ? chosenLead() : 'ta', words = texts[lead];
+  const small = smallHtml(subject, chosen, lead);
+  if (small || chosenQr()) flip = ['lotus', 'valluvar'].includes(art); // the art stands at the right, clear of the code
   let className = 'wall', content, title;
   if (subject.kural) {
     const added = chosen ? '' : extrasHtml(kural);
@@ -623,7 +627,7 @@ function wallHtml(subject, { art, tint, flip, alt, layout, font }) {
       <ol class="couplets" lang="ta">${kurals.map(k => `<li><b>${k.number}</b><p>${verse(linesOf(k))}</p></li>`).join('')}</ol>`;
   }
   return `<div class="${className}" lang="${lead}" data-bg="${art}" data-tint="${tint}"${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${font}" data-shadow="${chosenShadow()}">
-    <p class="title"${subject.kural ? ' role="heading" aria-level="1"' : ''}>${title}</p>${small || chosenQr() ? `<div class="base">${qrHtml(subject)}${small ? `<div class="whole">${small}</div>` : ''}</div>` : ''}<div class="scene">${wallpapers.find(w => w.id === art).draw()}</div>${content}</div>`;
+    <p class="title"${subject.kural ? ' role="heading" aria-level="1"' : ''}>${title}</p>${small || chosenQr() ? `<div class="base">${qrHtml(subject)}${small ? `<div class="whole">${small}</div>` : ''}</div>` : ''}<div class="scene">${wallpapers.find(w => w.id === art).draw(subject.kural ? kural.number : TOTAL + chapter.number)}</div>${content}</div>`;
 }
 
 // subject: { kurals: the chapter's ten, kural: the one to show, or none for all ten }
@@ -1071,13 +1075,16 @@ const greyFilter = (levels) => {
 
 function drawFrame() {
   document.body.insertAdjacentHTML('beforeend', `<svg class="sr" aria-hidden="true">${greys.map(greyFilter).join('')}</svg><div class="workshop" aria-hidden="true"></div>`);
+  const other = language === 'en' ? ['ta', 'தமிழ்', 'த'] : ['en', 'English', 'EN'];
   document.querySelector('.top').innerHTML = `<a class="name" href="/">${t.siteName}</a>
-    <select class="theme" aria-label="${t.theme}">${themes.map(id => `<option value="${id}"${id === chosenTheme() ? ' selected' : ''}>${t.themes[id]}</option>`).join('')}</select>
-    ${language === 'en' ? '<button type="button" class="language" lang="ta">தமிழ்</button>' : '<button type="button" class="language" lang="en">English</button>'}
     <p class="starting">${t.starting}</p>
     <form class="search with-api" role="search" action="/search">
       <input type="search" name="q" maxlength="100" autocomplete="off" aria-label="${t.searchLabel}" placeholder="${t.searchPlaceholder}">
-      <button>${t.searchButton}</button></form>
+      <button title="${t.searchButton}" aria-label="${t.searchButton}">${icons.search}</button></form>
+    <div class="choices">
+      <button type="button" class="language" lang="${other[0]}" title="${other[1]}" aria-label="${other[1]}">${icons.globe}<span aria-hidden="true">${other[2]}</span></button>
+      <label class="theme" title="${t.theme}">${icons.theme}<select aria-label="${t.theme}">${themes.map(id => `<option value="${id}"${id === chosenTheme() ? ' selected' : ''}>${t.themes[id]}</option>`).join('')}</select></label>
+    </div>
     <p class="hint" role="alert"></p>`;
   document.querySelector('.foot').innerHTML = `<a href="/">${t.home}</a><a href="/wallpaper">${t.wallpaper}</a><a href="${API}/api-docs/">${t.api}</a>
     <button type="button" data-install hidden>${t.install}</button>

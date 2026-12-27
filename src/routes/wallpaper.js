@@ -4,6 +4,7 @@ const rateLimit = require('express-rate-limit');
 const { query, matchedData } = require('express-validator');
 const { arts, kuralOn, layouts, sizes, tints } = require('../preview/draw');
 const { kurals } = require('../book');
+const { forms } = require('../../web/messages/ta.json');
 const { cardFor, inRange, TOTAL } = require('../preview/cards');
 const { explanationOf, explanations } = require('../preview/explanations');
 const { pictureOf } = require('../preview/pictures');
@@ -77,7 +78,10 @@ router.get('/', limiter, validate, async (req, res) => {
     if (problem) return res.status(400).json({ success: false, error: problem });
   } else if (explanation !== 'none') drawing.explanation = explanationOf(number, explanation);
   const site = process.env.SITE_URL ? new URL(process.env.SITE_URL).origin : `${req.protocol}://${req.get('host')}`;
-  if (!words && small !== 'none') drawing.small = kurals.get(number).tamil_traditional.map(line => [{ word: line }]);
+  if (!words && small !== 'none') {
+    drawing.small = kurals.get(number).tamil_traditional.map(line => [{ word: line }]);
+    drawing.note = forms.traditional;
+  }
   if (qr !== 'none') drawing.link = `${site}/kural/${number}?${words ? `words=${words}&` : ''}qr`; // see welcomeScan in web/app.js
   const png = await pictureOf({ ...drawing, width, height, art: background || (layout && 'letters'), layout, ...(colour === 'grey' ? { grey: true } : { tint: colour }) });
   res.set('Cache-Control', kural === 'random' ? 'no-store' : `public, max-age=${kural === 'today' ? DAY - now % DAY : 7 * DAY}`);

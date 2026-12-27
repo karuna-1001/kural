@@ -140,3 +140,15 @@ test('every kural can be laid out with one word large and a QR code, in every le
     expect(drawSvg({ ...drawing, lines: [first], small: whole, partial: true, link, width: 1920, height: 1080 })).not.toMatch(/NaN|undefined|Infinity/);
   }
 }, 30000);
+
+test('a line under the small kural says that it is the traditional form', async () => {
+  const { drawSvg } = require('../src/preview/draw');
+  const { cardFor } = require('../src/preview/cards');
+  const { forms } = require('../web/messages/ta.json');
+  const { drawing } = await cardFor('kural', '4');
+  const small = drawing.lines.map(line => [{ word: line }]), size = { width: 1080, height: 1080 };
+  const texts = (svg) => (svg.match(/<text/g) || []).length;
+  const without = drawSvg({ ...drawing, small, ...size }), having = drawSvg({ ...drawing, small, note: forms.traditional, ...size });
+  expect(texts(having)).toBeGreaterThan(texts(without));
+  expect(having).not.toMatch(/NaN|undefined|Infinity/);
+});

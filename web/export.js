@@ -22,8 +22,8 @@ const dataUrl = async (url) => {
 const stylesFor = new Map();
 async function loadStyles(families) {
   const fontsUrl = document.querySelector('link[rel="stylesheet"][href*="fonts.googleapis"]').href;
-  const [fonts, ...own] = await Promise.all([text(fontsUrl), text('/style.css'), text('/wallpaper.css')]);
-  const faces = fonts.split(/(?=\/\* [\w-]+ \*\/)/).filter(face => /^\/\* (tamil|latin) \*\//.test(face) && families.includes(face.match(/font-family: '([^']+)'/)[1]));
+  const [google, others, ...own] = await Promise.all([text(fontsUrl), text('/fonts.css'), text('/style.css'), text('/wallpaper.css')]);
+  const faces = `${google}\n${others}`.split(/(?=\/\* [\w-]+ \*\/)/).filter(face => /^\/\* (tamil|latin) \*\//.test(face) && families.includes(face.match(/font-family: '([^']+)'/)[1]));
   const urls = [...new Set(faces.map(face => face.match(/url\((https:[^)]+)\)/)[1]))];
   const files = new Map(await Promise.all(urls.map(async url => [url, await dataUrl(url)])));
   return faces.join('').replace(/url\((https:[^)]+)\)/g, (_, url) => `url(${files.get(url)})`) + own.join('');

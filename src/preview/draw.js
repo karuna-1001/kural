@@ -92,7 +92,7 @@ const length = (value, base) => value === undefined || value === 'auto' ? undefi
   .replace(/([\d.]+)cqw/g, (_, n) => n * WIDTH / 100).replace(/([\d.]+)cqh/g, (_, n) => n * HEIGHT / 100)
   .replace(/([\d.]+)%/g, (_, n) => n * base / 100).replace(/(min|max)\(/g, 'Math.$1(')}`)();
 
-const PAINT = /^(fill|stroke|stroke-(width|linecap|linejoin|dasharray)|opacity|stop-color)$/;
+const PAINT = /^(fill|stroke|stroke-(width|linecap|linejoin|dasharray)|((fill|stroke|stop)-)?opacity|stop-color)$/;
 // The drawing tool crashes the whole server on a shape with opacity that lies outside the picture.
 // Only a whole piece of art, which never does, keeps opacity; for its parts the paint is see-through
 const isPiece = (selector) => /^(\.wall)?(\[[^\]]+\])* ?(\.[\w-]+)+$/.test(selector);
@@ -112,13 +112,17 @@ const softWash = (id, colour) => `<radialGradient id="${id}"><stop stop-color="$
 
 // Puts each <svg> of the art where the stylesheet has it. On a tall picture the art stands on the code and the
 // small kural, and only patterns go on behind them
-const PATTERNS = ['mandala', 'kumkum', 'contour', 'rings', 'letters', 'sandal'];
-function placeArt(look, vars, foot) {
-  const floor = TALL ? HEIGHT - foot : HEIGHT;
-  const html = wallpapers.find(w => w.id === look.art).draw();
+const PATTERNS = ['mandala', 'kumkum', 'contour', 'rings', 'letters', 'sandal', 'padi', 'olai', 'thanjavur'];
+const STRIPS = ['silk', 'tiles', 'mat']; // along the bottom, with the code above
+const stripHeight = ({ art }) => STRIPS.includes(art) ? Math.min(HEIGHT * 0.13, WIDTH * 0.24) + 16 - CORNER : 0;
+function placeArt(look, vars, foot, seed) {
+  const floor = TALL && ![...STRIPS, 'sungudi'].includes(look.art) ? HEIGHT - foot : HEIGHT;
+  const html = wallpapers.find(w => w.id === look.art).draw(seed);
   const pieces = [...html.matchAll(/<svg class="([^"]+)" viewBox="([^"]+)"[^>]*>([\s\S]*?)<\/svg>/g)].map(([, className, viewBox, content]) => {
     const style = styleOf(className.split(' '), look);
     if (style.display === 'none') return '';
+    if (className === 'dawn' && look.grey) content = content.replace(/<circle class="halo"[^>]*>/, '');
+    if (className === 'cover') return look.grey ? '' : `<g class="cover" transform="scale(${WIDTH / 100} ${HEIGHT / 100})">${content}</g>`;
     const [minX, minY, w, h] = viewBox.split(' ').map(Number);
     let left, top, width, height;
     if (style['--size']) {
@@ -260,11 +264,12 @@ function labelOf({ label, part }, column, vars, grey) {
 }
 
 // The code opens link. It is always dark on light, or scanners would miss it
+const NOTE = 0.72; // of the small kural's letters
 const CODE = 88, CORNER = 22, BESIDE = 15; // its size, how far it is from the edges, and the space beside it
 const DARK_WALLS = ['kumkum', 'night'];
-// The code at the bottom left, and the kural's two lines small beside it, each a list of { word, strong }
-function baseAt({ link, small }, bottom, vars, { tint }, grey) {
-  let code = '', words = '';
+// The code at the bottom left, and the kural's two lines small beside it, each a list of { word, strong }. note: smaller, under them
+function baseAt({ link, small, note }, bottom, vars, { tint }, grey) {
+  let code = '', words = '', patch = ''; // the patch goes under all letters
   if (link) {
     const { size, content } = qrPicture(link);
     const [tile, ink] = grey ? ['#fff', '#000'] : DARK_WALLS.includes(tint) ? [vars['--second'], vars['--wall']] : [vars['--wall'], vars['--first']];
@@ -273,21 +278,22 @@ function baseAt({ link, small }, bottom, vars, { tint }, grey) {
   }
   if (small) {
     const x = CORNER + (link ? CODE + BESIDE : 0), lines = small.map(line => line.map(({ word }) => word).join(' '));
-    const wide = Math.max(...lines.map(line => widthOf(line, 1)));
-    const size = Math.min(LABEL, (WIDTH - CORNER - x) / wide), height = 3 * size;
-    const top = bottom - (link ? CODE + height : 2 * height) / 2;
-    words = patchAt(x, top, { width: wide * size, height }, vars) + small.map((line, i) => {
+    const wide = Math.max(...lines.map(line => widthOf(line, 1)), note ? widthOf(note, NOTE) : 0);
+    const size = Math.min(LABEL, (WIDTH - CORNER - x) / wide), height = (note ? 4.2 : 3) * size;
+    const top = bottom - (link ? Math.max(CODE, height) + height : 2 * height) / 2;
+    patch = patchAt(x, top, { width: wide * size, height }, vars);
+    words = small.map((line, i) => {
       let left = x;
       return line.map(({ word, strong }) => {
         const text = textAt(word, left, top + (1.02 + i * 1.5) * size, size, vars[strong ? '--first' : '--field'], grey && vars['--wall']);
         left += widthOf(`${word} `, size);
         return text;
       }).join('');
-    }).join('');
+    }).join('') + (note ? textAt(note, x, top + 3.95 * size, NOTE * size, vars['--field'], grey && vars['--wall']) : '');
   }
-  return words + code;
+  return { patch, marks: words + code };
 }
-const baseHeight = ({ link, small }) => link ? CODE : small ? LABEL * 3 : 0;
+const baseHeight = ({ link, small, note }) => Math.max(link ? CODE : 0, small ? LABEL * (note ? 4.2 : 3) : 0);
 
 /* ---------- The explanation ---------- */
 
@@ -358,9 +364,9 @@ const DARK_GREY = { ...GREY, '--wall': '#000', '--first': '#fff', '--second': '#
 const canBeDark = ({ art, tint }) => ['kumkum', 'night'].includes(tint) && ['mandala', 'kumkum', 'sandal', 'kolam', 'letters'].includes(art);
 
 // explanation: { text, by }, under the label. title: at the top in the middle, in parts that can have a row each. lines: the large words, one or two lines. label: the small ones under them. part: smaller still, the paal and iyal.
-// link, small: the QR code's address and the small kural, see baseAt. partial: only some words are large.
+// link, small, note: the QR code's address, the small kural and what it is, see baseAt. partial: only some words are large.
 // seed: gives the look, of which art and tint can be set. width, height: in pixels
-function drawSvg({ title, lines, label, part, partial, link, small, explanation, seed, art, tint, layout, grey, width, height }) {
+function drawSvg({ title, lines, label, part, partial, link, small, note, explanation, seed, art, tint, layout, grey, width, height }) {
   const isLink = !width;
   if (isLink) ({ width, height } = LINK);
   setPage(width, height, isLink);
@@ -368,7 +374,8 @@ function drawSvg({ title, lines, label, part, partial, link, small, explanation,
   if (art) look.art = art;
   if (tint) look.tint = tint;
   if (layout) look.layout = layout;
-  const base = baseHeight({ link, small });
+  look.grey = grey;
+  const base = baseHeight({ link, small, note });
   if (base) look.flip = ['lotus', 'valluvar'].includes(look.art); // the art stands at the right, clear of the code
   look.explained = !!(explanation || partial); // the art is smaller then
   titleRows = title ? rowsOfTitle(title, look.art === 'letters' ? WIDTH * 0.72 : WIDTH - 2 * MARGIN) : []; // a flower is in the corner there
@@ -392,7 +399,8 @@ function drawSvg({ title, lines, label, part, partial, link, small, explanation,
   const valluvar = look.art === 'valluvar';
   const highest = !TALL && !valluvar ? clear + HEIGHT * 0.02 : Math.max(clear, valluvar && (LONG || !TALL) ? HEIGHT * 0.12 : length(styleOf([], look)['padding-top'] ?? '9cqh'));
   // The text ends above the code. On a tall picture the art stands between them
-  const foot = base && base + (valluvar ? HEIGHT * 0.09 + 10 : CORNER) + 12;
+  const raised = valluvar ? HEIGHT * 0.09 + 10 : CORNER + stripHeight(look); // the code over the bottom
+  const foot = base && base + raised + 12;
   const usual = HEIGHT * (TALL && valluvar ? 0.7 : PHONE ? LONG ? 0.82 : 0.92 : explanation ? 0.92 : centred ? 0.8 : 0.6);
   const lowest = LONG || TALL && valluvar ? usual - foot : Math.min(usual, HEIGHT - foot);
   const column = TALL ? WIDTH - 2 * MARGIN : WIDTH * (centred ? 0.64 : valluvar ? 0.46 : 0.58);
@@ -461,10 +469,10 @@ function drawSvg({ title, lines, label, part, partial, link, small, explanation,
     ? `<radialGradient id="ground" gradientUnits="userSpaceOnUse" cx="${WIDTH / 2}" cy="${HEIGHT / 2}" r="${Math.hypot(WIDTH, HEIGHT) / 2}"><stop stop-color="${blend(wall, 92, '#fff')}"/><stop offset=".95" stop-color="${blend(wall, 80, shade)}"/></radialGradient>
        <rect width="100%" height="100%" fill="url(#ground)"/>`
     : `<rect width="100%" height="100%" fill="${wall}"/>`;
-  const scene = valluvar ? placeValluvar(look, vars, top + verseHeight + (TALL ? gap + labelHeight + below : 0), foot) : placeArt(look, vars, foot);
-  const code = baseAt({ link, small }, HEIGHT - (valluvar ? HEIGHT * 0.09 + 10 : CORNER), vars, look, grey);
+  const scene = valluvar ? placeValluvar(look, vars, top + verseHeight + (TALL ? gap + labelHeight + below : 0), foot) : placeArt(look, vars, foot, seed);
+  const { patch: under, marks } = baseAt({ link, small, note }, HEIGHT - raised, vars, look, grey);
   return document(`<style>${paintRules(vars)}</style>${ground}
-    <g class="wall" data-bg="${look.art}"${look.alt ? ' data-alt=""' : ''}>${scene}</g>${title ? heading : ''}${words}${code}`, width, height);
+    <g class="wall" data-bg="${look.art}"${look.alt ? ' data-alt=""' : ''}>${scene}</g>${title ? heading : ''}${under}${words}${marks}`, width, height);
 }
 
 async function drawPicture(subject) {

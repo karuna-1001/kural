@@ -144,8 +144,8 @@ English at the top; its text is in `web/messages/`. The kurals stay in Tamil in 
 The header has a theme for the website: as the device is, light, dark, palm leaf or midnight.
 
 The wallpaper art is drawn in `web/wallpapers.js`; its colour sets and places are in
-`web/wallpaper.css`. Each kural's number picks one of 640 mixes of art, colours and place, so a
-kural looks the same to everyone. The palette button gives another background, colours, lettering
+`web/wallpaper.css`. Each kural's number picks its mix of art, colours and place, so a
+kural looks the same to everyone. The pulli kolam is worked out from that number too, so each kural has its own. The palette button gives another background, colours, lettering
 layout and typeface, and sets those four to “any” in the settings.
 The buttons on the wallpaper are in a bar of three groups, which the arrow at its left hides and brings back. At the left they fill the window or screen. In the
 middle, round the number, they go to the kural before, the one after or a random one. At the right
@@ -156,7 +156,7 @@ each meaning, and `web/commentary.js` leaves those quotes out; the API still giv
 The 1886 English translations can be there too, or G.U. Pope's English verse in large letters with the Tamil kural under it.
 
 Every wallpaper has a QR code at its bottom left that opens its kural or chapter on the website. Beside it the kural is
-small in its traditional spelling, or whole when only some of its words are large. The code holds only the
+small in its traditional spelling with a line that says so, or whole when only some of its words are large. The code holds only the
 address, with `?qr` at its end: who scans it first sees only the filled wallpaper, and the arrow in its corner brings
 the buttons. `web/qr.js` makes it without a library. With `?words=1-2` after a kural's address only its
 first two words are large, and the whole kural is small at the bottom; `t` before the numbers counts
@@ -166,7 +166,8 @@ When a link is shared, WhatsApp and others show the kural's wallpaper with its t
 draws that picture at `/preview/kural/{number}.png` and `/preview/adhikaram/{number}.png`
 (`src/preview/draw.js`), from the same art and colours, with `@resvg/resvg-js`. That runs in a process of its
 own, because it can crash. Its font, Anek Tamil,
-is under the SIL Open Font License (`src/preview/OFL.txt`).
+is under the SIL Open Font License (`src/preview/OFL.txt`). The website's other typefaces are under the same licence and are
+loaded from Google Fonts, or from Fontsource by `web/fonts.css`, only when they are on the screen.
 
 The share button opens a strip of sizes under the wallpaper. Pick one, or drag the corner of the preview to set the picture's
 width and height.

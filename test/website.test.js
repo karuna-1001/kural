@@ -57,15 +57,15 @@ describe('shared links', () => {
     expect(text).not.toContain('<script>x');
   });
 
-  // Twenty kurals in a row have the twenty drawings, forty later in their other arrangement, and 1282 has the longest line
-  test.each(['home', 'adhikaram/133', 'kural/1282', ...Array.from({ length: 20 }, (_, i) => [i + 1, i + 41]).flat().map(n => `kural/${n}`)])('draws %s', async (picture) => {
+  // 28 kurals in a row have the 28 drawings, 56 later in their other arrangement, and 1282 has the longest line
+  test.each(['home', 'adhikaram/133', 'kural/1282', ...Array.from({ length: 28 }, (_, i) => [i + 1, i + 57]).flat().map(n => `kural/${n}`)])('draws %s', async (picture) => {
     const res = await request.get(`/preview/${picture}.png`);
     expect([res.status, res.type]).toEqual([200, 'image/png']);
     expect([res.body.readUInt32BE(16), res.body.readUInt32BE(20)]).toEqual([1200, 630]);
   });
 
-  // The lettering comes every twentieth kural, each time in the next of its eleven layouts
-  test.each(Array.from({ length: 11 }, (_, i) => 16 + 20 * i))('draws the lettering of kural %i', async (number) => {
+  // The lettering comes every 28th kural, each time in the next of its eleven layouts
+  test.each(Array.from({ length: 11 }, (_, i) => 15 + 28 * i))('draws the lettering of kural %i', async (number) => {
     expect((await request.get(`/preview/kural/${number}.png`)).type).toBe('image/png');
   });
 
