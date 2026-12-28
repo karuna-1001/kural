@@ -819,7 +819,8 @@ const ownBorders = {
   kolam: ['kolam-row', 'kolam-net', 'kolam-eight', 'kolam-fine'], padi: ['kolam-loop', 'steps', 'braid'], lotus: ['temple-lotus', 'temple-lotus-2', 'lotus-curl', 'lotus-tiles'],
   vine: ['lotus-vine', 'leaves', 'garland'], agal: ['hanging'], elephants: ['elephant']
 };
-export const borders = [...new Set([...Object.values(ownBorders).flat(), 'lotus-band', 'paisley-vine', 'thoranam', 'bull', 'bell'])]; // the last two are figures too
+const ROWS = ['bull', 'bell', 'agal']; // figures that are borders too: a few of them in a row, with room between them
+export const borders = [...new Set([...Object.values(ownBorders).flat(), 'lotus-band', 'paisley-vine', 'thoranam', ...ROWS])];
 // Two of a kind stand at the right, at the top and at the bottom. The drawings are of the top left corner, but the last
 export const corners = ['corner-kolam', 'corner-lotus', 'corner-temple', 'corner-paisley'];
 export const figuresOf = (art) => figures[art] || [];
@@ -967,7 +968,7 @@ const groundOf = (ground, width, height) => {
   const [start, end] = GROUND[ground], stops = ground === 'glow' ? `<stop class="${end}"/><stop class="ground-1" offset="1"/>` : `<stop class="ground-1" offset=".25"/><stop class="${end}" offset="1"/>`;
   return `<defs>${start}>${stops}</${start.slice(1, 15)}></defs><path fill="url(#ground)" d="M0 0H${n1(width)}V${n1(height)}H0Z"/>`;
 };
-const FINE = { elephant: 1, braid: 1, steps: 1.1, 'kolam-loop': 1.2, 'kolam-eight': 1.2, 'lotus-band': 1.2, bull: 1.15, bell: 1.7 }; // borders that are clear when small
+const FINE = { elephant: 1, braid: 1, steps: 1.1, 'kolam-loop': 1.2, 'kolam-eight': 1.2, 'lotus-band': 1.2 }; // borders that are clear when small
 const ROUND = /^(kolam|mandala|star|medallion|paisley)/; // these stand on nothing
 
 // The art of a scene as the content of an <svg> of width by height, the same on the website and in the server's
@@ -991,7 +992,18 @@ export function placedArt(look, number, { width, height, floor, low, tall, talle
   // A drawing that is still on its way is left out
   const view = trim && viewOf(trim);
   let trims = '', roof = above, foot = banded ? floor : height * (wide ? 0.97 : 1) - (wide ? 0 : height - floor);
-  if (view && borders.includes(trim)) {
+  if (ROWS.includes(trim) && view) {
+    // Bells hang from a thin line under the names, where there is room over the kural. The others stand on the floor
+    const [left, top, w, h] = view, hung = trim === 'bell', count = wide ? 13 : width / height > 0.6 ? 9 : 6, each = width / count;
+    const high = Math.min(height * 0.085, each * 0.8 * h / w, hung ? (verse - above) * 0.6 : low * 0.85), scale = high / h, line = short * 0.0022;
+    const from = hung ? above + height * 0.012 + line : floor - high - (banded ? short * 0.006 : 0);
+    if (!hung || high > short * 0.045) {
+      trims = `<defs><g id="repeat" class="picture border">${inside(trim)}</g></defs>${hung ? `<g class="picture border"><path d="M0 ${n1(from - line)}H${n1(width)}V${n1(from)}H0Z"/></g>` : ''}${range(count).map(i =>
+        `<use href="#repeat" transform="translate(${n1((i + 0.5) * each - (left + w / 2) * scale)} ${n1(from - top * scale)}) scale(${scale.toFixed(4)})"/>`).join('')}`;
+      if (hung) roof = from + high + height * 0.01;
+      else foot = from - height * 0.01;
+    }
+  } else if (view && borders.includes(trim)) {
     const [left, top, w, h] = view, most = Math.min(height * 0.04, width * 0.07) * (FINE[trim] || 1.5);
     const count = Math.ceil(width * h / (w * Math.min(most, low * 0.92))), scale = width / (count * w);
     trims = `<defs><g id="repeat" class="picture border">${inside(trim)}</g></defs>${range(count).map(i =>

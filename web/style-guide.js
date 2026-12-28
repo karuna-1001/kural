@@ -4,6 +4,7 @@ import { allPictures, borders, bordersOf, corners, figuresOf, flowerDot, grounds
 import { qrPicture } from './qr.js';
 
 // The files of web/art: [category, what it is about, [file, name in Tamil, name in English]...]
+// People name these by their number, such as E3, so a number must keep its drawing: add new ones at the end of a group, and new groups at the end
 const drawings = [
   ['Valluvar and people', 'Large and pale, behind the kural.', ['valluvar', 'வள்ளுவர்', 'Valluvar writing'], ['medallion', 'வள்ளுவர் பதக்கம்', 'Valluvar medallion'], ['statue', 'வள்ளுவர் சிலை', 'Valluvar statue'],
     ['dancer', 'பரதம்', 'Bharatanatyam dancer'], ['karagam', 'கரகாட்டம்', 'Karagam dancer'], ['horse', 'பொய்க்கால் குதிரை', 'Dummy horse dance'], ['silambam', 'சிலம்பம்', 'Silambam'], ['doll', 'கொலு பொம்மை', 'Kolu doll']],
@@ -13,7 +14,7 @@ const drawings = [
     ['music', 'நாதசுரமும் தவிலும்', 'Nadaswaram and thavil'], ['olai', 'ஓலைச்சுவடி', 'Palm-leaf book and stylus']],
   ['Kolams, mandalas and paisley', 'Large and pale, behind the kural.', ['kolam-diamond', 'புள்ளிக் கோலம்', 'Dot kolam, diamond'], ['kolam-square', 'சதுரக் கோலம்', 'Dot kolam, square'], ['kolam-big', 'பெரிய கோலம்', 'Large dot kolam'],
     ['kolam-flower', 'பூக்கோலம்', 'Flower kolam'], ['kolam-bloom', 'தாமரைக் கோலம்', 'Lotus kolam'], ['star', 'நட்சத்திரக் கோலம்', 'Star kolam'], ['mandala', 'மண்டலம்', 'Mandala'], ['mandala-2', 'மண்டலம்', 'Mandala, fuller'], ['paisley', 'மாங்காய்', 'Paisley']],
-  ['Borders', 'Each is one small piece, chained along the whole width. Any figure can have any of them, above the QR code, with the dark band or without it.',
+  ['Borders', 'Each is one small piece, chained along the whole width. Any figure can have any of them, above the QR code, with the dark band or without it. Only the temple bells are at the top: they hang in a row under the names. Bulls, bells and clay lamps are 13 in a row on a desktop, 9 on a square or tablet, and 6 on a phone.',
     ['kolam-row', 'கோல வரிசை', 'Kolam row'], ['kolam-net', 'கோல வலை', 'Kolam net'], ['kolam-loop', 'கோலச் சுழி', 'Kolam loops'], ['kolam-eight', 'இரட்டைச் சுழி', 'Double loops'], ['kolam-fine', 'சிறு கோலம்', 'Fine kolam'],
     ['braid', 'பின்னல்', 'Braid'], ['steps', 'கோபுரப் படி', 'Temple steps'], ['temple-lotus', 'கோபுரத் தாமரை', 'Steps and lotus'], ['temple-lotus-2', 'கோபுரத் தாமரை', 'Steps and lotus, bolder'], ['lotus-vine', 'தாமரைக் கொடி', 'Lotus vine'],
     ['lotus-curl', 'தாமரைச் சுருள்', 'Lotus and curls'], ['lotus-band', 'தாமரைப் பட்டை', 'Lotus and diamonds'], ['lotus-tiles', 'தாமரைச் சேலைக்கரை', 'Lotus sari border'], ['paisley-vine', 'மாங்காய்க் கொடி', 'Paisley vine'],
@@ -21,7 +22,8 @@ const drawings = [
   ['Corners and divider', 'Corners stand at the right, at the top and the bottom. The divider stands over the kural.', ['corner-kolam', 'கோல மூலை', 'Kolam knot corner'], ['corner-lotus', 'தாமரை மூலை', 'Lotus corner'],
     ['corner-temple', 'கோபுர மூலை', 'Temple steps corner'], ['corner-paisley', 'மாங்காய் மூலை', 'Paisley and kolam corner'], ['divider', 'தாமரைப் பிரிகோடு', 'Lotus divider']]
 ];
-// What is on the picture sheets but not in the wallpapers, in the order of style-guide-unused.webp, six in a row: [name, why]
+// What is on the picture sheets but not in the wallpapers, in the order of style-guide-unused.webp, six in a row: [name, why].
+// One that is taken into use stays here, with its new number as the reason, so that the others keep theirs
 const unused = [['Peacock border', 'Peacock: you asked to take it out'],
   ['Peacock and vine border', 'Peacock: you asked to take it out'],
   ['Peacocks and lotus', 'Peacock: you asked to take it out'],
@@ -142,7 +144,7 @@ function sections() {
   const groundNames = { flat: 'Plain colour', side: 'Wash from the side', dawn: 'Sun colour from below', glow: 'Wash from the corner', dusk: 'Flower colour, slanting' };
   add('Grounds and trims', 'A scene stands on one of five grounds, with the dark band or without it. Of ten scenes, five have a border, two corners, two the divider, and one only its figure. The kural’s number picks them, and the new-look button gives others.', letter => cards([
     ...grounds.map(ground => [paint('annam', 'scene', false, `data-ground="${ground}"`), groundNames[ground]]), [paint('annam', 'scene', false, 'data-ground="side" data-plain'), 'Without the band'],
-    ...['kolam-row', 'corner-lotus', 'corner-kolam', 'divider'].map(trim => [paint('gopuram', 'scene', false, `data-ground="side" data-plain data-trim="${trim}"`), { 'kolam-row': 'With a border', divider: 'With the divider' }[trim] || 'With corners'])
+    ...['kolam-row', 'corner-lotus', 'corner-kolam', 'divider', 'agal', 'bull', 'bell'].map(trim => [paint('gopuram', 'scene', false, `data-ground="side" data-plain data-trim="${trim}"`), { 'kolam-row': 'With a border', agal: 'With clay lamps', bull: 'With bulls', bell: 'With bells at the top', divider: 'With the divider' }[trim] || 'With corners'])
   ].map(([show, name], i) => card(letter + (i + 1), show, name)), 'wide'));
   add('Typefaces', 'The chosen typeface is only for the large kural. All other words are in Anek Tamil.', letter => cards(Object.keys(en.fonts).filter(id => id !== 'random').map((id, i) =>
     card(letter + (i + 1), `<div class="show"><p class="face" data-font="${id}">${LINES[1]}</p></div>`, both('fonts', id)))));
