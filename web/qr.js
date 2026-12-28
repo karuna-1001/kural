@@ -1,8 +1,8 @@
-// QR codes for a web address: bytes, error correction M, versions 1 to 6 (up to 106 letters). It has no
-// imports, as src/preview/draw.js runs it too
+// QR codes for a web address: bytes, the lightest error correction, L, as a screen is never dirty
+// or torn, so the code can be small; versions 1 to 6 (up to 134 letters). It has no imports, as src/preview/draw.js runs it too
 
 // Of each version: error correction bytes in a block, and the data bytes of its blocks
-const VERSIONS = [[10, [16]], [16, [28]], [26, [44]], [18, [32, 32]], [24, [43, 43]], [16, [27, 27, 27, 27]]];
+const VERSIONS = [[7, [19]], [10, [34]], [15, [55]], [20, [80]], [26, [108]], [18, [68, 68]]];
 
 const times = (a, b) => { // in the field of 256 numbers that QR codes use
   let product = 0;
@@ -66,9 +66,10 @@ export function qrOf(text) {
   if (version > 1) square(size - 7, size - 7, 2, far => far !== 1);
   // The level and the mask, twice
   const format = (mask) => {
-    let rest = mask;
+    const word = 8 | mask; // 8: level L
+    let rest = word;
     for (let i = 0; i < 10; i++) rest = rest << 1 ^ (rest >> 9) * 0x537;
-    const bits = (mask << 10 | rest) ^ 0x5412, bit = (i) => bits >> i & 1;
+    const bits = (word << 10 | rest) ^ 0x5412, bit = (i) => bits >> i & 1;
     for (let i = 0; i < 15; i++) {
       set(8, i < 6 ? i : i < 8 ? i + 1 : size - 15 + i, bit(i));
       set(i < 8 ? size - 1 - i : i === 8 ? 7 : 14 - i, 8, bit(i));

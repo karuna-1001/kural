@@ -319,25 +319,6 @@ function creeper(waves) {
     `<use href="#scroll" transform="translate(${i * L} 0)${i % 2 ? ' scale(1 -1)' : ''}"/>`).join('')}`;
 }
 
-// An annam, the swan of old poems, looking left at a lotus. It stands on a line at 46
-const annam = () => `<path class="feather" d="M128 -8C166 -14 186 -52 164 -82C150 -98 126 -88 132 -70C136 -60 148 -62 146 -72C156 -58 150 -36 122 -28Z"/><path class="feather" d="M116 14C172 18 212 -28 196 -72C192 -46 172 -10 126 -10Z"/>
-  <path d="M128 4C160 0 184 -20 192 -46M130 -18C146 -24 156 -36 158 -50"/>
-  <path class="body" d="M24 -84L46 -80C58 -72 60 -60 50 -44C32 -18 34 8 58 22C86 36 124 26 136 -4C140 -16 138 -30 130 -40C122 -24 106 -18 94 -24C78 -32 74 -46 82 -62C92 -84 86 -110 62 -112C46 -112 40 -100 42 -91Z"/>
-  <path d="M42 -91L46 -80M56 -46C40 -22 42 0 60 12M66 -48C52 -26 50 -14 56 -4"/><circle class="solid" cx="59" cy="-96" r="3.2"/>
-  <path class="petals-line" d="M64 8C54 -14 84 -26 124 -16C116 12 86 24 64 8ZM72 5C70 -8 88 -14 110 -10C102 6 84 14 72 5ZM80 2C82 -4 90 -7 98 -6"/>
-  <path d="M46 -70C52 -64 62 -62 72 -66M50 -62C56 -56 66 -54 74 -58"/>${[-24, -4, 16].map(a => place(64, -110, 1, `${bar(0, 15)}${bead(18.5, 2.8)}`, a)).join('')}
-  <path d="M78 28V44M94 28V44M66 46H84M86 46H104"/>`;
-// The lotus on its stem before the annam, and water under them
-const annamLotus = '<path d="M0 44C-6 20 6 0 0 -28"/><g class="petals"><path d="M0 -28C-26 -28 -34 -44 -32 -58C-18 -54 -6 -46 0 -28ZM0 -28C26 -28 34 -44 32 -58C18 -54 6 -46 0 -28ZM0 -28C-18 -40 -20 -58 -12 -72C-2 -62 4 -46 0 -28ZM0 -28C18 -40 20 -58 12 -72C2 -62 -4 -46 0 -28ZM0 -28C-10 -44 -10 -64 0 -80C10 -64 10 -44 0 -28Z"/></g><path class="blade" d="M-2 18C-14 6 -30 8 -36 18C-26 26 -12 28 -2 18Z"/>';
-const water = (from, to) => `<path d="${[54, 62].map((y, i) => `M${from + i * 14} ${y}${range(Math.floor((to - from - i * 28) / 28)).map(() => 'q7 -5 14 0t14 0').join('')}`).join('')}"/>`;
-// One line in loops about a lotus
-function knotKolam() {
-  const knot = (size, loop, n) => (t) => [0, 1].map(k => [Math.cos, Math.sin][k](t * 2 * Math.PI) * size + [Math.cos, Math.sin][k](-(n - 1) * t * 2 * Math.PI) * loop);
-  const bloom = [-58, 58, -30, 30, 0].map(a => `<path class="feather" transform="rotate(${a})" d="M0 0C-13 -10 -11 -26 0 -38C11 -26 13 -10 0 0Z"/>`).join('');
-  return `<path d="${trace(knot(74, 26, 8), 240)}Z"/><path d="${trace(knot(56, 9, 8), 160)}Z"/>${place(0, 14, 1, bloom)}<path d="M-22 22Q0 30 22 22"/>
-    ${around(8, bead(86, 3))}${around(8, bead(62, 2.2), 0.5)}${around(4, bead(110, 2.6))}`;
-}
-
 /* ---------- The lettering poster: the words of a kural set large, in one of a few layouts ---------- */
 
 const ROW = 1.3; // the height of a row, to its letters
@@ -723,7 +704,8 @@ const loops = (className) => svg(`loops ${className}`, '0 0 600 600', `<path d="
 /* ---------- Tamil crafts and places ---------- */
 
 // A change of shade over the whole wallpaper, from the first class to the last
-const cover = (id, stops, down = true) => `<svg class="cover" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><linearGradient id="${id}" x2="${down ? 0 : 1}" y2="${down ? 1 : 0}">${stops.map((name, i) =>
+// extra: gradients of the other pieces. A browser finds none in a piece that is not displayed, so they are here
+const cover = (id, stops, down = true, extra = '') => `<svg class="cover" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${extra}<linearGradient id="${id}" x2="${down ? 0 : 1}" y2="${down ? 1 : 0}">${stops.map((name, i) =>
   `<stop class="${name}" offset="${n1(i / (stops.length - 1))}"/>`).join('')}</linearGradient><path fill="url(#${id})" d="M0 0H100V100H0Z"/></svg>`;
 const gold = (id) => `<linearGradient id="${id}" x2=".4" y2="1"><stop class="gold-1"/><stop class="gold-2" offset=".45"/><stop class="gold-3" offset="1"/></linearGradient>`;
 const solidDiamond = (x, y, w, h) => `M${x} ${y - h}L${x + w} ${y}L${x} ${y + h}L${x - w} ${y}Z`;
@@ -732,7 +714,7 @@ const strip = (className, content) => svg(`strip ${className}`, `0 0 ${LONG} 130
 const across = (step, draw) => range(LONG / step).map(i => draw(i * step, i)).join('');
 
 // The border of a Kanchipuram sari: temple points over a band of gold flowers, or of diamonds
-const sariBorder = (className, flowers) => strip(className, `${gold('zari')}<path class="zari" d="${across(40, x => `M${x} 34l20 -34 20 34z`)}"/>
+const sariBorder = (className, flowers) => strip(className, `<path class="zari" d="${across(40, x => `M${x} 34l20 -34 20 34z`)}"/>
   <path class="deep" d="${across(40, x => `M${x + 11} 34l9 -17 9 17z`)}"/><path class="sari" d="M0 34H${LONG}V130H0Z"/>
   <path class="zari" d="M0 34H${LONG}v4H0ZM0 50H${LONG}v3H0ZM0 112H${LONG}V130H0Z"/><path class="butta" fill-opacity="1" d="${across(20, x => solidDiamond(x + 10, 44, 5, 3))}"/>
   ${flowers ? `<path class="zari-line" d="${across(60, (x, i) => i % 2 ? '' : [0, 45, 90, 135, 180, 225, 270, 315].map(a => {
@@ -794,17 +776,7 @@ function ties(className, rows) {
 const palmLeaf = (w, h) => `<path class="palm-leaf" d="M8 ${h * 0.08}Q${w / 2} ${-h * 0.05} ${w - 8} ${h * 0.05}L${w} ${h / 2}L${w - 8} ${h * 0.95}Q${w / 2} ${h * 1.05} 8 ${h * 0.94}L0 ${h / 2}Z"/>
   <path class="written" stroke-dasharray="9 4 5 3 13 5 6 4 10 7" d="${[0.28, 0.52, 0.76].map((f, i) => `M${w * 0.06} ${n1(h * f)}H${n1(w * 0.44)}M${n1(w * 0.55)} ${n1(h * f)}H${n1(w * (i === 2 ? 0.8 : 0.94))}`).join('')}"/><circle class="hole" cx="${w / 2}" cy="${h / 2}" r="6"/>`;
 const leafGold = '<linearGradient id="leaf-gold" y2="1"><stop class="palm-1"/><stop class="palm-2" offset="1"/></linearGradient>';
-const leafStack = () => svg('olai stand one', '0 0 640 480', `${leafGold}${[[10, -3], [122, 2], [234, -2], [346, 1.5]].map(([y, turn]) => place(10, y + (turn < 0 ? 16 : 0), 1, palmLeaf(620, 92), turn)).join('')}<path class="cord" d="M322 -20C300 90 340 190 318 290S336 420 322 500"/>`);
-const leafFan = () => svg('olai two', '0 0 640 480', `${leafGold}${range(7).map(i => place(590, 470, 1, `<g transform="translate(-610 -46)">${palmLeaf(620, 78)}</g>`, 4 + i * 12)).join('')}<circle class="hole" cx="588" cy="463" r="9"/><path class="cord" d="M588 463C620 420 660 500 612 520"/>`);
-
-// Valluvar's statue on its rock off Kanyakumari: the hand shows three fingers, for the three books
-const statue = (className) => svg(`statue ${className}`, '-130 -430 260 430', `<path class="rock" d="M-190 6C-170 -24 -140 -22 -118 -40L-92 -44L-80 -58H82L98 -42C130 -36 160 -16 190 6Z"/>
-  <path class="rock" d="M-74 -56V-70H-64V-122H-72V-134H-52V-146H52V-134H72V-122H64V-70H74V-56ZM-40 -146V-158H40V-146Z"/>
-  <path class="rock" d="M-26 -158C-30 -196 -27 -226 -24 -252C-32 -262 -36 -284 -32 -308C-28 -324 -16 -330 -9 -333L-8 -342C-16 -350 -17 -368 -11 -377C-8 -383 -5 -385 -4 -388C-9 -394 -6 -404 0 -404C6 -404 9 -394 4 -388C5 -385 8 -383 11 -377C17 -368 16 -350 8 -342L9 -333C18 -330 28 -324 32 -310L42 -282L38 -318L34 -326L35 -341L38 -329L40 -344L43 -329L47 -342L47 -324L45 -316C50 -296 52 -276 48 -266C44 -258 36 -262 32 -270L26 -282C28 -268 26 -258 24 -250C28 -222 31 -194 27 -158Z"/>`);
-const dawn = () => svg('dawn', '0 0 400 400', '<radialGradient id="halo"><stop class="halo-1"/><stop class="halo-2" offset="1"/></radialGradient><circle class="halo" fill="url(#halo)" cx="200" cy="200" r="200"/><circle class="disc" cx="200" cy="200" r="78"/>');
-const sea = () => svg('sea', '0 0 7200 180', `<linearGradient id="water" y2="1"><stop class="water-1"/><stop class="water-2" offset="1"/></linearGradient><path fill="url(#water)" d="M0 0H7200V190H0Z"/>
-  ${range(6).map(r => `<path class="wave" d="M${-r % 2 * 40} ${18 + r * 27}${range(90).map(() => `q20 ${-5 - r} 40 0t40 0`).join('')}"/>`).join('')}`);
-const boats = () => svg('boats', '0 0 260 120', [[60, 1], [190, 0.62]].map(([x, k]) => place(x, 112, k, '<path class="rock" d="M-46 -12Q0 4 50 -16Q36 6 0 6Q-34 6 -46 -12ZM-3 -10V-100L2 -100V-10ZM6 -96Q50 -60 40 -20H6ZM-7 -84Q-34 -50 -32 -20H-7Z"/>')).join(''));
+const leafFan = () => svg('olai two', '0 0 640 480', `${range(7).map(i => place(590, 470, 1, `<g transform="translate(-610 -46)">${palmLeaf(620, 78)}</g>`, 4 + i * 12)).join('')}<circle class="hole" cx="588" cy="463" r="9"/><path class="cord" d="M588 463C620 420 660 500 612 520"/>`);
 
 // The five lands of old Tamil poems, one before the other
 const fiveLands = () => {
@@ -817,16 +789,60 @@ const fiveLands = () => {
   return svg('lands', '0 0 7200 700', lands.map((line, i) => `<path class="land-${i + 1}" d="${smooth(line, false)}V720H0Z"/>${things[i]}`).join(''));
 };
 
-// An arch as in a Thanjavur painting, 480 wide: gold set with stones, and a gold lotus inside
-function goldArch(className) {
+// Arches as in a Thanjavur painting, in lines of one colour: a row of stones, and a lotus inside. One, or a high one
+// between two low ones. An arch is 480 wide
+function arch() {
   const turn = (r, a) => [n1(r * Math.cos(a)), n1(-r * Math.sin(a) - 240)];
-  const stones = [...range(23).map(i => turn(192, Math.PI * i / 22)), ...range(6).flatMap(i => [[-192, -204 + i * 38], [192, -204 + i * 38]])];
-  const flames = range(19).map(i => { const a = Math.PI * i / 18, [x, y] = turn(218, a); return place(x, y, 1, '<path class="gold" d="M-13 0C-16 -14 -5 -20 0 -38C5 -20 16 -14 13 0Z"/>', 90 - i * 10); }).join('');
-  return svg(`arch ${className}`, '-250 -500 500 500', `${gold('gold')}<path class="niche" d="M-170 0V-240A170 170 0 0 1 170 -240V0Z"/>${flames}
-    <path class="gold" fill-rule="evenodd" d="M-220 0V-240A220 220 0 0 1 220 -240V0H166V-240A166 166 0 0 0 -166 -240V0Z"/>${stones.map(([x, y], i) => `<circle class="${i % 2 ? 'pearl' : i % 4 ? 'stone-2' : 'stone-1'}" cx="${x}" cy="${y}" r="${i % 2 ? 6 : 9.5}"/>`).join('')}
-    <g transform="translate(0 -78)">${[-78, 78, -52, 52, -26, 26, 0].map(a => `<g class="gold" transform="rotate(${a})">${petal(0, 138, 30)}</g>`).join('')}</g><path class="gold" d="M-120 -78H120L104 -58H-104ZM-86 -58H86V-46H-86ZM-134 -46H134V-26H-134ZM-166 -26H166V0H-166Z"/>`);
+  const stones = [...range(23).map(i => turn(193, Math.PI * i / 22)), ...range(6).flatMap(i => [[-193, -204 + i * 38], [193, -204 + i * 38]])];
+  const flames = range(19).map(i => { const a = Math.PI * i / 18, [x, y] = turn(220, a); return place(x, y, 1, '<path d="M-13 0C-16 -14 -5 -20 0 -38C5 -20 16 -14 13 0"/>', 90 - i * 10); }).join('');
+  return `${flames}<path d="M-220 0V-240A220 220 0 0 1 220 -240V0ZM-166 0V-240A166 166 0 0 1 166 -240V0"/>${stones.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? 4 : 9}"/>`).join('')}
+    <g transform="translate(0 -58)">${[-78, 78, -52, 52, -26, 26, 0].map(a => `<g class="petal" transform="rotate(${a})">${petal(0, 138, 30)}</g>`).join('')}</g><path d="M-120 -58H120L104 -38H-104ZM-134 -38H134V-19H-134ZM-166 -19H166"/>`;
 }
+const arches = () => svg('arch stand one', '-265 -505 530 510', arch()) +
+  svg('arch two', '-600 -505 1200 510', arch() + [-410, 410].map(x => place(x, 0, 0.68, arch())).join(''));
 
+/* ---------- Festival and home ---------- */
+
+// Drawings in web/art, each an <svg> with one shape and no colour of its own (made by scripts/trace-art.js from pictures
+// free to use). They are not part of this file, so that a page loads only the one it shows: whoever draws puts its text
+// in pictures first, by name
+export const pictures = {};
+// The figures of each art: kurals take them in turn. The first two are for the two arrangements over ten kurals
+const figures = {
+  valluvar: ['valluvar', 'medallion'], kumari: ['statue'], gopuram: ['gopuram'], annam: ['annam', 'annam-2'], lamp: ['vilakku', 'agal-kolam', 'bell'], olai: ['olai', 'olai-emblem'],
+  mandala: ['mandala', 'star', 'mandala-2', 'kolam-bloom'], kolam: ['kolam-diamond', 'kolam-square', 'kolam-big'], padi: ['kolam-flower', 'kolam-square'],
+  lotus: ['kolam-flower', 'kolam-bloom'], vine: ['paisley'], mango: ['paisley'], palmyra: ['palm'], pongal: ['pongal'], bull: ['bull', 'cart', 'clay-horse'], kalasam: ['kalasam', 'doll', 'offerings', 'flower-bowl'],
+  music: ['music', 'drummer'], agal: ['agal', 'agal-kolam'], dancer: ['dancer', 'karagam', 'horse', 'silambam'], car: ['car'],
+  peacock: ['peacock-lotus', 'peacock-round', 'peacock-pair'], tamil: ['tamil', 'thirukkural'], home: ['stove', 'churn', 'mortar', 'pallanguzhi', 'fan'], grove: ['banana', 'coconut']
+};
+// Borders, each file one repeat of a chain that can be as long as it needs to be. Some arts have borders of their own
+const ownBorders = {
+  kolam: ['kolam-row', 'kolam-net', 'kolam-eight', 'kolam-fine', 'kolam-buds'], padi: ['kolam-loop', 'steps', 'braid'], lotus: ['temple-lotus', 'temple-lotus-2', 'lotus-curl', 'lotus-tiles', 'lotus-creeper'],
+  vine: ['lotus-vine', 'leaves', 'garland'], agal: ['hanging'], elephants: ['elephant'], peacock: ['peacock-row', 'peacock-vine']
+};
+const ROWS = ['bull', 'bell', 'agal']; // figures that are borders too: a few of them in a row, with room between them
+export const borders = [...new Set([...Object.values(ownBorders).flat(), 'lotus-band', 'paisley-vine', 'thoranam', 'temple-band', 'music-row', ...ROWS])];
+// What a look is on e-ink: no figure and no gradient behind the words, but its border, corners or divider, and its band
+export const onEink = (look) => ({ ...look, art: 'none', tint: tints[0], ground: 'flat', alt: false, flip: false, trim: look.trim || 'divider' });
+// Two of a kind stand at the right, at the top and at the bottom. The drawings are of the top left corner, but the last
+export const corners = ['corner-kolam', 'corner-lotus', 'corner-temple', 'corner-paisley'];
+export const figuresOf = (art) => figures[art] || [];
+export const bordersOf = (art) => ownBorders[art];
+const plainPicture = (art, alt) => figures[art]?.[alt ? 1 : 0] || figures[art]?.[0] || ownBorders[art]?.[0];
+// Everything a background can show from web/art, and what one look shows
+export const picturesOf = (art) => [...figuresOf(art), ...(ownBorders[art] || [])];
+export const allPictures = [...new Set([...Object.values(figures).flat(), ...borders, ...corners, 'divider'])];
+const figureIn = ({ art, turn = 0 }) => figures[art]?.[turn % figures[art].length];
+export const picturesIn = (look) => [figureIn(look), plainPicture(look.art, look.alt), look.trim].filter(Boolean);
+const viewOf = (name) => pictures[name]?.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);
+const inside = (name) => (pictures[name] || '').replace(/^[^>]*>|<\/svg>\s*$/g, '');
+const picture = (className, name) => svg(`${className} picture`, (viewOf(name) || [0, 0, 100, 100]).join(' '), inside(name));
+
+// Lotuses in a lattice: faint lines beside the words
+const latticeLines = () => svg('field-art', '0 0 1800 900', range(7).flatMap(r => range(14).map(c => {
+  const x = c * 140 + r % 2 * 70, y = r * 150 + 20, strength = Math.min(0.55, x / 1800 * 0.9 + y / 900 * 0.6 - 0.8);
+  return strength < 0.06 ? '' : `<path stroke-width="2.2" stroke-opacity="${n2(strength)}" d="M${x} ${y - 100}L${x + 70} ${y}L${x} ${y + 100}L${x - 70} ${y}Z${[-60, -30, 0, 30, 60].map(a => { const k = a * Math.PI / 180, [u, v] = [Math.sin(k), Math.cos(k)]; return `M${x} ${y + 18}Q${n1(x + 20 * u - 9 * v)} ${n1(y + 18 - 20 * v - 9 * u)} ${n1(x + 42 * u)} ${n1(y + 18 - 42 * v)}Q${n1(x + 20 * u + 9 * v)} ${n1(y + 18 - 20 * v + 9 * u)} ${x} ${y + 18}`; }).join('')}"/>`;
+})).join(''));
 /* ---------- The wallpapers ---------- */
 
 export const wallpapers = [
@@ -910,21 +926,160 @@ export const wallpapers = [
     id: 'rings',
     draw: () => blob('b1', 1.2, 0.5) + blob('b2', 3.1, 0.6) + blob('b3', 0.2, 0.5) + blob('b4', 4.4, 0.7) + blob('b5', 2.5, 0.4) + loops('one') + loops('two')
   },
-  {
-    id: 'annam',
-    draw: () => svg('pair one', '-44 -140 256 210', annam() + annamLotus + water(-40, 210)) + svg('knot one', '-118 -118 236 236', knotKolam()) +
-      svg('pair two', '-212 -140 424 210', both(annam()) + annamLotus + water(-210, 210))
-  },
-  { id: 'silk', draw: () => cover('sheen', ['shade-2', 'shade-1', 'shade-2'], false) + buttas() + sariBorder('one', true) + sariBorder('two', false) },
-  { id: 'olai', draw: () => cover('dusk', ['shade-1', 'shade-2']) + leafStack() + leafFan() },
+  { id: 'annam', draw: (number, alt) => picture('stand', plainPicture('annam', alt)) },
+  { id: 'silk', draw: () => cover('sheen', ['shade-2', 'shade-1', 'shade-2'], false, gold('zari')) + buttas() + sariBorder('one', true) + sariBorder('two', false) },
+  { id: 'olai', draw: () => cover('dusk', ['shade-1', 'shade-2'], true, leafGold) + picture('olai stand one', 'olai') + leafFan() },
   { id: 'tiles', draw: () => tileLines() + tiles('one', starTile) + tiles('two', roundTile) },
   { id: 'thinai', draw: fiveLands },
   { id: 'padi', draw: () => cover('earth', ['shade-1', 'shade-2'], false) + stepKolam('stand one') + stepKolam('two') },
-  { id: 'kumari', draw: () => cover('sky', ['shade-1', 'shade-1', 'shade-3']) + dawn() + sea() + statue('stand one') + statue('two') + boats() },
+  { id: 'kumari', draw: () => picture('stand', 'statue') },
   { id: 'sungudi', draw: () => cover('dye', ['shade-1', 'shade-3'], false) + ties('one', true) + ties('two', false) },
-  { id: 'thanjavur', draw: () => cover('glow', ['shade-1', 'shade-2'], false) + goldArch('stand one') + goldArch('two') },
-  { id: 'mat', draw: () => cover('straw', ['shade-1', 'shade-2']) + matEdge('one', true) + matEdge('two', false) }
+  { id: 'thanjavur', draw: () => cover('glow', ['shade-1', 'shade-2'], false) + arches() },
+  { id: 'mat', draw: () => cover('straw', ['shade-1', 'shade-2']) + matEdge('one', true) + matEdge('two', false) },
+  ...['pongal', 'bull', 'kalasam', 'music', 'agal', 'dancer', 'car', 'elephants', 'peacock', 'tamil', 'home', 'grove'].map(id => ({ id, draw: (number, alt) => picture('stand', plainPicture(id, alt)) })),
+  { id: 'lattice', draw: latticeLines }
 ];
+
+/* ---------- Where the art stands ---------- */
+
+// open: the words over the whole ground, with the art placed by wallpaper.css. scene: the art pale in the ground, over
+// the code and the small kural, which many have on a dark band. Each art's places, which its kurals take in turn
+const OPEN = ['open'], SCENE = ['scene'], BOTH = ['open', 'scene'];
+const drawnHere = ['pond', 'hills', 'thinai', 'shapes', 'flora']; // their scenes have no file in web/art
+const onlyScenes = ['annam', 'kumari', 'pongal', 'bull', 'kalasam', 'music', 'agal', 'dancer', 'car', 'elephants', 'peacock', 'tamil', 'home', 'grove'];
+export const places = BOTH;
+export const placesOf = (art) => onlyScenes.includes(art) ? SCENE : figures[art] || drawnHere.includes(art) ? BOTH : OPEN;
+// On a tall wallpaper these would be small or end in a straight line above the code, so there they always stand on the band.
+const GROUNDED = [...drawnHere, 'palmyra', 'gopuram', 'lotus', 'lamp', 'olai', 'valluvar'];
+export const placeIn = ({ art, place }, width, height) => place === 'open' && height >= width && GROUNDED.includes(art) ? 'scene' : place;
+
+// Where the words of a scene stand. The room between the names at the top and the band is shared: as much above the kural as
+// under the last line, and some between the kural and the explanation. Nothing if there is too little room
+export function spaced(room, kural, explanation, height) {
+  const free = room - kural - explanation, between = explanation && Math.min(free * 0.2, height * 0.05), edge = (free - between) / 2;
+  return edge < height * 0.025 ? undefined : { edge, between };
+}
+
+// The ground of a scene: one colour, or passing into the wash or the light of its colour set. Each is a direction from
+// the plain colour, with the colour at the end, and glow is round
+export const grounds = ['flat', 'side', 'dawn', 'glow', 'dusk'];
+const GROUND = { side: ['<linearGradient id="ground"', 'ground-2'], dawn: ['<linearGradient id="ground" x2="0" y2="1"', 'ground-3'],
+  glow: ['<radialGradient id="ground" cx="1" cy="1" r="1.1"', 'ground-2'], dusk: ['<linearGradient id="ground" y2="1"', 'ground-4'] };
+export const groundOf = (ground, width, height) => {
+  if (!GROUND[ground]) return '';
+  const [start, end] = GROUND[ground], stops = ground === 'glow' ? `<stop class="${end}"/><stop class="ground-1" offset="1"/>` : `<stop class="ground-1" offset=".25"/><stop class="${end}" offset="1"/>`;
+  return `<defs>${start}>${stops}</${start.slice(1, 15)}></defs><path fill="url(#ground)" d="M0 0H${n1(width)}V${n1(height)}H0Z"/>`;
+};
+const FINE = { elephant: 1, braid: 1, steps: 1.1, 'kolam-loop': 1.2, 'kolam-eight': 1.2, 'lotus-band': 1.2, 'peacock-row': 2.1, 'peacock-vine': 2.1, 'temple-band': 2.1, 'music-row': 2, 'kolam-buds': 1.7 }; // borders that are clear when small
+const ROUND = /^(kolam|mandala|star|medallion|paisley|olai-emblem|tamil|thiru)/; // these stand on nothing
+const WORDS = /^(tamil|thiru)/; // beside or under the explanation, as words over words are hard to read
+
+// The art of a scene as the content of an <svg> of width by height, the same on the website and in the server's
+// pictures: a large pale figure behind the words, and a trim, which is a border, corners or a divider. floor is the top of
+// the band. head is the top of the names, and the kural is between above and floor, from verse. left is where its lines
+// begin. For scenes drawn here, tall is the room at the right, low that under all words, and an art that begins to the
+// right of reach, the end of the kural's second line, can be as high as taller
+export function placedArt(look, number, { width, height, floor, low, tall, taller = tall, reach = 0, head, above, verse, left: start }) {
+  const { art, alt, ground, trim, band: banded = true } = look, wide = width > height, short = Math.min(width, height);
+  const put = (name, className, x, y, scale, [across, down] = [1, 1]) => {
+    const [left, top, w, h] = viewOf(name); // x and y are its top left corner, also where it is turned over
+    return `<g class="picture ${className}" transform="translate(${n1(x - left * scale * across + (across < 0 ? w * scale : 0))} ${n1(y - top * scale * down + (down < 0 ? h * scale : 0))}) scale(${(scale * across).toFixed(4)} ${(scale * down).toFixed(4)})">${inside(name)}</g>`;
+  };
+  // A drawing's lines are shapes, so they would be thicker the larger it is. Here a mask takes off their edges, so that a
+  // large figure has lines as fine as the screen asks for
+  const fine = (name, className, x, y, scale) => {
+    const [left, top, w, h] = viewOf(name), line = +pictures[name].match(/data-line="(\d+)"/)?.[1] || 0, id = `fine-${name}-${Math.round(scale * 1e4)}`;
+    const off = Math.min(line - Math.max(short * 0.0019, 1.3) / scale, line * 0.7), box = `x="${left}" y="${top}" width="${w}" height="${h}"`;
+    if (off <= 0) return put(name, className, x, y, scale);
+    return `<g class="picture ${className}" transform="translate(${n1(x - left * scale)} ${n1(y - top * scale)}) scale(${scale.toFixed(4)})"><mask id="${id}" maskUnits="userSpaceOnUse" ${box}>${
+      inside(name).replace('<path ', `<path fill="#fff" fill-opacity="1" stroke="#000" stroke-width="${n1(off)}" stroke-linejoin="round" `)}</mask><rect ${box} mask="url(#${id})"/></g>`;
+  };
+  // One fine row of diamonds along the top of the band
+  const size = short * 0.0065, step = size * 5;
+  const band = !banded ? '' : `<path class="band" d="M0 ${n1(floor)}H${n1(width)}V${n1(height)}H0Z"/><path class="band-edge" d="${range(Math.ceil(width / step)).map(i => {
+    const x = (i + 0.5) * width / Math.ceil(width / step), y = floor + size * 2.4;
+    return `M${n1(x)} ${n1(y - size)}l${n1(size)} ${n1(size)} ${n1(-size)} ${n1(size)} ${n1(-size)} ${n1(-size)}z`;
+  }).join('')}"/>`;
+
+  // A drawing that is still on its way is left out
+  const view = trim && viewOf(trim);
+  let trims = '', roof = above, foot = banded ? floor : height * (wide ? 0.97 : 1) - (wide ? 0 : height - floor);
+  if (ROWS.includes(trim) && view) {
+    // Bells hang from a thin line under the names, where there is room over the kural. The others stand on the floor
+    const [left, top, w, h] = view, hung = trim === 'bell', count = wide ? 13 : width / height > 0.6 ? 9 : 6, each = width / count;
+    const high = Math.min(height * 0.085, each * 0.8 * h / w, hung ? (verse - above) * 0.6 : low * 0.85), scale = high / h, line = short * 0.0022;
+    const from = hung ? above + height * 0.012 + line : floor - high - (banded ? short * 0.006 : 0);
+    if (!hung || high > short * 0.045) {
+      trims = `<defs><g id="repeat-${trim}" class="picture border">${inside(trim)}</g></defs>${hung ? `<g class="picture border"><path d="M0 ${n1(from - line)}H${n1(width)}V${n1(from)}H0Z"/></g>` : ''}${range(count).map(i =>
+        `<use href="#repeat-${trim}" transform="translate(${n1((i + 0.5) * each - (left + w / 2) * scale)} ${n1(from - top * scale)}) scale(${scale.toFixed(4)})"/>`).join('')}`;
+      if (hung) roof = from + high + height * 0.01;
+      else foot = from - height * 0.01;
+    }
+  } else if (view && borders.includes(trim)) {
+    const [left, top, w, h] = view, most = Math.min(height * 0.04, width * 0.07) * (FINE[trim] || 1.5);
+    const count = Math.ceil(width * h / (w * Math.min(most, low * 0.92))), scale = width / (count * w);
+    trims = `<defs><g id="repeat-${trim}" class="picture border">${inside(trim)}</g></defs>${range(count).map(i =>
+      `<use href="#repeat-${trim}" transform="translate(${n1((i * w - left) * scale)} ${n1(floor - (top + h) * scale)}) scale(${scale.toFixed(4)})"/>`).join('')}`;
+    foot = floor - h * scale - height * 0.01;
+  } else if (view && corners.includes(trim)) {
+    const [, , w, h] = view, from = wide ? head : above + height * 0.012, most = wide ? short * 0.21 : Math.min(short * 0.25, height * 0.12);
+    // On e-ink they are dark, so they are never beside the words
+    const high = art === 'none' ? Math.min(most, verse - from - height * 0.01, low) : most, scale = high / h, x = width - w * scale - short * 0.03, turned = trim === 'corner-paisley' ? -1 : 1;
+    const bottom = (banded || !wide ? floor : height) - high - short * (banded || !wide ? 0.015 : 0.03);
+    if (high > short * 0.06) trims = put(trim, 'corner-piece', x, from, scale, [-turned, turned]) + put(trim, 'corner-piece', x, bottom, scale, [-turned, -turned]);
+  } else if (view) {
+    // Over the kural, where there is room between it and the names
+    const [, , w, h] = view, high = Math.min((verse - above) * 0.5, short * 0.1);
+    if (high > short * 0.045 && !wide) roof = (above + verse + high) / 2; // the figure is below it
+    if (high > short * 0.045) trims = put(trim, 'corner-piece', wide ? start : (width - w * high / h) / 2, (above + verse - high) / 2, high / h);
+  }
+
+  const below = groundOf(ground, width, height), name = figureIn(look);
+  if (name || !drawnHere.includes(art)) {
+    if (!viewOf(name)) return below + trims + band;
+    // As large as there is room for, in from the edge. A narrow figure stands further in
+    const [, , w, h] = viewOf(name), words = WORDS.test(name), room = Math.min(foot - roof - height * 0.01, words ? (wide ? tall : low) - (floor - foot) : height), high = Math.min(room, width * (!wide ? 0.9 : words ? 0.42 : 0.6) * h / w), long = high * w / h;
+    if (words && room < height * 0.07) return below + trims + band;
+    const x = words && !wide ? (width - long) / 2 : wide ? Math.min(width * 0.94 - long, width * 0.72 - long / 2) : Math.min(width * 0.95 - long, width * 0.6 - long / 2);
+    const y = name === 'bell' ? roof + height * 0.01 : foot - high - (ROUND.test(name) ? (room - high) / 2 : 0);
+    return `${below}${fine(name, wide ? 'pale' : 'paler', x, y, high / h)}${trims}${band}`;
+  }
+
+  const pieces = {};
+  for (const [, name, viewBox, content] of wallpapers.find(w => w.id === art).draw(number).matchAll(/<svg class="([^"]+)" viewBox="([^"]+)"[^>]*>([\s\S]*?)<\/svg>/g)) {
+    pieces[name.trim()] = { view: viewBox.split(' ').map(Number), content };
+  }
+  // Only the kind of piece is kept as its class, as .one, .two and .m1 have places in the stylesheet
+  const piece = (name, high, x, bottom, align = 0.5) => {
+    const { view: [left, top, w, h], content } = pieces[name], scale = high / h;
+    return `<g class="${name.split(' ')[0]}" style="translate:none" transform="translate(${n1(x - align * w * scale - left * scale)} ${n1(bottom - high - top * scale)}) scale(${scale.toFixed(4)})">${content}</g>`;
+  };
+  // A long piece, at least as wide as the wallpaper. What is too high goes on below the floor
+  const along = (name, high, from = 0) => {
+    const [, , w, h] = pieces[name].view, scale = Math.max(high / h, width / (w - from));
+    return piece(name, h * scale, -from * scale, floor - high + h * scale, 0);
+  };
+  const disc = (size, x, bottom) => `<circle class="orb" cx="${n1(x)}" cy="${n1(bottom - size / 2)}" r="${n1(size / 2)}"/>`;
+  if (reach < width * 0.58) tall = taller;
+  const x = width * (wide ? 0.8 : 0.68), most = width * (wide ? 0.36 : 0.6);
+  const hero = (name, part = 1, room = most) => Math.min(tall * part, room * pieces[name].view[3] / pieces[name].view[2]);
+  const drawn = {
+    hills: () => (alt ? disc(low * 0.6, x, floor - low * 0.42) : '') + along('hills', low * 1.02, alt ? 2100 : 500),
+    thinai: () => along('lands', low * 1.02, alt ? 1500 : 200),
+    pond() {
+      const high = hero('pond', 1);
+      return disc(high * (alt ? 0.66 : 0.5), width - high * (alt ? 0.6 : 0.68), floor - high * (alt ? 0.12 : 0.42)) + piece('pond', high, width, floor, 1);
+    },
+    shapes() {
+      const high = hero('meadow', 0.95);
+      return piece('blob b2', high * 1.25, x + high * 0.1, floor + high * 0.5) + piece('blob b3', high * 0.6, x - high * 0.42, floor + high * 0.08) + piece('seeds s1', high * 0.24, x - high * 0.62, floor - high * 0.62) + piece('meadow', high, x, floor);
+    },
+    flora: () => { const high = hero('bouquet', 1.1, most * 1.15); return piece('bouquet', high, width + high * (alt ? 0.2 : 0.06), floor + high * 0.12, 1); }
+  };
+  return `${below}<g class="faded">${drawn[art]()}</g>${trims}${band}`;
+}
+// The colours of those scenes in wallpaper.css, which are mixed into the ground there
+export const faded = ['--first', '--second', '--field', '--line-art', '--bloom', '--green', '--green-edge', '--sun', '--wash', '--figure', '--mist'];
 
 // Sizes of a saved picture: width and height in pixels
 export const sizes = {
@@ -936,20 +1091,55 @@ export const sizes = {
 export const kuralOn = (year, month, date) => (Math.floor(Date.UTC(year, month, date) / 864e5) * 7919) % 1330 + 1;
 
 // The colour sets, in wallpaper.css
-export const tints = ['sandal', 'turmeric', 'leaf', 'indigo', 'dusk', 'palm', 'kumkum', 'night'];
+export const tints = ['sandal', 'turmeric', 'leaf', 'indigo', 'dusk', 'palm', 'kumkum', 'night',
+  'lotus', 'sea', 'terracotta', 'violet', 'pearl', 'peacock', 'emerald', 'granite'];
+
+// A number that looks like chance, the same for the same seed and use
+const scatter = (seed, use) => {
+  let n = Math.imul(seed + 1, 0x9e3779b1) ^ Math.imul(use + 1, 0x85ebca6b);
+  n = Math.imul(n ^ n >>> 16, 0x7feb352d);
+  n = Math.imul(n ^ n >>> 15, 0x846ca68b);
+  return (n ^ n >>> 16) >>> 0;
+};
+// Two in three are scenes where an art has both
+const placeOf = (art, seed) => { const own = placesOf(art); return own.length < 2 ? own[0] : own[Math.min(1, scatter(seed, 3) % 3)]; };
+// Of ten scenes, five have a border, two corners, two a divider and one only its figure. An art with borders of its
+// own always has one of them, and what is drawn here ends on the band, so it has no border
+const trimOf = (art, seed) => {
+  const kind = scatter(seed, 4) % 10, among = (list) => list[scatter(seed, 5) % list.length];
+  if (ownBorders[art]) return among(ownBorders[art]);
+  if (kind < 5) return drawnHere.includes(art) ? among(corners) : among(borders.filter(name => !figuresOf(art).includes(name)));
+  return kind < 7 ? among(corners) : kind < 9 ? 'divider' : '';
+};
 
 // A whole number gives one mix of art, colours and place, always the same one. Neighbouring
-// numbers differ in art and colours, and 224 in a row are all different. layout is for the lettering
+// numbers differ in art and colours, and 656 in a row are all different. layout is for the lettering
 export const mix = (seed) => {
   const round = Math.floor(seed / wallpapers.length), place = seed + round + Math.floor(seed / (wallpapers.length * tints.length));
+  const art = wallpapers[seed % wallpapers.length].id, pick = (salt, count) => scatter(seed, salt) % count;
   return {
-    art: wallpapers[seed % wallpapers.length].id,
-    tint: tints[(seed * 3 + 3 - Math.floor(round / 2) % 4) % tints.length],
+    art,
+    tint: tints[(seed * 3 + 3) % tints.length],
     flip: place % 2 === 1,
     alt: (place >> 1) % 2 === 1,
-    layout: layouts[round % layouts.length]
+    layout: layouts[round % layouts.length],
+    place: placeOf(art, seed),
+    turn: pick(1, 60),
+    ground: grounds[(seed * 2 + round) % grounds.length],
+    band: pick(2, 5) < 2
   };
 };
 
 // The flower between the names at the top, in a square of 12
 export const flowerDot = '<path fill="currentColor" d="M6 5.6C3.6 4 3.9 1.6 6 0 8.1 1.6 8.4 4 6 5.6ZM6.4 6C8 3.6 10.4 3.9 12 6 10.4 8.1 8 8.4 6.4 6ZM6 6.4C8.4 8 8.1 10.4 6 12 3.9 10.4 3.6 8 6 6.4ZM5.6 6C4 8.4 1.6 8.1 0 6 1.6 3.9 4 3.6 5.6 6Z"/>';
+
+// The look of a kural with what is chosen in place of its own: any of art, tint, layout and place. Where the
+// art is not chosen, it is the next one that has the chosen place
+export function lookOf(seed, { art, tint, layout, place } = {}) {
+  let look = mix(seed);
+  if (!art && place) for (let next = seed; !placesOf(look.art).includes(place); next++) look = { ...look, art: mix(next).art };
+  look = { ...look, ...(tint && { tint }), ...(layout && { layout }), art: art || look.art };
+  if (drawnHere.includes(look.art)) look.band = true; // the hills and others end on it
+  look.trim = trimOf(look.art, seed);
+  return { ...look, place: placesOf(look.art).includes(place) ? place : placeOf(look.art, seed) };
+}

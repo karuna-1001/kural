@@ -352,7 +352,7 @@
           {
             "name": "colour",
             "in": "query",
-            "description": "A colour set, or grey for 16 greys (e-ink)",
+            "description": "A colour set, or grey for e-ink: black on white in 16 greys, with nothing behind the words. A background then only changes the border, and place and layout change nothing",
             "schema": {
               "type": "string",
               "enum": [
@@ -364,6 +364,14 @@
                 "palm",
                 "kumkum",
                 "night",
+                "lotus",
+                "sea",
+                "terracotta",
+                "violet",
+                "pearl",
+                "peacock",
+                "emerald",
+                "granite",
                 "grey"
               ]
             }
@@ -402,7 +410,32 @@
                 "kumari",
                 "sungudi",
                 "thanjavur",
-                "mat"
+                "mat",
+                "pongal",
+                "bull",
+                "kalasam",
+                "music",
+                "agal",
+                "dancer",
+                "car",
+                "elephants",
+                "peacock",
+                "tamil",
+                "home",
+                "grove",
+                "lattice"
+              ]
+            }
+          },
+          {
+            "name": "place",
+            "in": "query",
+            "description": "Where the art is: open has the words over the whole ground, and scene has pale art behind them and a dark band that holds the QR code. Not every background has both; one that lacks the place asked for gives an error. Without place, the kural's number decides. In a tall picture many backgrounds have a scene in place of open, and one with too much text is always open",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "scene"
               ]
             }
           },

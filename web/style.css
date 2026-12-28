@@ -130,8 +130,8 @@ span.icon { opacity: .3; cursor: default; }
 }
 .settings .picker .icon { background: none; color: var(--ink); border-radius: 6px; }
 .settings .picker .icon:hover { background: var(--hover); }
-/* Layouts are for the lettering alone, and shadows for screens with colour */
-body:not(:has(.stage .poster)) .layouts, body:has(.view:not([data-grey="colour"])) .shadows { display: none; }
+/* Layouts are for the lettering alone. On e-ink there are no backgrounds, colours or shadows */
+body:not(:has(.stage .poster)) .layouts, body:is(:has(.stage .poster), :has(.view:not([data-grey="colour"]))) .places, body:has(.view:not([data-grey="colour"])) :is(.shadows, .paints) { display: none; }
 .settings fieldset { margin: .8rem 0 0; padding: 0; border: 0; }
 /* The kural's words, to choose some of them */
 .settings .words { margin: 0 0 .7rem; }

@@ -1,4 +1,4 @@
-import { flowerDot, kuralOn, layouts, lettering, mix, sizes, tints, wallpapers } from './wallpapers.js';
+import { flowerDot, kuralOn, layouts, lettering, lookOf, onEink, picturesOf, pictures, picturesIn, placedArt, placeIn, places, placesOf, sizes, spaced, tints, wallpapers } from './wallpapers.js';
 import { qrPicture } from './qr.js';
 import { meaningOf } from './commentary.js';
 import { drawImage, makePdf, makePptx, makeZip, pngOf } from './export.js';
@@ -134,6 +134,10 @@ function fitVerse(wall) {
   if (verseEl.scrollWidth > verseEl.clientWidth) {
     verseEl.style.fontSize = `${size * verseEl.clientWidth / verseEl.scrollWidth - 0.1}px`;
   }
+  // Where the lines wrap, letters a little smaller if that saves a line of the kural from a third row
+  const usual = parseFloat(getComputedStyle(verseEl).fontSize);
+  const long = (line) => { const { paddingTop, lineHeight } = getComputedStyle(line); return line.offsetHeight - parseFloat(paddingTop) > parseFloat(lineHeight) * 2.5; };
+  for (let em = usual; em > usual * 0.7 && [...verseEl.children].some(long); em *= 0.96) verseEl.style.fontSize = `${em * 0.96}px`;
 }
 
 // The ten kurals fill the left side: the letters are as large as the longest line and, beside the
@@ -235,6 +239,11 @@ async function keepWeek() {
     day.setDate(day.getDate() + ahead);
     urls.push(`${API}/api/${chapterPath(chapterOf(todaysNumber(day)))}`);
   }
+  for (let ahead = 0; ahead < 7; ahead++) { // and the drawings of those days
+    const day = new Date();
+    day.setDate(day.getDate() + ahead);
+    urls.push(...picturesIn(lookFor(todaysNumber(day))).map(name => `/art/${name}.svg`));
+  }
   for (const url of urls) if (!await caches.match(url)) await fetch(url);
 }
 
@@ -293,17 +302,27 @@ async function searchPage(params) {
   };
 }
 
-// How a wallpaper looks: { art, tint, flip, alt, layout, font }. The kural's number decides, so it
+// How a wallpaper looks: { art, tint, flip, alt, layout, place, turn, trim, ground, band, font }. The kural's number decides, so it
 // looks the same to everyone; the shuffle button gives another seed. The reader can fix each of the
 // art, colours, layout and typeface
 const chosenArt = () => wallpapers.map(w => w.id).find(id => id === localStorage.getItem('background'));
 const chosenTint = () => tints.find(id => id === localStorage.getItem('tint'));
 const chosenLayout = () => layouts.find(id => id === localStorage.getItem('layout'));
+const chosenPlace = () => places.find(id => id === localStorage.getItem('place'));
 const seedOf = ({ kural, kurals }) => kural ? kural.number : TOTAL + kurals[0].chapter.number;
 function lookFor(seed) {
-  const look = mix(seed);
-  return { ...look, art: chosenArt() || look.art, tint: chosenTint() || look.tint, layout: chosenLayout() || look.layout,
+  return { ...lookOf(seed, { art: chosenArt(), tint: chosenTint(), layout: chosenLayout(), place: chosenPlace() }),
     font: chosenFont() === 'random' ? fonts[(seed + Math.floor(seed / wallpapers.length) * 2) % fonts.length] : chosenFont() };
+}
+
+// Gets the drawings of these names that are not here yet. True if any came
+async function loadPictures(names) {
+  const missing = names.filter(name => !pictures[name]);
+  await Promise.all(missing.map(async (name) => {
+    const response = await fetch(`/art/${name}.svg`).catch(() => {}); // without internet the words stand alone
+    if (response?.ok) pictures[name] = await response.text();
+  }));
+  return missing.some(name => pictures[name]);
 }
 
 // Sets the lettering poster for the room there is. Each line of the kural has one typeface and one
@@ -333,9 +352,9 @@ const extras = [
   { id: 'drewlazarus', lang: 'en' }
 ];
 
-// Grey levels for e-ink screens. "colour" is for ordinary ones
-const greys = ['2', '4', '16'];
-const chosenGrey = () => greys.find(g => g === localStorage.getItem('grey')) || 'colour';
+// Grey levels for e-ink screens, of 2 and 4 bits. "colour" is for ordinary ones. Those who once chose 2 levels have 4
+const greys = ['4', '16'];
+const chosenGrey = () => greys.find(g => g === localStorage.getItem('grey')?.replace(/^2$/, '4')) || 'colour';
 
 // The typefaces are named in wallpaper.css, and loaded only when one is on screen
 const fonts = ['anek', 'serif', 'catamaran', 'baloo', 'arima', 'kavivanar', 'tiro', 'coiny', 'hind', 'karla', 'azhagu', 'thendral', 'katagami', 'thimir', 'turtle'];
@@ -368,26 +387,86 @@ function extrasHtml(kural) {
   }).join('');
 }
 
+// In one row, or in two without the flower between them, and smaller where even those are too wide
+function fitTitle(title, most) {
+  title.classList.remove('rows');
+  title.style.fontSize = '';
+  const [one, two] = title.querySelectorAll('span');
+  if (!two || two.offsetTop <= one.offsetTop + 4) return;
+  title.classList.add('rows');
+  const { fontSize, maxWidth } = getComputedStyle(title), room = Math.min(parseFloat(maxWidth) || Infinity, most);
+  const wide = Math.max(one.scrollWidth, two.scrollWidth);
+  if (wide > room) title.style.fontSize = `${parseFloat(fontSize) * room / wide}px`;
+}
+// Sets out a scene: the names at the top, the band with the code at the bottom, and the words in the middle between
+// them, as large as there is room for. False if there are too many
+function fitPlaced(wall, look) {
+  const { clientWidth: width, clientHeight: height } = wall, side = width > height;
+  const [scene, title, verseEl, about, base] = ['.scene', '.title', '.verse', '.about', '.base'].map(name => wall.querySelector(name));
+  wall.classList.remove('long', 'detailed');
+  wall.classList.add('placed');
+  wall.classList.toggle('side', side);
+  wall.style.paddingTop = wall.style.paddingBottom = title.style.top = '';
+  wall.style.setProperty('--shift', '0px');
+  const start = title.offsetLeft, column = width - 2 * start;
+  title.style.maxWidth = `${column}px`;
+  fitTitle(title, column);
+
+  // The code and the small kural, on the band
+  const small = base?.querySelector('.whole'), edge = base ? parseFloat(getComputedStyle(base).bottom) : 0;
+  if (small) {
+    small.style.fontSize = '';
+    const room = column - small.offsetLeft;
+    if (small.offsetWidth > room) small.style.fontSize = `${parseFloat(getComputedStyle(small).fontSize) * room / small.offsetWidth}px`;
+  }
+  const floor = height - (base ? base.offsetHeight + 2 * edge : height * 0.05), top = title.offsetTop + title.offsetHeight;
+  let size = 1, space;
+  for (; size > 0.55; size -= 0.05) {
+    wall.style.setProperty('--fit', size);
+    fitVerse(wall);
+    space = spaced(floor - top, verseEl.offsetHeight, about.offsetHeight, height);
+    if (space) break;
+  }
+  if (!space) {
+    title.style.maxWidth = '';
+    return false;
+  }
+  wall.style.paddingTop = `${top + space.edge}px`;
+  wall.style.setProperty('--between', `${space.between}px`);
+
+  // The scenes drawn in wallpapers.js can be as high as the second line at the right of a wide wallpaper, where that is
+  // short. On a tall one they are behind the explanation, but never behind the kural
+  const range = document.createRange(), second = [...verseEl.children].at(-1), verseEnd = verseEl.offsetTop + verseEl.offsetHeight;
+  range.selectNodeContents(second);
+  const tall = side ? Math.min(floor - verseEnd - height * 0.02, height * 0.66) : Math.min(height * 0.36, floor - verseEnd - height * 0.01);
+  const beside = side && verseEl.children.length > 1 && {
+    taller: Math.min(floor - verseEl.offsetTop - second.offsetTop - height * 0.02, height * 0.66), reach: range.getBoundingClientRect().right - wall.getBoundingClientRect().left
+  };
+  scene.innerHTML = `<svg class="placing" viewBox="0 0 ${width} ${height}" aria-hidden="true">${placedArt(look, +wall.dataset.number, { width, height, floor, low: space.edge - height * 0.015, tall, ...beside, head: title.offsetTop, above: top, verse: verseEl.offsetTop, left: start })}</svg>`;
+  return true;
+}
+
 // Shrinks the wallpaper's text until all of it fits inside the padding. If it would get too
 // small to read, as on a phone held sideways, the text scrolls instead
 function fitWall(wall) {
+  const { number, alt } = wall.dataset, look = { art: wall.dataset.bg, alt: alt !== undefined, ground: wall.dataset.ground, turn: +wall.dataset.turn, trim: wall.dataset.trim, band: wall.dataset.band !== undefined };
+  // Ten kurals and a lettering poster have no .verse, and are always open
+  const place = wall.querySelector('.verse') ? placeIn({ ...look, place: wall.dataset.place }, wall.clientWidth, wall.clientHeight) : 'open';
+  if (place === 'scene' && wall.clientHeight && fitPlaced(wall, look)) return;
+  if (wall.classList.contains('placed')) {
+    wall.classList.remove('placed', 'side');
+    wall.querySelector('.title').style.maxWidth = '';
+    wall.querySelector('.scene').innerHTML = artOf(look.art, +number, look.alt);
+  }
+  wall.classList.toggle('detailed', wall.dataset.detailed !== undefined);
   const art = wall.querySelector('.art'), ten = wall.querySelector('.couplets');
   const first = wall.querySelector('.scene').nextElementSibling, last = wall.lastElementChild;
   wall.classList.remove('long');
   const title = wall.querySelector('.title');
   // The text starts below the title, which on the page is level with the buttons or below them
   const clearTitle = () => {
-    wall.style.paddingTop = '';
-    // Two rows have no flower between them
-    title.classList.remove('rows');
-    title.style.fontSize = '';
-    const [one, two] = title.querySelectorAll('span');
-    if (two && two.offsetTop > one.offsetTop + 4) {
-      title.classList.add('rows');
-      const { fontSize, maxWidth } = getComputedStyle(title), room = Math.min(parseFloat(maxWidth) || Infinity, wall.clientWidth * 0.92);
-      const wide = Math.max(one.scrollWidth, two.scrollWidth);
-      if (wide > room) title.style.fontSize = `${parseFloat(fontSize) * room / wide}px`;
-    }
+    wall.style.paddingTop = title.style.top = '';
+    fitTitle(title, wall.clientWidth * 0.92);
     const end = title.offsetTop + title.offsetHeight + Math.min(16, wall.clientHeight * 0.02);
     if (parseFloat(getComputedStyle(wall).paddingTop) < end) wall.style.paddingTop = `${end}px`;
   };
@@ -422,6 +501,7 @@ function fitWall(wall) {
   // On a tall wall Valluvar sits under the words, which make room for him
   const crowded = () => art && !ten && wall.clientHeight > wall.clientWidth && art.clientHeight < wall.clientHeight * 0.22;
   wall.style.setProperty('--spread', '0px');
+  wall.style.setProperty('--shift', '0px');
   const name = ten && first.querySelector('h1');
   if (name) name.style.fontSize = '';
   let size = ten ? 1.2 : 1; // ten kurals are as large as there is room for
@@ -444,6 +524,11 @@ function fitWall(wall) {
     if (wide > room) name.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(name).fontSize) * room / wide)}px`;
     const rows = Math.round(ten.children.length / (wall.clientWidth > wall.clientHeight ? 2 : 1)), left = bottom - last.offsetTop - last.offsetHeight + first.offsetTop - top;
     wall.style.setProperty('--spread', `${Math.min(left / rows, parseFloat(getComputedStyle(ten).fontSize) * 0.9)}px`);
+  }
+  // On a tall wallpaper the words are in the middle, between the names at the top and the code
+  if (size > 0.5 && !ten && !art && first.matches('.verse') && wall.clientHeight >= wall.clientWidth) {
+    const above = first.offsetTop - title.offsetTop - title.offsetHeight, end = Math.max(first.offsetTop + first.offsetHeight, last.offsetHeight && last.offsetTop + last.offsetHeight);
+    wall.style.setProperty('--shift', `${((base ? base.offsetTop : wall.clientHeight * 0.95) - end - above) / 2}px`);
   }
   art?.classList.toggle('tiny', art.clientHeight < 120);
   if (art) art.style.visibility = art.clientHeight < 60 ? 'hidden' : ''; // only a smudge
@@ -595,12 +680,13 @@ function settingsHtml(subject) {
     </div>
     ${ten ? '' : `<fieldset class="words">${wordsHtml(subject)}</fieldset>`}
     ${ten ? '' : `<div class="with-api">${pickerHtml('lead', t.lead, t.leads, leads, chosenLead())}</div>`}
-    ${pickerHtml('background', t.background, t.backgrounds, ['random', ...wallpapers.map(w => w.id)], chosenArt() || 'random')}
+    ${pickerHtml('background', t.background, t.backgrounds, ['random', ...wallpapers.map(w => w.id)], chosenArt() || 'random', 'paints')}
+    ${ten ? '' : pickerHtml('place', t.place, t.places, ['random', ...places], chosenPlace() || 'random', 'places')}
     ${pickerHtml('layout', t.layout, t.layouts, ['random', ...layouts], chosenLayout() || 'random', 'layouts')}
-    ${pickerHtml('tint', t.colours, t.tints, ['random', ...tints], chosenTint() || 'random')}
+    ${pickerHtml('tint', t.colours, t.tints, ['random', ...tints], chosenTint() || 'random', 'paints')}
     ${pickerHtml('font', t.font, t.fonts, ['random', ...fonts], chosenFont())}
     ${pickerHtml('shadow', t.shadow, t.shadows, shadows, chosenShadow(), 'shadows')}
-    ${pickerHtml('grey', t.eink, { colour: t.colour, 2: '2', 4: '4', 16: '16' }, ['colour', ...greys], chosenGrey())}
+    ${pickerHtml('grey', t.eink, { colour: t.colour, 4: '4 (2-bit)', 16: '16 (4-bit)' }, ['colour', ...greys], chosenGrey())}
     ${ten ? '' : `<fieldset class="with-api meanings"><legend>${t.explanation}</legend>${extras.map(({ id }) => tick('extras', id, t.extras[id], chosen.includes(id))).join('')}</fieldset>`}
     <fieldset class="switch">${tick('form', 'traditional', t.traditional, form === 'traditional')}${ten ? '' : tick('small', 'on', t.small, chosenSmall())}</fieldset></form></details>`;
 }
@@ -610,9 +696,10 @@ function settingsHtml(subject) {
 // Between the names is a small flower, as at a dot of a kolam. draw.js has the same one
 const dot = `<svg class="dot" viewBox="0 0 12 12" aria-hidden="true">${flowerDot}</svg>`;
 const names = (...parts) => parts.map(esc).join(dot);
-function wallHtml(subject, { art, tint, flip, alt, layout, font }) {
-  // In a few greys the second arrangement leaves no clear place for ten kurals, nor these for one
-  if (chosenGrey() !== 'colour' && (!subject.kural || ['mandala', 'lotus', 'pond'].includes(art))) alt = false;
+const artOf = (art, number, alt) => wallpapers.find(w => w.id === art)?.draw(number, alt) || '';
+const shownLook = (look) => chosenGrey() === 'colour' ? look : onEink(look);
+function wallHtml(subject, look) {
+  let { art, tint, flip, alt, layout, place, turn, trim, ground, band, font } = shownLook(look);
   const { kurals, kural = kurals[0] } = subject;
   const { chapter, section, division } = kural;
   const chosen = subject.kural && chosenWords(subject);
@@ -620,6 +707,9 @@ function wallHtml(subject, { art, tint, flip, alt, layout, font }) {
   const small = smallHtml(subject, chosen, lead);
   if (small || chosenQr()) flip = ['lotus', 'valluvar'].includes(art); // the art stands at the right, clear of the code
   const base = small || chosenQr() ? `<div class="base">${qrHtml(subject)}${small ? `<div class="whole">${small}</div>` : ''}</div>` : '';
+  // For ten kurals and for a lettering poster there is only the open wallpaper
+  if (!subject.kural) place = 'open';
+  else if (art === 'none') place = 'scene';
   let className = 'wall', content, title;
   if (subject.kural) {
     const added = chosen ? '' : extrasHtml(kural);
@@ -637,8 +727,8 @@ function wallHtml(subject, { art, tint, flip, alt, layout, font }) {
     content = `<div class="about"><h1>${esc(nameOf(chapter, lead))} <span>${names(words.paalNames[division.number], nameOf(section, lead))}</span></h1></div>
       <ol class="couplets" lang="ta">${kurals.map(k => `<li><b>${k.number}</b><p>${verse(linesOf(k))}</p></li>`).join('')}</ol>`;
   }
-  return `<div class="${className}" lang="${lead}" data-bg="${art}" data-tint="${tint}"${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${font}" data-shadow="${chosenShadow()}">
-    <p class="title"${subject.kural ? ' role="heading" aria-level="1"' : ''}>${title}</p>${base}<div class="scene">${wallpapers.find(w => w.id === art).draw(subject.kural ? kural.number : TOTAL + chapter.number)}</div>${content}</div>`;
+  return `<div class="${className}" lang="${lead}" data-bg="${art}" data-tint="${tint}" data-place="${place}" data-ground="${ground}" data-turn="${turn}" data-trim="${trim}"${band ? ' data-band' : ''} data-number="${subject.kural ? kural.number : TOTAL + chapter.number}"${className.includes('detailed') ? ' data-detailed' : ''}${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${font}" data-shadow="${chosenShadow()}">
+    <p class="title"${subject.kural ? ' role="heading" aria-level="1"' : ''}>${title}</p>${base}<div class="scene">${artOf(art, subject.kural ? kural.number : TOTAL + chapter.number, alt)}</div>${content}</div>`;
 }
 
 // subject: { kurals: the chapter's ten, kural: the one to show, or none for all ten }
@@ -677,7 +767,9 @@ function wireView(subject) {
     fitWall(stage.firstElementChild);
     showMeaningToggle();
     fetchWorks();
+    fetchArt();
   };
+  const fetchArt = async () => { if (await loadPictures(picturesIn(shownLook(look))) && view.isConnected) redraw(); };
   // Adds the commentary and translations when they come later than the kural
   const fetchWorks = async () => {
     if (!lacksWorks(subject)) return;
@@ -689,6 +781,7 @@ function wireView(subject) {
   fitWall(stage.firstElementChild);
   showMeaningToggle();
   fetchWorks();
+  fetchArt();
   stageSize.disconnect();
   stageSize.observe(stage);
   showControls();
@@ -726,6 +819,12 @@ function wireView(subject) {
     localStorage.setItem(target.name, new FormData(currentTarget).getAll(target.name).join(' '));
     // The usual explanation follows the language
     if (target.name === 'lead') currentTarget.querySelectorAll('[name="extras"]').forEach(box => { box.checked = chosenExtras().includes(box.value); });
+    // Not every background has every arrangement. What was chosen last stays
+    const other = { background: 'place', place: 'background' }[target.name], otherList = currentTarget.elements[other];
+    if (otherList && chosenArt() && chosenPlace() && !placesOf(chosenArt()).includes(chosenPlace())) {
+      localStorage.setItem(other, 'random');
+      otherList.value = 'random';
+    }
     look = lookFor(seed);
     const newText = kural && ['lead', 'form'].includes(target.name); // its words are others
     if (target.name === 'grey') view.dataset.grey = target.value;
@@ -769,9 +868,9 @@ function wireView(subject) {
   }));
   // Another background, typeface and colours at every press, and any layout. None stays fixed
   const shuffle = () => {
-    for (const name of ['background', 'layout', 'font', 'tint']) {
+    for (const name of ['background', 'place', 'layout', 'font', 'tint']) {
       localStorage.setItem(name, 'random');
-      settingsForm.elements[name].value = 'random';
+      if (settingsForm.elements[name]) settingsForm.elements[name].value = 'random'; // ten kurals have no place
     }
     const before = look;
     while (['art', 'tint', 'font'].some(part => look[part] === before[part])) {
@@ -834,8 +933,9 @@ async function makeFiles(subjects, look, width, height, format, name) {
   const workshop = document.querySelector('.workshop');
   const grey = +chosenGrey() || 0;
   const canvases = [];
+  await loadPictures(grey ? picturesIn(onEink(look)) : [...picturesOf(look.art), ...picturesIn(look)]);
   for (const [i, subject] of subjects.entries()) {
-    const pageLook = { ...look, ...(i % 2 && { flip: !look.flip }), ...((i >> 1) % 2 && { alt: !look.alt }) }; // a set in one style, moving about
+    const pageLook = { ...look, ...(i % 2 && { flip: !look.flip }), ...((i >> 1) % 2 && { alt: !look.alt }), turn: look.turn + (i >> 1) }; // a set in one style, moving about
     let shot = makeShot(subject, pageLook, width, height, workshop);
     if (document.fonts.status === 'loading') {
       await document.fonts.ready;
