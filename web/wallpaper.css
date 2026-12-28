@@ -44,6 +44,14 @@
 [data-tint="palm"] { --wall: #e2d3b4; --first: #3d2a17; --second: #6b4b29; --field: #573d23; --line-art: #927650; --bloom: #a8543a; --green: #717b4a; --sun: #c98a3c; --wash: #cbb07e; }
 [data-tint="kumkum"] { --wall: #9d1a24; --first: #ffcf73; --second: #ffecc4; --field: #ffd98a; --line-art: #e3ac55; --bloom: #e8a94e; --green: #b9863f; --sun: #f0b64a; --wash: #c43a3a; --shade: #000; --figure: #4d0a10; --mist: #e3ac55; }
 [data-tint="night"] { --wall: #18253f; --first: #f3d489; --second: #f8ebc8; --field: #dcc894; --line-art: #8595bd; --bloom: #d98ba4; --green: #3f7a78; --sun: #f1d79a; --wash: #33466f; --shade: #000; --figure: #101a30; --mist: #8595bd; }
+[data-tint="lotus"] { --wall: #f6dfe3; --first: #84103c; --second: #b03060; --field: #83304f; --line-art: #b9778c; --bloom: #d8487a; --green: #4f8a6c; --sun: #f0a35c; --wash: #f0b3c3; }
+[data-tint="sea"] { --wall: #cfe3df; --first: #07404a; --second: #176a72; --field: #185660; --line-art: #5f9499; --bloom: #d9705c; --green: #2f8070; --sun: #ecb950; --wash: #9dcbc8; }
+[data-tint="terracotta"] { --wall: #f1d6c4; --first: #6b2110; --second: #9c3f20; --field: #77361f; --line-art: #b07a5f; --bloom: #c94f3a; --green: #6f8154; --sun: #e58a3a; --wash: #e6ad8c; }
+[data-tint="violet"] { --wall: #dfd9ec; --first: #38206e; --second: #6343a3; --field: #4c3585; --line-art: #8a7ab3; --bloom: #a94fa0; --green: #4d8279; --sun: #ecb055; --wash: #bfb0e0; }
+[data-tint="pearl"] { --wall: #eeedea; --first: #23262e; --second: #565b69; --field: #43474f; --line-art: #83868d; --bloom: #b0566a; --green: #557d72; --sun: #d9a04e; --wash: #cfd3dc; }
+[data-tint="peacock"] { --wall: #07434f; --first: #f6cf78; --second: #f4ecd0; --field: #ecd79c; --line-art: #6fb0b0; --bloom: #e0907c; --green: #46a08a; --sun: #efc065; --wash: #146a78; --shade: #000; --figure: #032a33; --mist: #6fb0b0; }
+[data-tint="emerald"] { --wall: #123f2a; --first: #f5cf74; --second: #f3ecc9; --field: #e6d596; --line-art: #82ae86; --bloom: #e09a7c; --green: #5fa26c; --sun: #efc25f; --wash: #2a6842; --shade: #000; --figure: #0a271a; --mist: #82ae86; }
+[data-tint="granite"] { --wall: #2b2a2e; --first: #f2c879; --second: #f3e9d6; --field: #dccdb0; --line-art: #a0988c; --bloom: #d98d78; --green: #7d9678; --sun: #e9b765; --wash: #55505a; --shade: #000; --figure: #18171a; --mist: #a0988c; }
 
 /* Typefaces to choose from; Anek Tamil is the usual one */
 [data-font="serif"] { --kural: "Noto Serif Tamil", serif; }
@@ -67,7 +75,7 @@
 [data-shadow="soft"] { --cast: 0 .05em .14em rgb(0 0 0 / .42); }
 [data-shadow="solid"] { --cast: .055em .055em 0 color-mix(in srgb, var(--shade, var(--line-art)) 55%, var(--wall)); }
 [data-shadow="glow"] { --cast: 0 0 .1em #fff, 0 0 .4em #fff, 0 0 .7em var(--sun); }
-[data-shadow="glow"]:is([data-tint="kumkum"], [data-tint="night"]) { --cast: 0 0 .25em var(--shade), 0 0 .5em var(--sun); }
+[data-shadow="glow"]:is([data-tint="kumkum"], [data-tint="night"], [data-tint="peacock"], [data-tint="emerald"], [data-tint="granite"]) { --cast: 0 0 .25em var(--shade), 0 0 .5em var(--sun); }
 :is(.verse, .poster .row, .couplets p, .decade h1) { text-shadow: var(--cast, none); }
 
 /* Added commentary and translations. Small letters have a rim of the ground round them, so they stay clear over art.
@@ -102,7 +110,7 @@
 [data-bg="valluvar"] .base { bottom: calc(var(--edge) * 2 + 1.5cqmin); }
 .qr { flex: none; position: relative; z-index: 1; width: var(--code); --tile: var(--wall); --ink: var(--first); }
 .long .base { display: none; }
-:is([data-tint="kumkum"], [data-tint="night"]) .qr { --tile: var(--second); --ink: var(--wall); }
+:is([data-tint="kumkum"], [data-tint="night"], [data-tint="peacock"], [data-tint="emerald"], [data-tint="granite"]) .qr { --tile: var(--second); --ink: var(--wall); }
 [data-grey]:not([data-grey="colour"]) .qr { --tile: #fff; --ink: #000; }
 .qr .tile { fill: var(--tile); }
 .qr .ink { fill: var(--ink); }
@@ -779,8 +787,8 @@
 .faded .orb { opacity: .5; }
 .ground-1 { stop-color: var(--wall); }
 .ground-2 { stop-color: color-mix(in srgb, var(--wash) 58%, var(--wall)); }
-.ground-3 { stop-color: color-mix(in srgb, var(--sun) 30%, var(--wall)); }
-.ground-4 { stop-color: color-mix(in srgb, var(--bloom) 22%, var(--wall)); }
+.ground-3 { stop-color: color-mix(in srgb, var(--sun) 20%, var(--wall)); }
+.ground-4 { stop-color: color-mix(in srgb, var(--bloom) 18%, var(--wall)); }
 .band { fill: var(--band); }
 .band-edge { fill: var(--band-edge); fill-opacity: .8; }
 .placed:not(#_) {
@@ -814,7 +822,7 @@
 .placed:not(#_) :is(.title, .extras, .whole) { --halo: transparent; }
 .placed[data-band]:not(#_) .whole { color: var(--wall); }
 .placed[data-band]:not(#_) .whole b { color: inherit; text-decoration: underline .08em; text-underline-offset: .25em; }
-.placed[data-band]:is([data-tint="kumkum"], [data-tint="night"]):not(#_) .whole { color: var(--second); }
+.placed[data-band]:is([data-tint="kumkum"], [data-tint="night"], [data-tint="peacock"], [data-tint="emerald"], [data-tint="granite"]):not(#_) .whole { color: var(--second); }
 .placed:not(#_, .side) :is(.title, .whole) { font-size: clamp(1rem, 2.6cqw, 2rem); }
 
 /* ---------- E-ink ----------

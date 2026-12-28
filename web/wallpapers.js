@@ -963,7 +963,7 @@ export function spaced(room, kural, explanation, height) {
 export const grounds = ['flat', 'side', 'dawn', 'glow', 'dusk'];
 const GROUND = { side: ['<linearGradient id="ground"', 'ground-2'], dawn: ['<linearGradient id="ground" x2="0" y2="1"', 'ground-3'],
   glow: ['<radialGradient id="ground" cx="1" cy="1" r="1.1"', 'ground-2'], dusk: ['<linearGradient id="ground" y2="1"', 'ground-4'] };
-const groundOf = (ground, width, height) => {
+export const groundOf = (ground, width, height) => {
   if (!GROUND[ground]) return '';
   const [start, end] = GROUND[ground], stops = ground === 'glow' ? `<stop class="${end}"/><stop class="ground-1" offset="1"/>` : `<stop class="ground-1" offset=".25"/><stop class="${end}" offset="1"/>`;
   return `<defs>${start}>${stops}</${start.slice(1, 15)}></defs><path fill="url(#ground)" d="M0 0H${n1(width)}V${n1(height)}H0Z"/>`;
@@ -1087,7 +1087,8 @@ export const sizes = {
 export const kuralOn = (year, month, date) => (Math.floor(Date.UTC(year, month, date) / 864e5) * 7919) % 1330 + 1;
 
 // The colour sets, in wallpaper.css
-export const tints = ['sandal', 'turmeric', 'leaf', 'indigo', 'dusk', 'palm', 'kumkum', 'night'];
+export const tints = ['sandal', 'turmeric', 'leaf', 'indigo', 'dusk', 'palm', 'kumkum', 'night',
+  'lotus', 'sea', 'terracotta', 'violet', 'pearl', 'peacock', 'emerald', 'granite'];
 
 // A number that looks like chance, the same for the same seed and use
 const scatter = (seed, use) => {
@@ -1108,7 +1109,7 @@ const trimOf = (art, seed) => {
 };
 
 // A whole number gives one mix of art, colours and place, always the same one. Neighbouring
-// numbers differ in art and colours, and 328 in a row are all different. layout is for the lettering
+// numbers differ in art and colours, and 656 in a row are all different. layout is for the lettering
 export const mix = (seed) => {
   const round = Math.floor(seed / wallpapers.length), place = seed + round + Math.floor(seed / (wallpapers.length * tints.length));
   const art = wallpapers[seed % wallpapers.length].id, pick = (salt, count) => scatter(seed, salt) % count;

@@ -1,6 +1,6 @@
 // The style guide, at /style-guide.html: every design element of the wallpapers by category, drawn from the same code as
 // the wallpapers. A new drawing in web/art needs a line in drawings; test/website.test.js checks that
-import { allPictures, borders, bordersOf, corners, figuresOf, flowerDot, grounds, layouts, lettering, picturesOf, placedArt, pictures, placesOf, tints, wallpapers } from './wallpapers.js';
+import { allPictures, borders, bordersOf, corners, figuresOf, flowerDot, groundOf, grounds, layouts, lettering, picturesOf, placedArt, pictures, placesOf, tints, wallpapers } from './wallpapers.js';
 import { qrPicture } from './qr.js';
 
 // The files of web/art: [category, what it is about, [file, name in Tamil, name in English]...]
@@ -99,6 +99,9 @@ function letteringShow(layout) {
     `<text x="${x}" y="${y + size * 0.97}" style="font:700 ${size}px 'Anek Tamil';fill:var(--${on ? 'wall' : line ? 'second' : 'first'})">${text}</text>`).join('')}</svg></div>`;
 }
 
+// Each has an id of its own, as they are all in one page
+const gradient = (ground, id) => `<svg viewBox="0 0 160 100">${groundOf(ground, 160, 100).replace('id="ground"', `id="${id}"`).replace('#ground', `#${id}`)}</svg>`;
+
 function sections() {
   const list = [];
   const add = (title, text, content) => { const letter = String.fromCharCode(65 + list.length); list.push({ letter, title, text, content: content(letter) }); };
@@ -114,8 +117,8 @@ function sections() {
       <tr><td>Desktop art</td><td>Behind the words, as large as there is room for between the names and the band, 6% or more in from the edge</td></tr>
       <tr><td>Mobile and tablet art</td><td>Behind the words too, up to 90% of the width, and a little paler</td></tr>
       <tr><td>QR code</td><td>72 px on mobile, 92 px on tablet, 100 px on desktop. Bottom left for one kural, top right for ten</td></tr></table>`);
-  add('Colour sets', 'Each wallpaper has one set of nine colours. The new drawings have no colours of their own.', letter => cards(tints.map((id, i) =>
-    card(letter + (i + 1), `<div class="tones" data-tint="${id}">${Object.entries(roles).map(([role, name]) => `<span data-role="${role}" style="background:var(--${role})">${name}<br></span>`).join('')}</div>`, both('tints', id)))));
+  add('Colour sets', 'Each wallpaper has one set of nine colours. Below them are the four gradients that a scene makes from its set. The new drawings have no colours of their own.', letter => cards(tints.map((id, i) =>
+    card(letter + (i + 1), `<div class="tones" data-tint="${id}">${Object.entries(roles).map(([role, name]) => `<span data-role="${role}" style="background:var(--${role})">${name}<br></span>`).join('')}</div><div class="gradients" data-tint="${id}">${grounds.slice(1).map(ground => gradient(ground, `${id}-${ground}`)).join('')}</div>`, both('tints', id)))));
   // A figure that is also a border is shown in both places
   const isFigure = ([file]) => wallpapers.some(({ id }) => figuresOf(id).includes(file)), shared = drawings.flatMap(([, , ...items]) => items).filter(item => item && isFigure(item) && borders.includes(item[0]));
   for (const [title, text, ...items] of drawings) add(title, text, letter => cards((title === 'Borders' ? [...items.slice(0, 19), ...shared, ...items.slice(19)] : items).map((item, i) => item && drawingCard(item, letter + (i + 1), title === 'Borders')).filter(Boolean)));

@@ -247,7 +247,7 @@ Returns a PNG picture of a kural with its number, chapter, iyal, paal and one ex
 | `kural` | `today` (default; the date is India's), `random`, or a number from 1 to 1330 |
 | `size` | `computer` (default), `laptop`, `ultrawide`, `large`, `phone`, `tablet`, `kindle`, `story`, `square`, `tall`, `wide` |
 | `width`, `height` | A size of your own, instead of `size`: 200 to 3840 pixels a side |
-| `colour` | `sandal`, `turmeric`, `leaf`, `indigo`, `dusk`, `palm`, `kumkum`, `night`, or `grey` for e-ink: only words, in 16 greys |
+| `colour` | `sandal`, `turmeric`, `leaf`, `indigo`, `dusk`, `palm`, `kumkum`, `night`, `lotus`, `sea`, `terracotta`, `violet`, `pearl`, `peacock`, `emerald`, `granite`, or `grey` for e-ink: only words, in 16 greys |
 | `background` | Any art of the website, such as `lotus` or `gopuram`. The full list is in `/api-docs` |
 | `place` | `open` or `scene`: where the art is. Not every background has both. Grey pictures have no art, so this and `background` and `layout` change nothing there |
 | `explanation` | `parimelazhagar` (default, Tamil), `drewlazarus` (English meaning), `gupope` (English verse) or `none` |

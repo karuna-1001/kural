@@ -211,12 +211,30 @@ describe('scenes', () => {
     expect(new Set(bodies).size).toBe(places.length);
   });
 
-  test('328 kurals in a row all look different', () => {
+  test('the words are easy to read in every colour set, on plain ground and on gradients', () => {
+    const css = require('fs').readFileSync(require('path').join(__dirname, '../web/wallpaper.css'), 'utf8');
+    const { tints } = require('../src/preview/draw');
+    const rgb = (hex) => hex.match(/\w\w/g).map(v => parseInt(v, 16));
+    const light = (colour) => colour.map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const ratio = (a, b) => { const [low, high] = [light(a), light(b)].sort((x, y) => x - y); return (high + 0.05) / (low + 0.05); };
+    const weak = []; // the kural is large, so 3 is enough for it
+    for (const tint of tints) {
+      const vars = Object.fromEntries([...css.match(new RegExp(`^\\[data-tint="${tint}"\\] \\{(.*)\\}`, 'm'))[1].matchAll(/--([\w-]+): (#\w{6})/g)].map(([, name, hex]) => [name, rgb(hex)]));
+      const mixed = (name, share) => vars[name].map((v, i) => v * share + vars.wall[i] * (1 - share));
+      const ends = { plain: vars.wall, wash: mixed('wash', 0.58), sun: mixed('sun', 0.2), bloom: mixed('bloom', 0.18) };
+      for (const [end, ground] of Object.entries(ends)) for (const [ink, least] of [['first', 3], ['second', 3], ['field', 4.5]]) {
+        if (ratio(vars[ink], ground) < least) weak.push(`${tint} ${ink} on ${end}: ${ratio(vars[ink], ground).toFixed(2)}`);
+      }
+    }
+    expect(weak).toEqual([]);
+  });
+
+  test('656 kurals in a row all look different', () => {
     const source = require('fs').readFileSync(require('path').join(__dirname, '../web/wallpapers.js'), 'utf8').replace(/^export /gm, '');
     const { mix } = new Function(`${source}; return { mix };`)();
     for (const from of [0, 500, 1034]) {
-      const looks = Array.from({ length: 328 }, (_, i) => mix(from + i));
-      expect(new Set(looks.map(({ art, tint }) => art + tint)).size).toBe(328);
+      const looks = Array.from({ length: 656 }, (_, i) => mix(from + i));
+      expect(new Set(looks.map(({ art, tint }) => art + tint)).size).toBe(656);
       looks.slice(1).forEach((look, i) => expect([look.art === looks[i].art, look.tint === looks[i].tint]).toEqual([false, false]));
     }
   });

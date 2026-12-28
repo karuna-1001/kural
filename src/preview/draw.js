@@ -270,7 +270,7 @@ function labelOf({ label, part }, column, vars) {
 // The code opens link. It is always dark on light, or scanners would miss it
 const NOTE = 0.72; // of the small kural's letters
 const CORNER = 22, BESIDE = 15; // how far it is from the edges, and the space beside it
-const DARK_WALLS = ['kumkum', 'night'];
+const DARK_WALLS = ['kumkum', 'night', 'peacock', 'emerald', 'granite']; // the same as in wallpaper.css
 // The code at the bottom left, and the kural's two lines small beside it, each a list of { word, strong }. note: smaller, under them
 function baseAt({ link, small, note }, bottom, vars, { tint }, grey, { left = CORNER, right = WIDTH - CORNER, ink: letters } = {}) {
   let code = '', words = '';
