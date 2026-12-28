@@ -144,12 +144,14 @@ English at the top; its text is in `web/messages/`. The kurals stay in Tamil in 
 The header has a theme for the website: as the device is, light, dark, palm leaf or midnight.
 
 The wallpaper art is drawn in `web/wallpapers.js`; its colour sets and places are in
-`web/wallpaper.css`. A wallpaper has one of three arrangements: open, with the words over the whole ground; a scene, where
-the art stands on a dark band that holds the QR code; or a panel, with the art in a block of its own at the right, or on top
-of a tall screen. `placedArt` in `web/wallpapers.js` lays out the last two for the website and the server alike. Ten kurals on
-a page are always open, and on e-ink there are no panels. Some drawings (Pongal, bull, kalasam, music, feast, dancer, temple car,
-elephants, palm leaves) are files in `web/art`, traced from pictures free to use with `scripts/trace-art.js`,
-which gives them one thin line and leaves their colours to the wallpaper; a page loads only the one it shows. Each kural's number picks its mix of art, colours and arrangement, so a
+`web/wallpaper.css`. The style guide, at `/style-guide.html`, shows every design element by category, each with a number to
+name it by. It is drawn from the same code, so it is always up to date; a new drawing needs a line in `web/style-guide.js`.
+A wallpaper has one of two arrangements: open, with the words over the whole ground; or a scene, with pale art in the ground
+on one of five plain or gradient grounds, with a dark band for the QR code or without it. In both the kural and its explanation are in the middle, between the names at the top
+and the code. `placedArt` and `spaced` in `web/wallpapers.js` lay out a scene for the website and the server alike. Ten
+kurals on a page, and all on e-ink, are always open. The line drawings in `web/art` were made from pictures free to use with
+`scripts/trace-art.js`, which needs the VectorCraft app and ImageMagick. They have one shape and no
+colour, which the wallpaper gives them; a page loads only the one it shows. Each kural's number picks its mix of art, colours and arrangement, so a
 kural looks the same to everyone. The pulli kolam is worked out from that number too, so each kural has its own. The buttons on the wallpaper are in a bar over it: the kural before and after
 at the left, and at the right a random kural, sharing, filling the window and the settings. Where it fills the window, two
 more use the whole screen and hide the bar. At the top of the settings four named buttons show the whole chapter, the
@@ -247,7 +249,7 @@ Returns a PNG picture of a kural with its number, chapter, iyal, paal and one ex
 | `width`, `height` | A size of your own, instead of `size`: 200 to 3840 pixels a side |
 | `colour` | `sandal`, `turmeric`, `leaf`, `indigo`, `dusk`, `palm`, `kumkum`, `night`, or `grey` for 16 greys (e-ink) |
 | `background` | Any art of the website, such as `lotus` or `gopuram`. The full list is in `/api-docs` |
-| `place` | `open`, `scene` or `panel`: where the art is. Not every background has all three. Grey pictures are always open |
+| `place` | `open` or `scene`: where the art is. Not every background has both. Grey pictures are always open |
 | `explanation` | `parimelazhagar` (default, Tamil), `drewlazarus` (English meaning), `gupope` (English verse) or `none` |
 | `small` | `none` leaves out the kural in its traditional spelling, small beside the QR code |
 | `download` | `1` to save the file instead of showing it |

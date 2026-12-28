@@ -407,7 +407,7 @@
                 "bull",
                 "kalasam",
                 "music",
-                "feast",
+                "agal",
                 "dancer",
                 "car",
                 "elephants",
@@ -418,13 +418,12 @@
           {
             "name": "place",
             "in": "query",
-            "description": "Where the art is: open has the words over the whole ground, scene has the art on a dark band that holds the QR code, and panel has it in a block of its own at the right, or on top of a tall picture. Not every background has all three; one that lacks the place asked for gives an error. Without place, the kural's number decides. In a tall picture many backgrounds have a scene in place of open, a picture in grey is always open, and so is one with too much text",
+            "description": "Where the art is: open has the words over the whole ground, and scene has pale art behind them and a dark band that holds the QR code. Not every background has both; one that lacks the place asked for gives an error. Without place, the kural's number decides. In a tall picture many backgrounds have a scene in place of open, a picture in grey is always open, and so is one with too much text",
             "schema": {
               "type": "string",
               "enum": [
                 "open",
-                "scene",
-                "panel"
+                "scene"
               ]
             }
           },

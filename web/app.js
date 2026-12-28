@@ -1,4 +1,4 @@
-import { flowerDot, kuralOn, layouts, lettering, lookOf, panelBox, picturesOf, pictures, placedArt, placeIn, places, placesOf, sizes, tints, wallpapers } from './wallpapers.js';
+import { flowerDot, kuralOn, layouts, lettering, lookOf, picturesOf, pictures, placedArt, placeIn, places, placesOf, sizes, spaced, tints, wallpapers } from './wallpapers.js';
 import { qrPicture } from './qr.js';
 import { meaningOf } from './commentary.js';
 import { drawImage, makePdf, makePptx, makeZip, pngOf } from './export.js';
@@ -242,7 +242,8 @@ async function keepWeek() {
   for (let ahead = 0; ahead < 7; ahead++) { // and the drawings of those days
     const day = new Date();
     day.setDate(day.getDate() + ahead);
-    urls.push(...picturesOf(lookFor(todaysNumber(day)).art).map(name => `/art/${name}.svg`));
+    const { art, alt } = lookFor(todaysNumber(day));
+    urls.push(...picturesOf(art, alt).map(name => `/art/${name}.svg`));
   }
   for (const url of urls) if (!await caches.match(url)) await fetch(url);
 }
@@ -302,7 +303,7 @@ async function searchPage(params) {
   };
 }
 
-// How a wallpaper looks: { art, tint, flip, alt, layout, place, font }. The kural's number decides, so it
+// How a wallpaper looks: { art, tint, flip, alt, layout, place, ground, band, font }. The kural's number decides, so it
 // looks the same to everyone; the shuffle button gives another seed. The reader can fix each of the
 // art, colours, layout and typeface
 const chosenArt = () => wallpapers.map(w => w.id).find(id => id === localStorage.getItem('background'));
@@ -315,9 +316,9 @@ function lookFor(seed) {
     font: chosenFont() === 'random' ? fonts[(seed + Math.floor(seed / wallpapers.length) * 2) % fonts.length] : chosenFont() };
 }
 
-// Gets the drawings of a background that are not here yet. True if any came
-async function loadPictures(art) {
-  const missing = picturesOf(art).filter(name => !pictures[name]);
+// Gets the drawings of a background that are not here yet, or only that of one arrangement. True if any came
+async function loadPictures(art, alt) {
+  const missing = picturesOf(art, alt).filter(name => !pictures[name]);
   await Promise.all(missing.map(async (name) => {
     const response = await fetch(`/art/${name}.svg`).catch(() => {}); // without internet the words stand alone
     if (response?.ok) pictures[name] = await response.text();
@@ -398,69 +399,65 @@ function fitTitle(title, most) {
   const wide = Math.max(one.scrollWidth, two.scrollWidth);
   if (wide > room) title.style.fontSize = `${parseFloat(fontSize) * room / wide}px`;
 }
-
-// A scene or a panel: the text goes from the top down, and the art has the room it leaves. src/preview/draw.js
-// does the same. False where there is too much text, which then has the open wallpaper
+// Sets out a scene: the names at the top, the band with the code at the bottom, and the words in the middle between
+// them, as large as there is room for. False if there are too many
 function fitPlaced(wall, look) {
-  const { clientWidth: width, clientHeight: height } = wall, panel = look.place === 'panel';
+  const { clientWidth: width, clientHeight: height } = wall, side = width > height;
   const [scene, title, verseEl, about, base] = ['.scene', '.title', '.verse', '.about', '.base'].map(name => wall.querySelector(name));
-  const box = panel && panelBox(width, height), side = panel ? box.side : width > height;
   wall.classList.remove('long', 'detailed');
   wall.classList.add('placed');
-  for (const [name, on] of [['panelled', panel], ['scenic', !panel], ['side', side]]) wall.classList.toggle(name, on);
+  wall.classList.toggle('side', side);
   wall.style.paddingTop = wall.style.paddingBottom = title.style.top = '';
-  const bar = wall.closest('.view:not(.bare)')?.querySelector('.controls').offsetHeight || 0;
-  if (panel && !side) {
-    box.height += bar;
-    title.style.top = `${box.height + height * 0.025}px`;
-  }
-  const start = title.offsetLeft, column = (panel && side ? box.x : width) - 2 * start;
+  wall.style.setProperty('--shift', '0px');
+  const start = title.offsetLeft, column = width - 2 * start;
   title.style.maxWidth = `${column}px`;
   fitTitle(title, column);
-  wall.style.paddingTop = `${title.offsetTop + title.offsetHeight + height * (side ? 0.03 : 0.015)}px`;
 
-  // The code and the small kural, on the band of a scene
+  // The code and the small kural, on the band
   const small = base?.querySelector('.whole'), edge = base ? parseFloat(getComputedStyle(base).bottom) : 0;
   if (small) {
     small.style.fontSize = '';
     const room = column - small.offsetLeft;
     if (small.offsetWidth > room) small.style.fontSize = `${parseFloat(getComputedStyle(small).fontSize) * room / small.offsetWidth}px`;
   }
-  const floor = height - (base ? base.offsetHeight + 2 * edge : height * 0.05);
-  const lowest = panel ? base ? floor : height * 0.95 : floor - height * (side ? 0.12 : 0.24);
-  const lines = [...verseEl.children];
-  const end = () => Math.max(verseEl.offsetTop + verseEl.offsetHeight, about.offsetHeight && about.offsetTop + about.offsetHeight);
-  let size = 1;
+  const floor = height - (base ? base.offsetHeight + 2 * edge : height * 0.05), top = title.offsetTop + title.offsetHeight;
+  let size = 1, space;
   for (; size > 0.55; size -= 0.05) {
     wall.style.setProperty('--fit', size);
     fitVerse(wall);
-    if (end() <= lowest) break;
+    space = spaced(floor - top, verseEl.offsetHeight, about.offsetHeight, height);
+    if (space) break;
   }
-  if (size <= 0.55) {
+  if (!space) {
     title.style.maxWidth = '';
     return false;
   }
+  wall.style.paddingTop = `${top + space.edge}px`;
+  wall.style.setProperty('--between', `${space.between}px`);
 
-  // At the right the art can be as high as the second line, where that is short
-  const range = document.createRange(), left = wall.getBoundingClientRect().left;
-  const reach = (line) => { range.selectNodeContents(line); return range.getBoundingClientRect().right - left; };
-  const low = floor - end() - height * 0.02, second = lines.at(-1), verseEnd = verseEl.offsetTop + verseEl.offsetHeight;
-  const beside = lines.length > 1 && reach(second) < width * 0.58;
-  const tall = side ? Math.min(floor - (beside ? verseEl.offsetTop + second.offsetTop : verseEnd) - height * 0.01, height * 0.66) : low;
-  scene.innerHTML = `<svg class="placing" viewBox="0 0 ${width} ${height}" aria-hidden="true">${placedArt(look, +wall.dataset.number, { width, height, floor, low, tall, box })}</svg>`;
+  // At the right of a wide wallpaper the art can be as high as the second line, where that is short. On a tall one it is
+  // behind the explanation, but never behind the kural
+  const range = document.createRange(), second = [...verseEl.children].at(-1), verseEnd = verseEl.offsetTop + verseEl.offsetHeight;
+  range.selectNodeContents(second);
+  const tall = side ? Math.min(floor - verseEnd - height * 0.02, height * 0.66) : Math.min(height * 0.36, floor - verseEnd - height * 0.01);
+  const beside = side && verseEl.children.length > 1 && {
+    taller: Math.min(floor - verseEl.offsetTop - second.offsetTop - height * 0.02, height * 0.66), reach: range.getBoundingClientRect().right - wall.getBoundingClientRect().left
+  };
+  scene.innerHTML = `<svg class="placing" viewBox="0 0 ${width} ${height}" aria-hidden="true">${placedArt(look, +wall.dataset.number, { width, height, floor, low: space.edge - height * 0.015, tall, ...beside })}</svg>`;
   return true;
 }
 
 // Shrinks the wallpaper's text until all of it fits inside the padding. If it would get too
 // small to read, as on a phone held sideways, the text scrolls instead
 function fitWall(wall) {
-  const { number, alt } = wall.dataset, look = { art: wall.dataset.bg, alt: alt !== undefined };
+  const { number, alt } = wall.dataset, look = { art: wall.dataset.bg, alt: alt !== undefined, ground: wall.dataset.ground, band: wall.dataset.band !== undefined };
   // Ten kurals and a lettering poster have no .verse, and are always open
   const place = wall.querySelector('.verse') ? placeIn({ ...look, place: wall.dataset.place }, wall.clientWidth, wall.clientHeight) : 'open';
-  if (place !== 'open' && wall.clientHeight && fitPlaced(wall, { ...look, place })) return;
+  if (place === 'scene' && wall.clientHeight && fitPlaced(wall, look)) return;
   if (wall.classList.contains('placed')) {
-    wall.classList.remove('placed', 'scenic', 'panelled', 'side');
-    wall.querySelector('.scene').innerHTML = wallpapers.find(w => w.id === look.art).draw(+number);
+    wall.classList.remove('placed', 'side');
+    wall.querySelector('.title').style.maxWidth = '';
+    wall.querySelector('.scene').innerHTML = wallpapers.find(w => w.id === look.art).draw(+number, look.alt);
   }
   wall.classList.toggle('detailed', wall.dataset.detailed !== undefined);
   const art = wall.querySelector('.art'), ten = wall.querySelector('.couplets');
@@ -505,6 +502,7 @@ function fitWall(wall) {
   // On a tall wall Valluvar sits under the words, which make room for him
   const crowded = () => art && !ten && wall.clientHeight > wall.clientWidth && art.clientHeight < wall.clientHeight * 0.22;
   wall.style.setProperty('--spread', '0px');
+  wall.style.setProperty('--shift', '0px');
   const name = ten && first.querySelector('h1');
   if (name) name.style.fontSize = '';
   let size = ten ? 1.2 : 1; // ten kurals are as large as there is room for
@@ -527,6 +525,11 @@ function fitWall(wall) {
     if (wide > room) name.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(name).fontSize) * room / wide)}px`;
     const rows = Math.round(ten.children.length / (wall.clientWidth > wall.clientHeight ? 2 : 1)), left = bottom - last.offsetTop - last.offsetHeight + first.offsetTop - top;
     wall.style.setProperty('--spread', `${Math.min(left / rows, parseFloat(getComputedStyle(ten).fontSize) * 0.9)}px`);
+  }
+  // On a tall wallpaper the words are in the middle, between the names at the top and the code
+  if (size > 0.5 && !ten && !art && first.matches('.verse') && wall.clientHeight >= wall.clientWidth) {
+    const above = first.offsetTop - title.offsetTop - title.offsetHeight, end = Math.max(first.offsetTop + first.offsetHeight, last.offsetHeight && last.offsetTop + last.offsetHeight);
+    wall.style.setProperty('--shift', `${((base ? base.offsetTop : wall.clientHeight * 0.95) - end - above) / 2}px`);
   }
   art?.classList.toggle('tiny', art.clientHeight < 120);
   if (art) art.style.visibility = art.clientHeight < 60 ? 'hidden' : ''; // only a smudge
@@ -694,7 +697,7 @@ function settingsHtml(subject) {
 // Between the names is a small flower, as at a dot of a kolam. draw.js has the same one
 const dot = `<svg class="dot" viewBox="0 0 12 12" aria-hidden="true">${flowerDot}</svg>`;
 const names = (...parts) => parts.map(esc).join(dot);
-function wallHtml(subject, { art, tint, flip, alt, layout, place, font }) {
+function wallHtml(subject, { art, tint, flip, alt, layout, place, ground, band, font }) {
   // In a few greys the second arrangement leaves no clear place for ten kurals, nor these for one
   if (chosenGrey() !== 'colour' && (!subject.kural || ['mandala', 'lotus', 'pond'].includes(art))) alt = false;
   const { kurals, kural = kurals[0] } = subject;
@@ -705,7 +708,8 @@ function wallHtml(subject, { art, tint, flip, alt, layout, place, font }) {
   if (small || chosenQr()) flip = ['lotus', 'valluvar'].includes(art); // the art stands at the right, clear of the code
   const base = small || chosenQr() ? `<div class="base">${qrHtml(subject)}${small ? `<div class="whole">${small}</div>` : ''}</div>` : '';
   // On e-ink, for ten kurals and for a lettering poster there is only the open wallpaper
-  if (chosenGrey() !== 'colour' || !subject.kural) place = 'open';
+  if (chosenGrey() !== 'colour') place = 'plain';
+  else if (!subject.kural) place = 'open';
   let className = 'wall', content, title;
   if (subject.kural) {
     const added = chosen ? '' : extrasHtml(kural);
@@ -723,8 +727,8 @@ function wallHtml(subject, { art, tint, flip, alt, layout, place, font }) {
     content = `<div class="about"><h1>${esc(nameOf(chapter, lead))} <span>${names(words.paalNames[division.number], nameOf(section, lead))}</span></h1></div>
       <ol class="couplets" lang="ta">${kurals.map(k => `<li><b>${k.number}</b><p>${verse(linesOf(k))}</p></li>`).join('')}</ol>`;
   }
-  return `<div class="${className}" lang="${lead}" data-bg="${art}" data-tint="${tint}" data-place="${place}" data-number="${subject.kural ? kural.number : TOTAL + chapter.number}"${className.includes('detailed') ? ' data-detailed' : ''}${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${font}" data-shadow="${chosenShadow()}">
-    <p class="title"${subject.kural ? ' role="heading" aria-level="1"' : ''}>${title}</p>${base}<div class="scene">${wallpapers.find(w => w.id === art).draw(subject.kural ? kural.number : TOTAL + chapter.number)}</div>${content}</div>`;
+  return `<div class="${className}" lang="${lead}" data-bg="${art}" data-tint="${tint}" data-place="${place}" data-ground="${ground}"${band ? ' data-band' : ''} data-number="${subject.kural ? kural.number : TOTAL + chapter.number}"${className.includes('detailed') ? ' data-detailed' : ''}${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${font}" data-shadow="${chosenShadow()}">
+    <p class="title"${subject.kural ? ' role="heading" aria-level="1"' : ''}>${title}</p>${base}<div class="scene">${wallpapers.find(w => w.id === art).draw(subject.kural ? kural.number : TOTAL + chapter.number, alt)}</div>${content}</div>`;
 }
 
 // subject: { kurals: the chapter's ten, kural: the one to show, or none for all ten }
@@ -765,7 +769,7 @@ function wireView(subject) {
     fetchWorks();
     fetchArt();
   };
-  const fetchArt = async () => { if (await loadPictures(look.art) && view.isConnected) redraw(); };
+  const fetchArt = async () => { if (await loadPictures(look.art, chosenGrey() === 'colour' ? look.alt : undefined) && view.isConnected) redraw(); };
   // Adds the commentary and translations when they come later than the kural
   const fetchWorks = async () => {
     if (!lacksWorks(subject)) return;

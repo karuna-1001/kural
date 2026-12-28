@@ -29,8 +29,8 @@ describe('website', () => {
 
   test('every drawing a wallpaper asks for is there, and small', async () => {
     const { arts, picturesOf } = require('../src/preview/draw');
-    const names = arts.flatMap(picturesOf);
-    expect(names.length).toBeGreaterThan(8);
+    const names = arts.flatMap(art => picturesOf(art));
+    expect(names.length).toBeGreaterThan(20);
     for (const name of names) {
       const res = await request.get(`/art/${name}.svg`);
       expect([name, res.status, res.type]).toEqual([name, 200, 'image/svg+xml']);
@@ -38,6 +38,14 @@ describe('website', () => {
       expect(res.body.toString()).not.toMatch(/#[0-9a-f]{3}|fill=|stroke=/i); // its colours are the wallpaper's
     }
     expect(fs.readdirSync(path.join(__dirname, '../web/art')).sort()).toEqual(names.map(name => `${name}.svg`).sort());
+  });
+
+  test('the style guide shows every drawing, once', async () => {
+    const { text } = await request.get('/style-guide.html');
+    expect(text).toContain('src="/style-guide.js"');
+    const source = (await request.get('/style-guide.js')).text, list = source.slice(source.indexOf('const drawings ='), source.indexOf('const roles ='));
+    const shown = [...list.matchAll(/\['([a-z0-9-]+)', '[^']*[\u0b80-\u0bff]/g)].map(([, name]) => `${name}.svg`);
+    expect(shown.sort()).toEqual(fs.readdirSync(path.join(__dirname, '../web/art')).sort());
   });
 
   test('unknown addresses still get a JSON 404', async () => {
@@ -115,9 +123,9 @@ describe('shared links', () => {
     const hash = (text) => require('crypto').createHash('sha256').update(qrOf(text).map(row => row.map(Number).join('')).join('\n')).digest('hex').slice(0, 16);
     expect(qrOf('https://kural-psi.vercel.app/kural/391')).toHaveLength(29);
     expect(qrOf('https://kural-psi.vercel.app/kural/1330?qr')).toHaveLength(29); // the key makes the code no denser
-    expect(hash('https://kural-psi.vercel.app/kural/391')).toBe('4738a23267844656');
-    expect(hash('https://kural-psi.vercel.app/kural/1330?words=t1-7')).toBe('5ecbacdb4e4d69dd');
-    expect(() => qrOf('x'.repeat(107))).toThrow('too long');
+    expect(hash('https://kural-psi.vercel.app/kural/391')).toBe('c2581a1c0f4454b8');
+    expect(hash('https://kural-psi.vercel.app/kural/1330?words=t1-7')).toBe('b020b1cb2640be0a');
+    expect(() => qrOf('x'.repeat(135))).toThrow('too long');
   });
 
   test('there is no picture of a kural that does not exist', async () => {

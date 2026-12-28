@@ -31,7 +31,7 @@ describe('GET /api/wallpaper', () => {
 
   test.each(['kural=0', 'kural=1331', 'kural=x', 'kural=1&kural=2', 'size=huge', 'width=500', 'size=phone&width=500&height=500', 'width=100&height=100',
     'width=3841&height=2000', 'width=3000&height=3000', 'width=2000&height=300', 'colour=pink', 'background=cat', 'colour=grey&colour=leaf', 'explanation=muva',
-    'words=0', 'words=2-', 'words=a', 'layout=star', 'layout=big&background=lotus', 'place=left', 'place=scene&background=mandala', 'place=panel&layout=big', 'qr=1', 'small=1'
+    'words=0', 'words=2-', 'words=a', 'layout=star', 'layout=big&background=lotus', 'place=left', 'place=panel', 'place=scene&background=silk', 'place=open&background=pongal', 'place=scene&layout=big', 'qr=1', 'small=1'
   ])('refuses %s', async (query) => {
     const res = await get(`?${query}`);
     expect([res.status, res.body.error]).toEqual([400, 'Validation failed']);
@@ -105,6 +105,17 @@ test('every kural can be laid out on a phone, a square and a screen', async () =
   }
 }, 30000);
 
+test('the words of a scene are in the middle, between the names and the band', () => {
+  const source = require('fs').readFileSync(require('path').join(__dirname, '../web/wallpapers.js'), 'utf8').replace(/^export /gm, '');
+  const { spaced } = new Function(`${source}; return { spaced };`)();
+  for (const [room, kural, explanation] of [[600, 180, 160], [500, 200, 0], [900, 300, 240]]) {
+    const { edge, between } = spaced(room, kural, explanation, 844);
+    expect(2 * edge + between + kural + explanation).toBeCloseTo(room);
+    expect(between > 0).toBe(explanation > 0);
+  }
+  expect(spaced(400, 200, 190, 844)).toBeUndefined(); // too many words
+});
+
 describe('words, layout and QR code', () => {
   const shaped = 'width=400&height=600';
   test('sets only some words large', async () => {
@@ -142,7 +153,7 @@ test('every kural can be laid out with one word large and a QR code, in every le
   }
 }, 30000);
 
-describe('scenes and panels', () => {
+describe('scenes', () => {
   const { arts, drawSvg, places, placesOf } = require('../src/preview/draw');
   const { cardFor } = require('../src/preview/cards');
   const { explanationOf } = require('../src/preview/explanations');
@@ -159,7 +170,6 @@ describe('scenes and panels', () => {
       const pictures = placesOf(art).map(place => drawSvg({ ...drawing, art, place, width, height }));
       for (const picture of pictures) expect(picture).not.toMatch(/NaN|undefined|Infinity/);
       const has = (part) => pictures.map(picture => picture.includes(`<path class="${part}"`));
-      expect(has('panel')).toEqual(placesOf(art).map(place => place === 'panel'));
       if (width > height) expect(has('band')).toEqual(placesOf(art).map(place => place === 'scene'));
     }
   });
@@ -186,11 +196,11 @@ describe('scenes and panels', () => {
   test('the API gives a picture for each place', async () => {
     const bodies = [];
     for (const place of places) {
-      const res = await get(`?kural=1&background=bull&place=${place}&width=600&height=400`);
+      const res = await get(`?kural=1&background=gopuram&place=${place}&width=600&height=400`);
       expect([res.status, res.type]).toEqual([200, 'image/png']);
       bodies.push(res.body.toString('base64'));
     }
-    expect(new Set(bodies).size).toBe(3);
+    expect(new Set(bodies).size).toBe(places.length);
   });
 
   test('296 kurals in a row all look different', () => {
