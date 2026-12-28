@@ -104,7 +104,7 @@ function sections() {
   const add = (title, text, content) => { const letter = String.fromCharCode(65 + list.length); list.push({ letter, title, text, content: content(letter) }); };
   const cards = (items, className = '') => `<div class="cards ${className}">${items.join('')}</div>`;
 
-  add('Layout', 'The kural comes first. The names stay at the top, the band at the bottom, and the kural with its explanation stands exactly in the middle between them. These are live pages.', letter => `
+  add('Layout', 'The kural comes first. The names stay at the top, the band at the bottom, and the kural with its explanation stands exactly in the middle between them. These are live pages, here in the colour set chosen above.', letter => `
     <div class="screens">${[[390, 844, 0.5, 'Mobile'], [820, 1180, 0.36, 'Tablet'], [1440, 900, 0.36, 'Desktop']].map(([w, h, most, name]) => [w, h, Math.min(most, main.clientWidth / w), name]).map(([w, h, k, name], i) => `<div><div class="screen" style="width:${w * k}px;height:${h * k}px">
       <iframe src="/wallpaper/72" title="${name}" width="${w}" height="${h}" style="transform:scale(${k})"></iframe></div><b>${letter}${i + 1}</b> ${name}</div>`).join('')}</div>
     <table><tr><th>Part</th><th>Rule</th></tr>
@@ -160,6 +160,15 @@ function sections() {
   return list;
 }
 
+// Gives everything the chosen colour set, but section B, which shows them all
+const tintIn = (tree) => tree.querySelectorAll('.wall, .controls').forEach(el => { if (el.dataset.tint !== tint) el.dataset.tint = tint; });
+function recolour() {
+  document.body.dataset.tint = tint;
+  main.querySelectorAll('.show[data-tint]').forEach(el => { el.dataset.tint = tint; });
+  main.querySelectorAll('wall-paint').forEach(el => tintIn(el.shadowRoot));
+  main.querySelectorAll('iframe').forEach(frame => tintIn(frame.contentDocument));
+}
+
 function draw() {
   document.body.dataset.tint = tint;
   const list = sections();
@@ -171,6 +180,11 @@ function draw() {
     tone.append(hex(colour));
     tone.style.color = 0.3 * r + 0.59 * g + 0.11 * b > 140 ? '#000' : '#fff';
   }
+  // The live pages draw themselves again when more of a kural comes, in the kural's own colours
+  main.querySelectorAll('iframe').forEach(frame => frame.addEventListener('load', () => {
+    tintIn(frame.contentDocument);
+    new MutationObserver(() => tintIn(frame.contentDocument)).observe(frame.contentDocument.body, { childList: true, subtree: true, attributeFilter: ['data-tint'] });
+  }));
   // The buttons of the live desktop page
   const [, , desktop] = main.querySelectorAll('iframe'), letter = list.find(({ title }) => title === 'Buttons').letter;
   desktop.addEventListener('load', async () => {
@@ -185,10 +199,8 @@ look.innerHTML = `<label>Colour set <select>${tints.map(id => `<option value="${
 look.addEventListener('change', ({ target }) => {
   if (target.type === 'checkbox') main.classList.toggle('pale', target.checked);
   else {
-    const top = scrollY;
     tint = target.value;
-    draw();
-    scrollTo(0, top);
+    recolour();
   }
 });
 await document.fonts.load('700 100px "Anek Tamil"', LINES[0]);
