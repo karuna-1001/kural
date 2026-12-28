@@ -819,7 +819,7 @@ const ownBorders = {
   kolam: ['kolam-row', 'kolam-net', 'kolam-eight', 'kolam-fine'], padi: ['kolam-loop', 'steps', 'braid'], lotus: ['temple-lotus', 'temple-lotus-2', 'lotus-curl', 'lotus-tiles'],
   vine: ['lotus-vine', 'leaves', 'garland'], agal: ['hanging'], elephants: ['elephant']
 };
-export const borders = [...new Set([...Object.values(ownBorders).flat(), 'lotus-band', 'paisley-vine', 'thoranam'])];
+export const borders = [...new Set([...Object.values(ownBorders).flat(), 'lotus-band', 'paisley-vine', 'thoranam', 'bull', 'bell'])]; // the last two are figures too
 // Two of a kind stand at the right, at the top and at the bottom. The drawings are of the top left corner, but the last
 export const corners = ['corner-kolam', 'corner-lotus', 'corner-temple', 'corner-paisley'];
 export const figuresOf = (art) => figures[art] || [];
@@ -967,7 +967,7 @@ const groundOf = (ground, width, height) => {
   const [start, end] = GROUND[ground], stops = ground === 'glow' ? `<stop class="${end}"/><stop class="ground-1" offset="1"/>` : `<stop class="ground-1" offset=".25"/><stop class="${end}" offset="1"/>`;
   return `<defs>${start}>${stops}</${start.slice(1, 15)}></defs><path fill="url(#ground)" d="M0 0H${n1(width)}V${n1(height)}H0Z"/>`;
 };
-const FINE = { elephant: 1, braid: 1, steps: 1.1, 'kolam-loop': 1.2, 'kolam-eight': 1.2, 'lotus-band': 1.2 }; // borders that are clear when small
+const FINE = { elephant: 1, braid: 1, steps: 1.1, 'kolam-loop': 1.2, 'kolam-eight': 1.2, 'lotus-band': 1.2, bull: 1.15, bell: 1.7 }; // borders that are clear when small
 const ROUND = /^(kolam|mandala|star|medallion|paisley)/; // these stand on nothing
 
 // The art of a scene as the content of an <svg> of width by height, the same on the website and in the server's
@@ -1067,7 +1067,12 @@ export const kuralOn = (year, month, date) => (Math.floor(Date.UTC(year, month, 
 export const tints = ['sandal', 'turmeric', 'leaf', 'indigo', 'dusk', 'palm', 'kumkum', 'night'];
 
 // A number that looks like chance, the same for the same seed and use
-const scatter = (seed, use) => { const n = Math.imul(seed + 1 + use * 7919, 2654435761); return (n ^ n >>> 15) >>> 4; };
+const scatter = (seed, use) => {
+  let n = Math.imul(seed + 1, 0x9e3779b1) ^ Math.imul(use + 1, 0x85ebca6b);
+  n = Math.imul(n ^ n >>> 16, 0x7feb352d);
+  n = Math.imul(n ^ n >>> 15, 0x846ca68b);
+  return (n ^ n >>> 16) >>> 0;
+};
 // Two in three are scenes where an art has both
 const placeOf = (art, seed) => { const own = placesOf(art); return own.length < 2 ? own[0] : own[Math.min(1, scatter(seed, 3) % 3)]; };
 // Of ten scenes, five have a border, two corners, two a divider and one only its figure. An art with borders of its
@@ -1075,7 +1080,7 @@ const placeOf = (art, seed) => { const own = placesOf(art); return own.length < 
 const trimOf = (art, seed) => {
   const kind = scatter(seed, 4) % 10, among = (list) => list[scatter(seed, 5) % list.length];
   if (ownBorders[art]) return among(ownBorders[art]);
-  if (kind < 5) return drawnHere.includes(art) ? among(corners) : among(borders);
+  if (kind < 5) return drawnHere.includes(art) ? among(corners) : among(borders.filter(name => !figuresOf(art).includes(name)));
   return kind < 7 ? among(corners) : kind < 9 ? 'divider' : '';
 };
 

@@ -90,11 +90,13 @@ customElements.define('wall-paint', class extends HTMLElement {
 });
 const paint = (art, place, alt, more = '') => `<wall-paint class="paint" data-art="${art}" data-place="${place}"${alt ? ' data-alt' : ''} ${more}></wall-paint>`;
 
-function drawingCard([file, tamil, english], id) {
+function drawingCard([file, tamil, english], id, repeats = borders.includes(file)) {
   const [, , w, h] = pictures[file].match(/viewBox="([^"]+)"/)[1].split(' ');
-  const repeats = borders.includes(file);
   const uses = wallpapers.filter(({ id: art }) => picturesOf(art).includes(file)).map(({ id: art }) => both('backgrounds', art));
-  if (borders.includes(file) || corners.includes(file) || file === 'divider') uses.splice(0, 9, uses.length ? `always in ${uses.join(', ')}; by chance in others` : 'any, by chance');
+  if (repeats || corners.includes(file) || file === 'divider') {
+    const own = wallpapers.filter(({ id: art }) => bordersOf(art)?.includes(file)).map(({ id: art }) => both('backgrounds', art));
+    uses.splice(0, uses.length, own.length ? `often in ${own.join(', ')}; by chance in others` : 'any, by chance');
+  }
   const inside = pictures[file].replace(/^[^>]*>|<\/svg>\s*$/g, ''), [x, y] = pictures[file].match(/viewBox="([^"]+)"/)[1].split(' ');
   const count = repeats ? Math.max(2, Math.round(6 * h / w)) : 1; // a border as the chain it is
   return card(id, `<div class="show"><svg class="drawing${repeats ? ' border' : ''}" viewBox="0 0 ${w * count} ${h}">${Array.from({ length: count }, (_, i) => `<g transform="translate(${i * w - x} ${-y})">${inside}</g>`).join('')}</svg></div>`, `${tamil}<br>${english}`,
@@ -126,7 +128,9 @@ function sections() {
       <tr><td>QR code</td><td>72 px on mobile, 92 px on tablet, 100 px on desktop. Bottom left for one kural, top right for ten</td></tr></table>`);
   add('Colour sets', 'Each wallpaper has one set of nine colours. The new drawings have no colours of their own.', letter => cards(tints.map((id, i) =>
     card(letter + (i + 1), `<div class="tones" data-tint="${id}">${Object.entries(roles).map(([role, name]) => `<span data-role="${role}" style="background:var(--${role})">${name}<br></span>`).join('')}</div>`, both('tints', id)))));
-  for (const [title, text, ...items] of drawings) add(title, text, letter => cards(items.map((item, i) => drawingCard(item, letter + (i + 1)))));
+  // A figure that is also a border is shown in both places
+  const isFigure = ([file]) => wallpapers.some(({ id }) => figuresOf(id).includes(file)), shared = drawings.flatMap(([, , ...items]) => items).filter(item => isFigure(item) && borders.includes(item[0]));
+  for (const [title, text, ...items] of drawings) add(title, text, letter => cards([...items, ...(title === 'Borders' ? shared : [])].map((item, i) => drawingCard(item, letter + (i + 1), title === 'Borders'))));
   const open = wallpapers.filter(({ id }) => placesOf(id).includes('open') && id !== 'letters');
   add('Open backgrounds', 'The words stand over the whole ground. a and b are the two arrangements.', letter => cards(open.flatMap(({ id }, i) => [false, true].map(alt =>
     card(`${letter}${i + 1}${alt ? 'b' : 'a'}`, paint(id, 'open', alt), both('backgrounds', id)))), 'wide'));
