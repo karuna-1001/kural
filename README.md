@@ -148,8 +148,8 @@ The wallpaper art is drawn in `web/wallpapers.js`; its colour sets and places ar
 the art stands on a dark band that holds the QR code; or a panel, with the art in a block of its own at the right, or on top
 of a tall screen. `placedArt` in `web/wallpapers.js` lays out the last two for the website and the server alike. Ten kurals on
 a page are always open, and on e-ink there are no panels. Some drawings (Pongal, bull, kalasam, music, feast, dancer, temple car,
-elephants, palm leaves) are files in `web/art`, traced from pictures free to use with `scripts/trace-art.js`; a page
-loads only the one it shows. Each kural's number picks its mix of art, colours and arrangement, so a
+elephants, palm leaves) are files in `web/art`, traced from pictures free to use with `scripts/trace-art.js`,
+which gives them one thin line and leaves their colours to the wallpaper; a page loads only the one it shows. Each kural's number picks its mix of art, colours and arrangement, so a
 kural looks the same to everyone. The pulli kolam is worked out from that number too, so each kural has its own. The buttons on the wallpaper are in a bar over it: the kural before and after
 at the left, and at the right a random kural, sharing, filling the window and the settings. Where it fills the window, two
 more use the whole screen and hide the bar. At the top of the settings four named buttons show the whole chapter, the

@@ -35,6 +35,7 @@ describe('website', () => {
       const res = await request.get(`/art/${name}.svg`);
       expect([name, res.status, res.type]).toEqual([name, 200, 'image/svg+xml']);
       expect(res.body.length).toBeLessThan(60000);
+      expect(res.body.toString()).not.toMatch(/#[0-9a-f]{3}|fill=|stroke=/i); // its colours are the wallpaper's
     }
     expect(fs.readdirSync(path.join(__dirname, '../web/art')).sort()).toEqual(names.map(name => `${name}.svg`).sort());
   });

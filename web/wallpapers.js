@@ -1007,7 +1007,7 @@ export function placedArt({ art, place, alt }, number, { width, height, floor, l
     const [, , w, h] = pieces[name].view, scale = Math.max(high / h, width / (w - from));
     return put(name, h * scale, -from * scale, floor - high + h * scale, 0);
   };
-  const disc = (size, x, bottom) => `<circle class="orb" cx="${n1(x)}" cy="${n1(bottom - size / 2)}" r="${n1(size / 2)}"/>`;
+  const disc = (size, x, bottom, kind = 'orb') => `<circle class="${kind}" cx="${n1(x)}" cy="${n1(bottom - size / 2)}" r="${n1(size / 2)}"/>`;
   const highIn = (name, room, wide) => Math.min(room, wide * pieces[name].view[3] / pieces[name].view[2]);
 
   if (place === 'scene') {
@@ -1045,13 +1045,13 @@ export function placedArt({ art, place, alt }, number, { width, height, floor, l
         return put('blooms', high, alt ? width - high * 0.32 : width - high * 0.5, floor + high * 0.16);
       },
       flora: () => { const high = hero('bouquet', 1.1, most * 1.15); return put('bouquet', high, width + high * (alt ? 0.2 : 0.06), floor + high * 0.12, 1); },
-      pongal: () => { const high = hero('craft stand', 0.97, wide ? most : width * 0.8), at = wide ? x : width / 2; return disc(high * 0.74, at, floor - high * 0.12) + put('craft stand', high, at, floor); },
-      bull: () => { const high = hero('craft stand', 0.94, wide ? most : width * 0.8), at = wide ? x : width / 2; return disc(high * 0.8, at - high * 0.2, floor - high * 0.14) + put('craft stand', high, at, floor); },
+      pongal: () => { const high = hero('craft stand', 0.97, wide ? most : width * 0.8), at = wide ? x : width / 2; return disc(high * 0.74, at, floor - high * 0.12, 'glow') + put('craft stand', high, at, floor); },
+      bull: () => { const high = hero('craft stand', 0.94, wide ? most : width * 0.8), at = wide ? x : width / 2; return disc(high * 0.8, at - high * 0.2, floor - high * 0.14, 'glow') + put('craft stand', high, at, floor); },
       kalasam: () => put('craft stand', hero('craft stand', 0.96), wide ? x : width / 2, floor),
       music: () => put('craft stand', hero('craft stand', 0.92, wide ? most : width * 0.72), wide ? x : width / 2, floor - low * 0.04),
       feast: () => put('craft stand', hero('craft stand', 0.9, wide ? most * 1.1 : width * 0.84), wide ? x : width / 2, floor - low * 0.06),
-      dancer: () => { const high = hero('craft stand', 0.97), at = wide ? x : width / 2; return disc(high * 0.8, at, floor - high * 0.1) + put('craft stand', high, at, floor - low * 0.02); },
-      car: () => { const high = hero('craft stand', 0.97), at = wide ? x : width / 2; return disc(high * 0.8, at, floor - high * 0.12) + put('craft stand', high, at, floor); },
+      dancer: () => { const high = hero('craft stand', 0.97), at = wide ? x : width / 2; return disc(high * 0.8, at, floor - high * 0.1, 'glow') + put('craft stand', high, at, floor - low * 0.02); },
+      car: () => { const high = hero('craft stand', 0.97), at = wide ? x : width / 2; return disc(high * 0.8, at, floor - high * 0.12, 'glow') + put('craft stand', high, at, floor); },
       olai: () => put('olai stand one', hero('olai stand one', 0.92, wide ? most : width * 0.72), wide ? x : width / 2, floor - low * 0.05),
       elephants: () => along('strip', Math.min(low * 0.95, floor * 0.26), 40),
       valluvar() {
@@ -1109,12 +1109,12 @@ export function placedArt({ art, place, alt }, number, { width, height, floor, l
     olai: () => centred('olai stand one', 0.9, 0.86),
     tiles: () => rows(alt ? 'strip two' : 'strip one', box.side ? w / 3 : h / 2),
     mat: () => rows(alt ? 'strip two' : 'strip one', box.side ? w * 0.42 : h / 2),
-    pongal: () => { const high = fit('craft stand', box.side ? 1.3 : 0.9, 0.86); return disc(Math.min(w * 0.84, high * 0.9), x, end - high * 0.24) + put('craft stand', high, x, end); },
-    bull: () => { const high = fit('craft stand', 0.94, 0.84); return disc(Math.min(w * 0.7, high), x - w * 0.06, end - (box.side ? h * 0.2 + high * 0.2 : high * 0.1)) + put('craft stand', high, x, box.side ? end - h * 0.2 : end); },
+    pongal: () => { const high = fit('craft stand', box.side ? 1.3 : 0.9, 0.86); return disc(Math.min(w * 0.84, high * 0.9), x, end - high * 0.24, 'glow') + put('craft stand', high, x, end); },
+    bull: () => { const high = fit('craft stand', 0.94, 0.84); return disc(Math.min(w * 0.7, high), x - w * 0.06, end - (box.side ? h * 0.2 + high * 0.2 : high * 0.1), 'glow') + put('craft stand', high, x, box.side ? end - h * 0.2 : end); },
     kalasam: () => put('craft stand', fit('craft stand', 0.8, 0.62), x, end - h * 0.04) + put('craft hidden', w * (box.side ? 0.47 : 0.24), x, top + w * (box.side ? 0.47 : 0.24)),
     music: () => centred('craft stand', 0.94, 0.88),
     feast: () => centred('craft stand', 0.96, 0.92),
-    dancer: () => { const high = fit('craft stand', 0.86, 0.84); return disc(Math.min(w * 0.84, high * 0.8), x, middle + high * 0.3) + put('craft stand', high, x, middle + high / 2); },
+    dancer: () => { const high = fit('craft stand', 0.86, 0.84); return disc(Math.min(w * 0.84, high * 0.8), x, middle + high * 0.3, 'glow') + put('craft stand', high, x, middle + high / 2); },
     car: () => centred('craft stand', 0.86, 0.88),
     elephants: () => centred('craft hidden', 0.92, 0.8),
     lattice: () => { const high = w * 2.02; return put(alt ? 'craft hidden circles' : 'craft hidden', Math.max(high, h * 1.02), x, top + Math.max(high, h * 1.02)); },
