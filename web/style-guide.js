@@ -208,8 +208,8 @@ look.addEventListener('change', ({ target }) => {
 });
 await document.fonts.load('700 100px "Anek Tamil"', LINES[0]);
 draw();
-// Marks the section on the screen in the panel, and keeps its tab in view
-const nav = document.querySelector('nav'), panel = document.querySelector('.panel');
+// Marks the section on the screen in the panel, and names it beside the menu button
+const nav = document.querySelector('nav'), panel = document.querySelector('.panel'), menu = document.querySelector('.menu');
 function mark() {
   const ended = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
   const now = [...main.querySelectorAll('h2')].findLast(h => ended || h.getBoundingClientRect().top < innerHeight / 3);
@@ -218,9 +218,19 @@ function mark() {
   last?.removeAttribute('aria-current');
   link?.setAttribute('aria-current', 'true');
   if (!link) return;
-  nav.scrollTo({ left: link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2 });
+  menu.querySelector('span').textContent = link.textContent;
   panel.scrollTo({ top: link.offsetTop - panel.clientHeight / 2 });
 }
 addEventListener('scroll', mark, { passive: true });
+// On small screens the panel is a menu. A section, a tap beside it and Escape close it
+const open = (on) => menu.setAttribute('aria-expanded', on);
+menu.addEventListener('click', () => open(menu.getAttribute('aria-expanded') === 'false'));
+nav.addEventListener('click', ({ target }) => { if (target.closest('a')) open(false); });
+document.addEventListener('click', ({ target }) => { if (!target.closest('.bar')) open(false); });
+document.addEventListener('keydown', ({ key }) => {
+  if (key !== 'Escape' || menu.getAttribute('aria-expanded') === 'false') return;
+  open(false);
+  menu.focus();
+});
 if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 mark();
