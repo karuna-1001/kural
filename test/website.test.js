@@ -49,6 +49,16 @@ describe('website', () => {
     expect(new Function(`${list}\n${files}\nreturn files;`)().map(name => `${name}.svg`).sort()).toEqual(shown);
   });
 
+  test('every text of the style guide has its Tamil', async () => {
+    const [source, page] = await Promise.all(['.js', '.html'].map(async end => (await request.get(`/style-guide${end}`)).text));
+    const tamil = require('../web/messages/guide-ta.json'), lists = source.slice(source.indexOf('const drawings ='), source.indexOf('// The language is'));
+    const { drawings, unused, dropped, roles } = new Function(`${lists}; return { drawings, unused, dropped, roles };`)();
+    const texts = [...drawings.flatMap(([title, text]) => [title, text]), ...unused.filter(Boolean).flat(), ...dropped.flat(), ...Object.values(roles),
+      ...[...source.matchAll(/(?:say|add)\('([^']+)'/g)].map(m => m[1]), ...[...source.matchAll(/add\('[^']+', '([^']+)'/g)].map(m => m[1]), ...[...page.matchAll(/data-say>([^<]+)</g)].map(m => m[1])];
+    expect(texts.length).toBeGreaterThan(100);
+    expect(texts.filter(text => !/[\u0b80-\u0bff]/.test(tamil[text]))).toEqual([]);
+  });
+
   test('unknown addresses still get a JSON 404', async () => {
     const res = await request.get('/api/nothing');
     expect(res.status).toBe(404);
