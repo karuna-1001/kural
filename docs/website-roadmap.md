@@ -46,3 +46,15 @@ Ideas agreed for the website's interface. The rest of the roadmap is in [TODO.md
 ## 5. Songs and music
 
 - [ ] Songs for a kural or an adhikaram, with singer, source and licence
+
+## 6. Protecting the work
+
+Code that runs in a browser can always be read, so this is about making copying not allowed, less useful and easy to notice, not impossible.
+
+- [ ] Decide whether the GitHub repository stays public
+- [ ] Decide on a licence for the code and the drawings. The README and `package.json` say ISC, which lets anyone copy, change and sell them. A new licence covers only what comes after it
+- [ ] Keep the licences of others as they are: the kurals are in the public domain, and the texts and typefaces have their own terms
+- [ ] A copyright line in the footer and in the files
+- [ ] Make the published files small (minified). It makes them harder to read, but it is not protection
+- [ ] Keep new, valuable things on the server where that makes sense, such as recordings and well-known phrases, knowing that this costs some offline use
+- [ ] Own domain name, and perhaps a trademark for the name and logo
