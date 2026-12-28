@@ -41,8 +41,8 @@
 [data-tint="indigo"] { --wall: #d5dde6; --first: #163c80; --second: #3560aa; --field: #234a8a; --line-art: #6d86b0; --bloom: #4f74b8; --green: #3f7a80; --sun: #edb93a; --wash: #aec2dd; }
 [data-tint="dusk"] { --wall: #ead7d8; --first: #5c1a4a; --second: #8b386e; --field: #6d2c58; --line-art: #a9789a; --bloom: #b84a7f; --green: #5f7e80; --sun: #ec8a5a; --wash: #e0a7b2; --foliage: #a9789a; }
 [data-tint="palm"] { --wall: #e2d3b4; --first: #3d2a17; --second: #6b4b29; --field: #573d23; --line-art: #927650; --bloom: #a8543a; --green: #717b4a; --sun: #c98a3c; --wash: #cbb07e; }
-[data-tint="kumkum"] { --wall: #9d1a24; --first: #ffcf73; --second: #ffecc4; --field: #ffd98a; --line-art: #e3ac55; --bloom: #e8a94e; --green: #b9863f; --sun: #f0b64a; --wash: #c43a3a; --shade: #000; --figure: #4d0a10; --mist: #e3ac55; --glow: 24%; }
-[data-tint="night"] { --wall: #18253f; --first: #f3d489; --second: #f8ebc8; --field: #dcc894; --line-art: #8595bd; --bloom: #d98ba4; --green: #3f7a78; --sun: #f1d79a; --wash: #33466f; --shade: #000; --figure: #101a30; --mist: #8595bd; --glow: 24%; }
+[data-tint="kumkum"] { --wall: #9d1a24; --first: #ffcf73; --second: #ffecc4; --field: #ffd98a; --line-art: #e3ac55; --bloom: #e8a94e; --green: #b9863f; --sun: #f0b64a; --wash: #c43a3a; --shade: #000; --figure: #4d0a10; --mist: #e3ac55; --glow: 24%; --hair: #7a261c; }
+[data-tint="night"] { --wall: #18253f; --first: #f3d489; --second: #f8ebc8; --field: #dcc894; --line-art: #8595bd; --bloom: #d98ba4; --green: #3f7a78; --sun: #f1d79a; --wash: #33466f; --shade: #000; --figure: #101a30; --mist: #8595bd; --glow: 24%; --hair: #3a4670; }
 
 /* Typefaces to choose from; Anek Tamil is the usual one */
 [data-font="serif"] { --kural: "Noto Serif Tamil", serif; }
@@ -533,6 +533,11 @@
 .picture .p-leaf { fill: color-mix(in srgb, var(--foliage, var(--green)) 60%, var(--wall)); stroke: color-mix(in srgb, var(--foliage, var(--green)) 60%, var(--wall)); }
 .picture .p-gold { fill: var(--solid, color-mix(in srgb, var(--sun) 34%, var(--wall))); stroke: color-mix(in srgb, var(--sun) 34%, var(--wall)); }
 .picture .p-bloom { fill: color-mix(in srgb, var(--bloom) 46%, var(--wall)); stroke: color-mix(in srgb, var(--bloom) 46%, var(--wall)); }
+/* As with Valluvar, a person has dark lines and hair on a dark ground too */
+.person .p-ink { fill: var(--hair, var(--field)); }
+.person .p-skin { fill: color-mix(in srgb, #d9a066 74%, var(--wall)); stroke: color-mix(in srgb, #d9a066 74%, var(--wall)); }
+.person .p-bloom { fill: color-mix(in srgb, var(--bloom) 66%, var(--wall)); stroke: color-mix(in srgb, var(--bloom) 66%, var(--wall)); }
+.person .p-gold { fill: color-mix(in srgb, var(--sun) 72%, var(--wall)); stroke: color-mix(in srgb, var(--sun) 72%, var(--wall)); }
 .hidden { display: none; } /* only a scene or a panel has it */
 .craft .solid { fill: var(--field); stroke: none; }
 .craft .hairs { stroke-width: 1.4; fill: none; }
@@ -883,7 +888,8 @@
   .orb { stroke: #000; }
   .wall .cover, .halo { display: none; }
   .wall .strip { stroke: #000; }
-  .wall .picture path:not(.p-ink) { fill: var(--wall); stroke: none; }
+  .wall .picture path:not(.p-ink, #_) { fill: var(--wall); stroke: none; }
+  .person { --hair: #000; }
   .wall .picture .p-ink { stroke: var(--field); stroke-width: .5; }
   .glow { fill: none; stroke: var(--field); }
   .wall :is(.palm-leaf, .niche, .land-1, .land-3, .land-5, .tile-1) { fill: var(--wall); stroke: #000; stroke-width: 2; }

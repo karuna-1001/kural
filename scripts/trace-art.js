@@ -108,7 +108,7 @@ const paintOf = ([r, g, b], i) => {
   const hue = 60 * (g - b) / (most - least);
   return light1 < 105 ? 'earth' : hue < 24 ? 'bloom' : 'gold';
 };
-const PAINTS = ['ink', 'paper', 'earth', 'leaf', 'gold', 'bloom'];
+const PAINTS = ['ink', 'paper', 'earth', 'leaf', 'gold', 'bloom', 'skin'];
 const chosen = Object.fromEntries(paints.split(',').filter(Boolean).map(p => p.split('=')));
 const names = colours.map((c, i) => chosen[i] || paintOf(c, i));
 colours.forEach((c, i) => console.error(i, c.map(Math.round).join(' '), names[i]));

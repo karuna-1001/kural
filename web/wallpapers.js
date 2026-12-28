@@ -837,7 +837,7 @@ const picturesByArt = {
   elephants: ['elephant'], olai: ['leaves']
 };
 export const picturesOf = (art) => picturesByArt[art] || [];
-const inside = (name) => `<g class="picture">${(pictures[name] || '').replace(/^[^>]*>|<\/svg>\s*$/g, '')}</g>`;
+const inside = (name) => `<g class="picture${name === 'dancer' ? ' person' : ''}">${(pictures[name] || '').replace(/^[^>]*>|<\/svg>\s*$/g, '')}</g>`;
 const picture = (className, name) => svg(className, pictures[name]?.match(/viewBox="([^"]+)"/)[1] || '0 0 100 100', inside(name));
 
 const procession = () => strip('', `<defs><g id="elephant">${inside('elephant')}</g></defs><path class="sari" d="M0 0H${LONG}V8H0ZM0 122H${LONG}V130H0Z"/><path class="zari-line" d="M0 13H${LONG}M0 117H${LONG}"/>${
