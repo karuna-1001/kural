@@ -56,7 +56,7 @@ const parse = (text) => text
       .filter(s => !/::|:not|decade|long|tiny|partial|data-(grey|font|paal|flip)/.test(s))
       .map(selector => ({ selector, values, weight: (selector.match(/[.[]/g) || []).length }));
   });
-const wideRules = parse(css.replace(/^@container[^{]*\{[\s\S]*?^\}/gm, '').split('\n:is([data-grey')[0]);
+const wideRules = parse(css.replace(/^@container[^{]*\{[\s\S]*?^\}/gm, '').split('/* ---------- E-ink')[0]);
 const tallRules = [...wideRules, ...parse(css.match(/^@container \(max-aspect-ratio: 1\/1\) \{([\s\S]*?)^\}/m)[1])];
 const phoneRules = [...tallRules, ...parse(css.match(/^@container \(max-aspect-ratio: 3\/4\) \{([\s\S]*?)^\}/m)[1])];
 const rules = () => PHONE ? phoneRules : TALL ? tallRules : wideRules;
@@ -125,7 +125,6 @@ function placeArt(look, vars, foot, seed) {
   const pieces = [...html.matchAll(/<svg class="([^"]+)" viewBox="([^"]+)"[^>]*>([\s\S]*?)<\/svg>/g)].map(([, className, viewBox, content]) => {
     const style = styleOf(className.split(' '), look);
     if (style.display === 'none') return '';
-    if (className === 'cover' && look.grey) return `<defs>${(content.match(/<linearGradient[\s\S]*?<\/linearGradient>/g) || []).join('')}</defs>`;
     if (className === 'cover') return `<g class="cover" transform="scale(${WIDTH / 100} ${HEIGHT / 100})">${content}</g>`;
     const [minX, minY, w, h] = viewBox.split(' ').map(Number);
     let left, top, width, height;
@@ -246,8 +245,8 @@ const titleAt = (fill, rim, { left, top = HEIGHT * 0.03, column = WIDTH - 2 * MA
 /* ---------- The label, and the QR code with the small kural at the bottom ---------- */
 
 // align: where narrower lines stand, 0 at the left to 1 at the right
-function labelOf({ label, part }, column, vars, grey) {
-  const rim = grey && vars['--wall'], small = LABEL * 0.85;
+function labelOf({ label, part }, column, vars) {
+  const small = LABEL * 0.85;
   const rows = [...label.map(text => ({ text, size: LABEL })), ...(part ? [{ text: part, size: small }] : [])];
   const height = rows.reduce((sum, { size }) => sum + size * 1.5, 0);
   for (const row of rows) {
@@ -262,7 +261,7 @@ function labelOf({ label, part }, column, vars, grey) {
       return rows.map(({ text, size, width }, i) => {
         const baseline = top + 1.02 * size;
         top += (part && i === rows.length - 1 ? small : LABEL) * 1.5;
-        return textAt(text, x + align * (wide - width), baseline, size, vars['--field'], rim);
+        return textAt(text, x + align * (wide - width), baseline, size, vars['--field']);
       }).join('');
     }
   };
@@ -361,11 +360,8 @@ function explainedPoster(lines, labelIn, layout, vars, explanation, foot) {
     label.at(x, start);
 }
 
-// In greys the art has shades an e-ink screen shows well, as [data-grey="16"] in wallpaper.css
-const GREY = { '--wall': '#fff', '--first': '#000', '--second': '#444', '--field': '#000', '--line-art': '#777', '--bloom': '#666', '--green': '#666', '--green-edge': '#000',
-  '--sun': '#bbb', '--wash': '#ddd', '--mist': '#777', '--figure': '#000', '--skin': '#fff', '--cloth': '#fff', '--leaf': '#fff', '--shade': '#fff' };
-const DARK_GREY = { ...GREY, '--wall': '#000', '--first': '#fff', '--second': '#bbb', '--field': '#fff', '--line-art': '#999', '--bloom': '#bbb', '--wash': '#000', '--shade': '#000' };
-const canBeDark = ({ art, tint }) => ['kumkum', 'night'].includes(tint) && ['mandala', 'kumkum', 'sandal', 'kolam', 'letters'].includes(art);
+// In greys there are only words, black on white, as on e-ink in wallpaper.css
+const GREY = { '--wall': '#fff', '--first': '#000', '--second': '#555', '--field': '#000', '--line-art': '#555' };
 
 // explanation: { text, by }, under the label. title: at the top in the middle, in parts that can have a row each. lines: the large words, one or two lines. label: the small ones under them. part: smaller still, the paal and iyal.
 // link, small, note: the QR code's address, the small kural and what it is, see baseAt. partial: only some words are large.
@@ -374,9 +370,10 @@ function drawSvg({ title, lines, label, part, partial, link, small, note, explan
   const isLink = !width;
   if (isLink) ({ width, height } = LINK);
   setPage(width, height, isLink);
-  const look = { ...lookOf(seed, { art, tint, layout, place }), grey };
-  // Greys, and the pictures of a chapter and of the site, have only the open wallpaper
-  look.place = grey || !title || label.length || part ? 'plain' : placeIn(look, width, height);
+  const look = lookOf(seed, { art, tint, layout, place });
+  // The pictures of a chapter and of the site have only the open wallpaper
+  look.place = !title || label.length || part ? 'plain' : grey ? 'scene' : placeIn(look, width, height);
+  if (grey) Object.assign(look, { art: 'none', tint: tints[0], ground: 'flat', trim: '', band: false, alt: false, flip: false });
   const base = baseHeight({ link, small, note });
   if (base) look.flip = ['lotus', 'valluvar'].includes(look.art); // the art stands at the right, clear of the code
   look.explained = !!(explanation || partial); // the art is smaller then
@@ -384,7 +381,7 @@ function drawSvg({ title, lines, label, part, partial, link, small, note, explan
   const vars = {
     ...Object.fromEntries(rules().find(r => r.selector === `[data-tint="${look.tint}"]`).values),
     '--green-edge': rules().find(r => r.selector === '.wall' && r.values[0][0] === '--green-edge').values[0][1],
-    ...(grey && (canBeDark(look) ? DARK_GREY : GREY))
+    ...(grey && GREY)
   };
   const wall = vars['--wall'];
   if (look.place === 'scene') {
@@ -410,7 +407,7 @@ function drawSvg({ title, lines, label, part, partial, link, small, note, explan
   const usual = HEIGHT * (TALL && valluvar ? 0.7 : PHONE ? LONG ? 0.82 : 0.92 : explanation ? 0.92 : centred ? 0.8 : 0.6);
   const lowest = TALL && !valluvar && !label.length ? HEIGHT - (foot || HEIGHT * 0.05) : LONG || TALL && valluvar ? usual - foot : Math.min(usual, HEIGHT - foot);
   const column = TALL ? WIDTH - 2 * MARGIN : WIDTH * (centred ? 0.64 : valluvar ? 0.46 : 0.58);
-  const labelIn = (width) => labelOf({ label, part }, width, vars, grey);
+  const labelIn = (width) => labelOf({ label, part }, width, vars);
   const sign = labelIn(TALL || explanation && !centred ? column : WIDTH * 0.86), labelHeight = sign.height, across = sign.width;
   const lead = labelHeight && LABEL * 0.8; // over the explanation
   // The explanation shrinks with the kural until there is room for both
@@ -464,20 +461,20 @@ function drawSvg({ title, lines, label, part, partial, link, small, note, explan
   const labelTop = top + verseHeight + gap;
   const labelLeft = TALL ? start : explained && !centred ? side : centred ? (WIDTH - sign.width) / 2 : atEnd ? WIDTH - MARGIN - sign.width : MARGIN;
   const words = look.art === 'letters' ? poster(lines, labelIn, look.layout, vars, explanation, foot) : rows.map(({ text, x, y, i }) =>
-    textAt(text, start + x, top + y + baseline * size, size, vars[i ? '--second' : '--first'], grey && wall)).join('') +
+    textAt(text, start + x, top + y + baseline * size, size, vars[i ? '--second' : '--first'])).join('') +
     (explained ? explanationAt(explained, side, top + verseHeight + gap + labelHeight + lead, vars) : '') +
     sign.at(labelLeft, labelTop, TALL || (explained && !centred) ? 0 : centred ? 0.5 : atEnd ? 1 : 0);
 
   // The mandala hangs from the top there, so a patch of the ground keeps the title clear
   const patch = look.art === 'kumkum' && !look.alt ? `<radialGradient id="patch"><stop offset=".6" stop-color="${wall}"/><stop offset="1" stop-color="${wall}" stop-opacity="0"/></radialGradient>
     <ellipse cx="${WIDTH / 2}" cy="${HEIGHT * 0.03 + LABEL * (0.7 + (titleRows.length - 1) * 0.7)}" rx="${Math.max(170, 0.62 * Math.max(...titleRows.map(row => widthOfRow(row, LABEL))))}" ry="${36 * titleRows.length}" fill="url(#patch)"/>` : '';
-  const heading = title && patch + titleAt(vars['--field'], grey && wall);
+  const heading = title && patch + titleAt(vars['--field']);
   const shade = vars['--shade'] || vars['--line-art'];
-  const ground = look.art === 'kumkum' && !grey
+  const ground = look.art === 'kumkum'
     ? `<radialGradient id="ground" gradientUnits="userSpaceOnUse" cx="${WIDTH / 2}" cy="${HEIGHT / 2}" r="${Math.hypot(WIDTH, HEIGHT) / 2}"><stop stop-color="${blend(wall, 92, '#fff')}"/><stop offset=".95" stop-color="${blend(wall, 80, shade)}"/></radialGradient>
        <rect width="100%" height="100%" fill="url(#ground)"/>`
     : `<rect width="100%" height="100%" fill="${wall}"/>`;
-  const scene = valluvar ? placeValluvar(look, vars, top + verseHeight + (TALL ? gap + labelHeight + below : 0), foot) : placeArt(look, vars, foot, seed);
+  const scene = grey ? '' : valluvar ? placeValluvar(look, vars, top + verseHeight + (TALL ? gap + labelHeight + below : 0), foot) : placeArt(look, vars, foot, seed);
   const marks = baseAt({ link, small, note }, HEIGHT - raised, vars, look, grey);
   return document(`<style>${paintRules(vars)}</style>${ground}
     <g class="wall" data-bg="${look.art}"${look.alt ? ' data-alt=""' : ''}>${scene}</g>${title ? heading : ''}${words}${marks}`, width, height);

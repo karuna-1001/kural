@@ -4,7 +4,8 @@ import { allPictures, borders, bordersOf, corners, figuresOf, flowerDot, grounds
 import { qrPicture } from './qr.js';
 
 // The files of web/art: [category, what it is about, [file, name in Tamil, name in English]...]
-// People name these by their number, such as E3, so a number must keep its drawing: add new ones at the end of a group, and new groups at the end
+// People name these by their number, such as E3, so a number must keep its drawing: add new ones at the end of a group, and new groups at the end.
+// null is one that was taken out
 const drawings = [
   ['Valluvar and people', 'Large and pale, behind the kural.', ['valluvar', 'வள்ளுவர்', 'Valluvar writing'], ['medallion', 'வள்ளுவர் பதக்கம்', 'Valluvar medallion'], ['statue', 'வள்ளுவர் சிலை', 'Valluvar statue'],
     ['dancer', 'பரதம்', 'Bharatanatyam dancer'], ['karagam', 'கரகாட்டம்', 'Karagam dancer'], ['horse', 'பொய்க்கால் குதிரை', 'Dummy horse dance'], ['silambam', 'சிலம்பம்', 'Silambam'], ['doll', 'கொலு பொம்மை', 'Kolu doll'],
@@ -25,7 +26,7 @@ const drawings = [
     ['lotus-curl', 'தாமரைச் சுருள்', 'Lotus and curls'], ['lotus-band', 'தாமரைப் பட்டை', 'Lotus and diamonds'], ['lotus-tiles', 'தாமரைச் சேலைக்கரை', 'Lotus sari border'], ['paisley-vine', 'மாங்காய்க் கொடி', 'Paisley vine'],
     ['leaves', 'இலைக் கொடி', 'Leaves and buds'], ['garland', 'பூமாலை', 'Garland'], ['thoranam', 'மாவிலைத் தோரணம்', 'Mango-leaf thoranam'], ['hanging', 'தொங்கு விளக்கு', 'Hanging lamps'], ['elephant', 'யானை வரிசை', 'Elephants'],
     ['peacock-row', 'மயில் வரிசை', 'Peacock border'], ['peacock-vine', 'மயிலும் கொடியும்', 'Peacock and vine border'], ['temple-band', 'கோபுரப் பட்டை', 'Temple band'], ['music-row', 'மேள வரிசை', 'Music border'],
-    ['twig', 'பூங்கொடி', 'Flower twig, joined to its mirror image'], ['kolam-buds', 'மொட்டுக் கோலம்', 'Kolam with buds'], ['lotus-creeper', 'தாமரைப் படர்கொடி', 'Lotus creeper']],
+    null, ['kolam-buds', 'மொட்டுக் கோலம்', 'Kolam with buds'], ['lotus-creeper', 'தாமரைப் படர்கொடி', 'Lotus creeper']],
   ['Corners and divider', 'Corners stand at the right, at the top and the bottom. The divider stands over the kural.', ['corner-kolam', 'கோல மூலை', 'Kolam knot corner'], ['corner-lotus', 'தாமரை மூலை', 'Lotus corner'],
     ['corner-temple', 'கோபுர மூலை', 'Temple steps corner'], ['corner-paisley', 'மாங்காய் மூலை', 'Paisley and kolam corner'], ['divider', 'தாமரைப் பிரிகோடு', 'Lotus divider']]
 ];
@@ -34,7 +35,8 @@ const drawings = [
 const unused = [null, null, null, null, null, null, ['Tamil in outline', 'Words behind words are hard to read'],
   null, ['Scroll', 'Its Tamil letters are not real words'],
   ['Star kolam, six points', 'Looks like an atom symbol'],
-  null, null, null, null, null, ['Small knot corner', 'The same subject is already in'],
+  null, null, ['Flower twig', 'Does not repeat evenly, and joined to its mirror image it did not look good'],
+  null, null, ['Small knot corner', 'The same subject is already in'],
   ['Simple paisley', 'The same subject is already in'],
   ['Ganesha', 'A god; your choice'],
   ['Temple arch with feathers', 'You left it out'],
@@ -53,7 +55,7 @@ const dropped = [
 ];
 
 const [ta, en] = await Promise.all(['ta', 'en'].map(async lang => (await fetch(`/messages/${lang}.json`)).json()));
-const files = drawings.flatMap(([, , ...items]) => items.map(([file]) => file));
+const files = drawings.flatMap(([, , ...items]) => items.filter(Boolean).map(([file]) => file));
 await Promise.all(files.map(async (name) => { pictures[name] = await (await fetch(`/art/${name}.svg`)).text(); }));
 
 const main = document.querySelector('main'), look = document.querySelector('.look');
@@ -115,8 +117,8 @@ function sections() {
   add('Colour sets', 'Each wallpaper has one set of nine colours. The new drawings have no colours of their own.', letter => cards(tints.map((id, i) =>
     card(letter + (i + 1), `<div class="tones" data-tint="${id}">${Object.entries(roles).map(([role, name]) => `<span data-role="${role}" style="background:var(--${role})">${name}<br></span>`).join('')}</div>`, both('tints', id)))));
   // A figure that is also a border is shown in both places
-  const isFigure = ([file]) => wallpapers.some(({ id }) => figuresOf(id).includes(file)), shared = drawings.flatMap(([, , ...items]) => items).filter(item => isFigure(item) && borders.includes(item[0]));
-  for (const [title, text, ...items] of drawings) add(title, text, letter => cards((title === 'Borders' ? [...items.slice(0, 19), ...shared, ...items.slice(19)] : items).map((item, i) => drawingCard(item, letter + (i + 1), title === 'Borders'))));
+  const isFigure = ([file]) => wallpapers.some(({ id }) => figuresOf(id).includes(file)), shared = drawings.flatMap(([, , ...items]) => items).filter(item => item && isFigure(item) && borders.includes(item[0]));
+  for (const [title, text, ...items] of drawings) add(title, text, letter => cards((title === 'Borders' ? [...items.slice(0, 19), ...shared, ...items.slice(19)] : items).map((item, i) => item && drawingCard(item, letter + (i + 1), title === 'Borders')).filter(Boolean)));
   const open = wallpapers.filter(({ id }) => placesOf(id).includes('open') && id !== 'letters');
   add('Open backgrounds', 'The words stand over the whole ground. a and b are the two arrangements.', letter => cards(open.flatMap(({ id }, i) => [false, true].map(alt =>
     card(`${letter}${i + 1}${alt ? 'b' : 'a'}`, paint(id, 'open', alt), both('backgrounds', id)))), 'wide'));
@@ -141,8 +143,8 @@ function sections() {
     ...['soft', 'solid', 'glow'].map(id => [`<div class="show" data-shadow="${id}" data-tint="${tint}"><p class="face" style="text-shadow:var(--cast)">${LINES[1]}</p></div>`, `Shadow: ${en.shadows[id]}`, 'The reader can choose it; none is usual'])
   ].map(([show, name, note], i) => card(letter + (i + 1), show, name, [note]))));
   add('Buttons', 'In a bar over the wallpaper, in its own colours. The bar can be hidden.', () => '<div class="cards buttons"></div>');
-  add('E-ink', 'Kindle and other e-ink screens have 2, 4 or 16 greys.', () => `<ul><li>Always the open arrangement, as pale art would be lost</li><li>White ground, black words, and drawings in solid grey or black lines</li>
-    <li>A white rim keeps the letters clear of the art</li><li>No shadows, washes or gradients</li></ul>`);
+  add('E-ink', 'For Kindle and other e-ink screens, in 4 shades (2-bit) or 16 shades (4-bit).', () => `<ul><li>Only words: no figures, patterns, borders or lettering art, as they make the words hard to read</li><li>White ground, black words, and the second line of the kural in dark grey</li>
+    <li>The kural and its explanation are in the middle, as in a scene</li><li>The typeface can still be chosen</li></ul>`);
   const faces = Object.keys(en.fonts).length - 1, shades = Object.keys(en.shadows).length;
   const trimsOf = (id) => bordersOf(id) ? bordersOf(id).length : (picturesOf(id).length ? borders.length : 0) + corners.length + 2; // or the divider, or nothing
   const looks = open.length * 2 + scenes.reduce((sum, { id }) => sum + (picturesOf(id).length ? 2 * Math.max(1, figuresOf(id).length) : 2) * grounds.length * trimsOf(id), 0);

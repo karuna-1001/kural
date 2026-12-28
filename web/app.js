@@ -352,9 +352,9 @@ const extras = [
   { id: 'drewlazarus', lang: 'en' }
 ];
 
-// Grey levels for e-ink screens. "colour" is for ordinary ones
-const greys = ['2', '4', '16'];
-const chosenGrey = () => greys.find(g => g === localStorage.getItem('grey')) || 'colour';
+// Grey levels for e-ink screens, of 2 and 4 bits. "colour" is for ordinary ones. Those who once chose 2 levels have 4
+const greys = ['4', '16'];
+const chosenGrey = () => greys.find(g => g === localStorage.getItem('grey')?.replace(/^2$/, '4')) || 'colour';
 
 // The typefaces are named in wallpaper.css, and loaded only when one is on screen
 const fonts = ['anek', 'serif', 'catamaran', 'baloo', 'arima', 'kavivanar', 'tiro', 'coiny', 'hind', 'karla', 'azhagu', 'thendral', 'katagami', 'thimir', 'turtle'];
@@ -456,7 +456,7 @@ function fitWall(wall) {
   if (wall.classList.contains('placed')) {
     wall.classList.remove('placed', 'side');
     wall.querySelector('.title').style.maxWidth = '';
-    wall.querySelector('.scene').innerHTML = wallpapers.find(w => w.id === look.art).draw(+number, look.alt);
+    wall.querySelector('.scene').innerHTML = artOf(look.art, +number, look.alt);
   }
   wall.classList.toggle('detailed', wall.dataset.detailed !== undefined);
   const art = wall.querySelector('.art'), ten = wall.querySelector('.couplets');
@@ -680,13 +680,13 @@ function settingsHtml(subject) {
     </div>
     ${ten ? '' : `<fieldset class="words">${wordsHtml(subject)}</fieldset>`}
     ${ten ? '' : `<div class="with-api">${pickerHtml('lead', t.lead, t.leads, leads, chosenLead())}</div>`}
-    ${pickerHtml('background', t.background, t.backgrounds, ['random', ...wallpapers.map(w => w.id)], chosenArt() || 'random')}
+    ${pickerHtml('background', t.background, t.backgrounds, ['random', ...wallpapers.map(w => w.id)], chosenArt() || 'random', 'paints')}
     ${ten ? '' : pickerHtml('place', t.place, t.places, ['random', ...places], chosenPlace() || 'random', 'places')}
     ${pickerHtml('layout', t.layout, t.layouts, ['random', ...layouts], chosenLayout() || 'random', 'layouts')}
-    ${pickerHtml('tint', t.colours, t.tints, ['random', ...tints], chosenTint() || 'random')}
+    ${pickerHtml('tint', t.colours, t.tints, ['random', ...tints], chosenTint() || 'random', 'paints')}
     ${pickerHtml('font', t.font, t.fonts, ['random', ...fonts], chosenFont())}
     ${pickerHtml('shadow', t.shadow, t.shadows, shadows, chosenShadow(), 'shadows')}
-    ${pickerHtml('grey', t.eink, { colour: t.colour, 2: '2', 4: '4', 16: '16' }, ['colour', ...greys], chosenGrey())}
+    ${pickerHtml('grey', t.eink, { colour: t.colour, 4: '4 (2-bit)', 16: '16 (4-bit)' }, ['colour', ...greys], chosenGrey())}
     ${ten ? '' : `<fieldset class="with-api meanings"><legend>${t.explanation}</legend>${extras.map(({ id }) => tick('extras', id, t.extras[id], chosen.includes(id))).join('')}</fieldset>`}
     <fieldset class="switch">${tick('form', 'traditional', t.traditional, form === 'traditional')}${ten ? '' : tick('small', 'on', t.small, chosenSmall())}</fieldset></form></details>`;
 }
@@ -696,9 +696,11 @@ function settingsHtml(subject) {
 // Between the names is a small flower, as at a dot of a kolam. draw.js has the same one
 const dot = `<svg class="dot" viewBox="0 0 12 12" aria-hidden="true">${flowerDot}</svg>`;
 const names = (...parts) => parts.map(esc).join(dot);
+const artOf = (art, number, alt) => wallpapers.find(w => w.id === art)?.draw(number, alt) || '';
 function wallHtml(subject, { art, tint, flip, alt, layout, place, turn, trim, ground, band, font }) {
-  // In a few greys the second arrangement leaves no clear place for ten kurals, nor these for one
-  if (chosenGrey() !== 'colour' && (!subject.kural || ['mandala', 'lotus', 'pond'].includes(art))) alt = false;
+  // On e-ink there are only words, as art behind them makes them hard to read
+  const eink = chosenGrey() !== 'colour';
+  if (eink) [art, ground, trim, alt, band] = ['none', 'flat', '', false, false];
   const { kurals, kural = kurals[0] } = subject;
   const { chapter, section, division } = kural;
   const chosen = subject.kural && chosenWords(subject);
@@ -706,9 +708,9 @@ function wallHtml(subject, { art, tint, flip, alt, layout, place, turn, trim, gr
   const small = smallHtml(subject, chosen, lead);
   if (small || chosenQr()) flip = ['lotus', 'valluvar'].includes(art); // the art stands at the right, clear of the code
   const base = small || chosenQr() ? `<div class="base">${qrHtml(subject)}${small ? `<div class="whole">${small}</div>` : ''}</div>` : '';
-  // On e-ink, for ten kurals and for a lettering poster there is only the open wallpaper
-  if (chosenGrey() !== 'colour') place = 'plain';
-  else if (!subject.kural) place = 'open';
+  // For ten kurals and for a lettering poster there is only the open wallpaper
+  if (!subject.kural) place = 'open';
+  else if (eink) place = 'scene';
   let className = 'wall', content, title;
   if (subject.kural) {
     const added = chosen ? '' : extrasHtml(kural);
@@ -727,7 +729,7 @@ function wallHtml(subject, { art, tint, flip, alt, layout, place, turn, trim, gr
       <ol class="couplets" lang="ta">${kurals.map(k => `<li><b>${k.number}</b><p>${verse(linesOf(k))}</p></li>`).join('')}</ol>`;
   }
   return `<div class="${className}" lang="${lead}" data-bg="${art}" data-tint="${tint}" data-place="${place}" data-ground="${ground}" data-turn="${turn}" data-trim="${trim}"${band ? ' data-band' : ''} data-number="${subject.kural ? kural.number : TOTAL + chapter.number}"${className.includes('detailed') ? ' data-detailed' : ''}${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${font}" data-shadow="${chosenShadow()}">
-    <p class="title"${subject.kural ? ' role="heading" aria-level="1"' : ''}>${title}</p>${base}<div class="scene">${wallpapers.find(w => w.id === art).draw(subject.kural ? kural.number : TOTAL + chapter.number, alt)}</div>${content}</div>`;
+    <p class="title"${subject.kural ? ' role="heading" aria-level="1"' : ''}>${title}</p>${base}<div class="scene">${artOf(art, subject.kural ? kural.number : TOTAL + chapter.number, alt)}</div>${content}</div>`;
 }
 
 // subject: { kurals: the chapter's ten, kural: the one to show, or none for all ten }
@@ -768,7 +770,7 @@ function wireView(subject) {
     fetchWorks();
     fetchArt();
   };
-  const fetchArt = async () => { if (await loadPictures(chosenGrey() === 'colour' ? picturesIn(look) : picturesOf(look.art)) && view.isConnected) redraw(); };
+  const fetchArt = async () => { if (chosenGrey() === 'colour' && await loadPictures(picturesIn(look)) && view.isConnected) redraw(); };
   // Adds the commentary and translations when they come later than the kural
   const fetchWorks = async () => {
     if (!lacksWorks(subject)) return;
@@ -932,7 +934,7 @@ async function makeFiles(subjects, look, width, height, format, name) {
   const workshop = document.querySelector('.workshop');
   const grey = +chosenGrey() || 0;
   const canvases = [];
-  await loadPictures([...picturesOf(look.art), ...picturesIn(look)]);
+  if (!grey) await loadPictures([...picturesOf(look.art), ...picturesIn(look)]);
   for (const [i, subject] of subjects.entries()) {
     const pageLook = { ...look, ...(i % 2 && { flip: !look.flip }), ...((i >> 1) % 2 && { alt: !look.alt }), turn: look.turn + (i >> 1) }; // a set in one style, moving about
     let shot = makeShot(subject, pageLook, width, height, workshop);

@@ -818,97 +818,14 @@
 .placed:not(#_, .side) :is(.title, .whole) { font-size: clamp(1rem, 2.6cqw, 2rem); }
 
 /* ---------- E-ink ----------
-   Each background is recoloured with greys the screen has, so lines stay solid, and the filter
-   (in app.js) then leaves exactly 2, 4 or 16 levels. --tone is the fill for shaded parts */
-[data-grey="2"] .stage { filter: url(#grey-2); }
+   Only words, black on white. The filter (in app.js) then leaves exactly 4 or 16 levels */
 [data-grey="4"] .stage { filter: url(#grey-4); }
 [data-grey="16"] .stage { filter: url(#grey-16); }
-[data-grey="2"] { --lines: #000; --soft: #000; --tone: #fff; --dark-tone: #000; }
-[data-grey="4"] { --lines: #aaa; --soft: #555; --tone: #aaa; --dark-tone: #555; }
-[data-grey="16"] { --lines: #777; --soft: #444; --tone: #bbb; --dark-tone: #666; }
-:is([data-grey="2"], [data-grey="4"], [data-grey="16"]) {
-  .wall.wall { --wall: #fff; --patch: #fff; --cover: 100%; --first: #000; --second: var(--soft); --field: #000; --line-art: var(--lines); background: var(--wall); }
-  .wall.wall.wall { background: var(--wall); }
-  /* The dark colour sets give white lines on black */
-  .wall:is([data-tint="kumkum"], [data-tint="night"]):is([data-bg="mandala"], [data-bg="kumkum"], [data-bg="sandal"], [data-bg="kolam"], [data-bg="letters"]) {
-    --wall: #000; --patch: #000; --first: #fff; --second: #fff; --field: #fff; --line-art: #fff; --soft: #fff;
-    .wash { display: none; }
-  }
-  .wall:not([data-bg="valluvar"])::before { content: none; }
-  .wall { --cast: none; }
-  /* A rim of the ground keeps the letters clear of the line art */
-  .verse, h1, .title { -webkit-text-stroke: .2em var(--wall); paint-order: stroke fill; }
+:is([data-grey="4"], [data-grey="16"]) .wall.wall.wall {
+  --wall: #fff; --patch: #fff; --first: #000; --second: #555; --field: #000; --line-art: #555; --cast: none; background: #fff;
+  &::before, &::after { content: none; }
   .extras cite { opacity: 1; }
-  .drops.drops { fill: var(--soft); opacity: 1; }
-  .wash.wash { fill: #ddd; opacity: .5; }
-  .mist.mist { stroke: var(--lines); opacity: 1; }
-  .lotus.lotus path { stroke: #000; }
-  .lotus.lotus .pale { fill: #fff; }
-  .lotus.lotus .mid { fill: var(--tone); }
-  .lotus.lotus .deep { fill: var(--dark-tone); }
-  .lotus.lotus .vein { fill: none; stroke: var(--soft); opacity: 1; }
-  .pond .leaf { fill: var(--tone); stroke: #000; }
-  .pond .leaf-under { fill: #fff; stroke: #000; }
-  .pond .leaf-vein, .stem-edge { stroke: #000; }
-  .stem { stroke: var(--tone); }
-  .lotus.lotus .stem-fill { fill: var(--dark-tone); }
-  .wall.wall .scene > .sun { background: var(--dark-tone); }
-  .kolam path { stroke: var(--lines); opacity: 1; }
-  .kolam circle { fill: var(--lines); opacity: 1; }
-  .art .sun { fill: var(--tone); }
-  .valluvar { --figure: #000; stroke: #000; --skin: #fff; --cloth: #fff; --leaf: #fff; }
-  .wall.wall:is([data-bg="gopuram"], [data-bg="palmyra"], [data-bg="silk"], [data-bg="tiles"], [data-bg="padi"], [data-bg="sungudi"], [data-bg="pongal"], [data-bg="bull"], [data-bg="kalasam"], [data-bg="music"], [data-bg="dancer"], [data-bg="car"], [data-bg="elephants"], [data-bg="lattice"], [data-bg="olai"], [data-bg="kumari"], [data-bg="thinai"], [data-bg="thanjavur"], [data-bg="mat"], [data-bg="lamp"], [data-bg="mango"], [data-bg="vine"], [data-bg="annam"], [data-bg="hills"], [data-bg="contour"], [data-bg="shapes"], [data-bg="flora"], [data-bg="rings"]) { --sun: var(--tone); --green: var(--dark-tone); --bloom: var(--dark-tone); --green-edge: #000; --figure: #000; }
-  .wall .land .far { fill: var(--wall); stroke: var(--lines); }
-  .wall .land .near { fill: var(--tone); stroke: #000; }
-  .orb { stroke: #000; }
-  .wall .cover { display: none; }
-  .wall .strip { stroke: #000; }
-  .wall .picture.picture { fill: var(--line-art); fill-opacity: 1; }
-  .wall :is(.palm-leaf, .land-1, .land-3, .land-5, .tile-1) { fill: var(--wall); stroke: #000; stroke-width: 2; }
-  .wall :is(.land-2, .land-4) { fill: var(--tone); stroke: #000; }
-  .wall .wave { fill: none; stroke: #000; }
-  .wall .weave { display: none; }
-  .wall .ties path { fill: var(--lines); fill-opacity: 1; }
-  .towers, .birds, .lamps { stroke: #000; }
-  .orb.orb, .birds.birds, .pulli.pulli, .grove .rib { opacity: 1; }
-  .birds { stroke-width: 4; }
-  .flame { fill: var(--wall); }
-  :is(.brass, .clay, .frond, .trunk, .scallop, .body, .petals path, .heart, .blade) { fill: var(--wall); }
-  .corner { stroke: var(--field); opacity: 1; }
-  .wall[data-bg="letters"] { --pop: var(--second); }
   .couplets b { color: var(--first); }
-  .valluvar .ink { fill: #000; }
-  .valluvar :is(.fold, .shine) { opacity: 1; }
-  .wall[data-bg="valluvar"]::after { background: linear-gradient(#000 30%, #fff 0 42%, #000 0); }
-}
-:is([data-grey="2"], [data-grey="4"]) :is(.mandala.mandala.mandala.mandala, .mandala .faint) { opacity: 1; }
-:is([data-grey="2"], [data-grey="4"]) .wash { display: none; }
-[data-grey="4"] .wall:is([data-tint="kumkum"], [data-tint="night"]):is([data-bg="mandala"], [data-bg="kumkum"], [data-bg="sandal"], [data-bg="kolam"], [data-bg="letters"]) { --second: #aaa; --line-art: #aaa; }
-[data-grey="16"] .wall:is([data-tint="kumkum"], [data-tint="night"]):is([data-bg="mandala"], [data-bg="kumkum"], [data-bg="sandal"], [data-bg="kolam"], [data-bg="letters"]) { --second: #bbb; --line-art: #999; }
-/* Drawings are dark here, so under an explanation on a tall wallpaper they are small, clear of most of its lines */
-@container (max-aspect-ratio: 3/4) {
-  :is([data-grey="2"], [data-grey="4"], [data-grey="16"]) .wall.wall.detailed .scene.scene .stand.picture { height: min(10cqh, 26cqw); }
-}
-/* With nothing but black and white, the sun is an outline so Valluvar stays clear */
-[data-grey="2"] .art .sun { stroke: #000; stroke-width: 1.5; }
-/* and thin lines are drawn thicker, or they would break up */
-[data-grey="2"] :is(.mangoes, .creeper, .lamps, .corner, .towers) { stroke-width: 2.8; }
-[data-grey="2"] .grove { stroke-width: 4.5; }
-[data-grey="2"] .grove .rib { stroke-width: 2; }
-/* Behind ten kurals the flowers would be cut to pieces, so they move up beside the name */
-:is([data-grey="2"], [data-grey="4"], [data-grey="16"]) .wall.wall.decade {
-  .blooms { left: 2cqw; top: 0; bottom: auto; width: 14cqh; }
-  .scene :is(.towers, .grove, .stand, .lamps, .k1, .mangoes) { right: 3cqw; top: 1.5cqh; bottom: auto; height: 13cqh; }
-  :is(.orb, .land, .birds, .k2, .drops, .creeper) { display: none; }
-  .pond { top: 0; bottom: auto; height: 14cqh; }
-  .wash { display: none; }
-}
-:is([data-grey="2"], [data-grey="4"], [data-grey="16"]) .wall.wall.detailed {
-  .blooms { left: 2cqw; bottom: 0; width: 24cqh; }
-  .scene :is(.towers, .grove, .stand, .lamps.one, .mangoes.one) { height: min(26cqh, 48cqw); }
-  .k1 { height: 40cqh; bottom: -14cqh; }
-  :is(.orb, .birds, .k2) { display: none; }
-  .pond { height: min(22cqh, 48cqw); }
 }
 
 /* In a saved picture the number and the names are smaller beside the kural than on the page */

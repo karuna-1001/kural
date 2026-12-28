@@ -807,7 +807,7 @@ const arches = () => svg('arch stand one', '-265 -505 530 510', arch()) +
 // free to use). They are not part of this file, so that a page loads only the one it shows: whoever draws puts its text
 // in pictures first, by name
 export const pictures = {};
-// The figures of each art: kurals take them in turn. The first two are for the two arrangements on e-ink
+// The figures of each art: kurals take them in turn. The first two are for the two arrangements over ten kurals
 const figures = {
   valluvar: ['valluvar', 'medallion'], kumari: ['statue'], gopuram: ['gopuram'], annam: ['annam', 'annam-2'], lamp: ['vilakku', 'agal-kolam', 'bell'], olai: ['olai', 'olai-emblem'],
   mandala: ['mandala', 'star', 'mandala-2', 'kolam-bloom'], kolam: ['kolam-diamond', 'kolam-square', 'kolam-big'], padi: ['kolam-flower', 'kolam-square'],
@@ -818,7 +818,7 @@ const figures = {
 // Borders, each file one repeat of a chain that can be as long as it needs to be. Some arts have borders of their own
 const ownBorders = {
   kolam: ['kolam-row', 'kolam-net', 'kolam-eight', 'kolam-fine', 'kolam-buds'], padi: ['kolam-loop', 'steps', 'braid'], lotus: ['temple-lotus', 'temple-lotus-2', 'lotus-curl', 'lotus-tiles', 'lotus-creeper'],
-  vine: ['lotus-vine', 'leaves', 'garland', 'twig'], agal: ['hanging'], elephants: ['elephant'], peacock: ['peacock-row', 'peacock-vine']
+  vine: ['lotus-vine', 'leaves', 'garland'], agal: ['hanging'], elephants: ['elephant'], peacock: ['peacock-row', 'peacock-vine']
 };
 const ROWS = ['bull', 'bell', 'agal']; // figures that are borders too: a few of them in a row, with room between them
 export const borders = [...new Set([...Object.values(ownBorders).flat(), 'lotus-band', 'paisley-vine', 'thoranam', 'temple-band', 'music-row', ...ROWS])];
@@ -948,7 +948,6 @@ const onlyScenes = ['annam', 'kumari', 'pongal', 'bull', 'kalasam', 'music', 'ag
 export const places = BOTH;
 export const placesOf = (art) => onlyScenes.includes(art) ? SCENE : figures[art] || drawnHere.includes(art) ? BOTH : OPEN;
 // On a tall wallpaper these would be small or end in a straight line above the code, so there they always stand on the band.
-// On e-ink the place is plain: open whatever the shape, as pale art would be lost there
 const GROUNDED = [...drawnHere, 'palmyra', 'gopuram', 'lotus', 'lamp', 'olai', 'valluvar'];
 export const placeIn = ({ art, place }, width, height) => place === 'open' && height >= width && GROUNDED.includes(art) ? 'scene' : place;
 

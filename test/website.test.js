@@ -45,6 +45,8 @@ describe('website', () => {
     const source = (await request.get('/style-guide.js')).text, list = source.slice(source.indexOf('const drawings ='), source.indexOf('const roles ='));
     const shown = [...list.matchAll(/\['([a-z0-9-]+)', '[^']*[\u0b80-\u0bff]/g)].map(([, name]) => `${name}.svg`);
     expect(shown.sort()).toEqual(fs.readdirSync(path.join(__dirname, '../web/art')).sort());
+    const files = source.match(/^const files = .*$/m)[0]; // it has gaps where a drawing was taken out
+    expect(new Function(`${list}\n${files}\nreturn files;`)().map(name => `${name}.svg`).sort()).toEqual(shown);
   });
 
   test('unknown addresses still get a JSON 404', async () => {

@@ -42,8 +42,6 @@ const borders = {
   'peacock-row': [5, 36, 64, 800, 124, 122, 140], 'peacock-vine': [16, 38, 142, 262, 90, 130, 146], 'temple-band': [8, 24, 262, 814, 104, 128, 146],
   'music-row': [5, 36, 378, 790, 114, 124, 138], 'kolam-buds': [15, 46, 268, 262, 104, 68, 82], 'lotus-creeper': [16, 562, 146, 264, 78, 122, 142]
 };
-// What does not repeat evenly: x, y, width and height as above, and its mirror image makes the repeat
-const mirrored = { twig: [12, 463, 124, 350, 80] };
 const sheet = (number) => path.join(folder, `n${number}.png`);
 const SMOOTH = ['-colorspace', 'Gray', '-filter', 'Mitchell'], EDGE = ['-blur', '0x1.5', '-level', '25%,95%'];
 
@@ -95,16 +93,9 @@ async function border(name) {
   await vector(name, picture, wide * 3 * UP, [wide * UP, 0, wide * UP, h * UP]);
 }
 
-async function mirror(name) {
-  const [number, x, y, w, h] = mirrored[name], UP = 5, picture = path.join(work, `${name}.png`);
-  execFileSync('magick', [sheet(number), '-crop', `${w}x${h}+${x}+${y}`, '+repage', '(', '+clone', '-flop', ')', '+append', '+repage', '-write', 'mpr:one', '+delete',
-    '-size', `${w * 6}x${h}`, 'tile:mpr:one', ...SMOOTH, '-resize', `${UP * 100}%`, ...EDGE, picture]);
-  await vector(name, picture, w * 6 * UP, [w * 2 * UP, 0, w * 2 * UP, h * UP]);
-}
-
 (async () => {
-  for (const name of [...Object.keys(drawings), ...Object.keys(borders), ...Object.keys(mirrored)].filter(name => !only.length || only.includes(name))) {
-    await (drawings[name] ? drawing : borders[name] ? border : mirror)(name);
+  for (const name of [...Object.keys(drawings), ...Object.keys(borders)].filter(name => !only.length || only.includes(name))) {
+    await (drawings[name] ? drawing : border)(name);
     console.log(name);
   }
   fs.rmSync(work, { recursive: true });

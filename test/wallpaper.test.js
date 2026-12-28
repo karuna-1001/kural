@@ -192,6 +192,15 @@ describe('scenes', () => {
     }
   });
 
+  test('a grey picture has only words, whatever is asked for', async () => {
+    const drawing = await subject(72);
+    for (const [width, height] of shapes) {
+      const plain = drawSvg({ ...drawing, grey: true, width, height });
+      expect(plain).toMatch(/<g class="wall" data-bg="none">\s*<\/g>/);
+      for (const art of arts) for (const tint of ['night', 'leaf']) expect(drawSvg({ ...drawing, art, tint, grey: true, width, height })).toBe(plain);
+    }
+  });
+
   test('the API gives a picture for each place', async () => {
     const bodies = [];
     for (const place of places) {
