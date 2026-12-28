@@ -58,3 +58,11 @@ Code that runs in a browser can always be read, so this is about making copying 
 - [ ] Make the published files small (minified). It makes them harder to read, but it is not protection
 - [ ] Keep new, valuable things on the server where that makes sense, such as recordings and well-known phrases, knowing that this costs some offline use
 - [ ] Own domain name, and perhaps a trademark for the name and logo
+
+Against AI tools that read the site and rebuild it:
+
+- [ ] Leave `style-guide.html` and its files out of the published site: it explains every drawing and rule of the design
+- [ ] Take the comments out of the published files, along with making them small
+- [ ] A `robots.txt` that asks AI crawlers to stay away but lets search engines in. Only polite ones obey
+- [ ] The host's own blocking of AI bots, if the plan has it. Check that search engines and the link pictures of WhatsApp still work
+- [ ] What a copy cannot take: own recordings, the list of phrases, the domain name, regular new work and the people who use it
