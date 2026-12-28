@@ -822,6 +822,8 @@ const ownBorders = {
 };
 const ROWS = ['bull', 'bell', 'agal']; // figures that are borders too: a few of them in a row, with room between them
 export const borders = [...new Set([...Object.values(ownBorders).flat(), 'lotus-band', 'paisley-vine', 'thoranam', 'temple-band', 'music-row', ...ROWS])];
+// What a look is on e-ink: no figure and no gradient behind the words, but its border, corners or divider, and its band
+export const onEink = (look) => ({ ...look, art: 'none', tint: tints[0], ground: 'flat', alt: false, flip: false, trim: look.trim || 'divider' });
 // Two of a kind stand at the right, at the top and at the bottom. The drawings are of the top left corner, but the last
 export const corners = ['corner-kolam', 'corner-lotus', 'corner-temple', 'corner-paisley'];
 export const figuresOf = (art) => figures[art] || [];
@@ -1020,9 +1022,11 @@ export function placedArt(look, number, { width, height, floor, low, tall, talle
       `<use href="#repeat-${trim}" transform="translate(${n1((i * w - left) * scale)} ${n1(floor - (top + h) * scale)}) scale(${scale.toFixed(4)})"/>`).join('')}`;
     foot = floor - h * scale - height * 0.01;
   } else if (view && corners.includes(trim)) {
-    const [, , w, h] = view, high = wide ? short * 0.21 : Math.min(short * 0.25, height * 0.12), scale = high / h, x = width - w * scale - short * 0.03, turned = trim === 'corner-paisley' ? -1 : 1;
+    const [, , w, h] = view, from = wide ? head : above + height * 0.012, most = wide ? short * 0.21 : Math.min(short * 0.25, height * 0.12);
+    // On e-ink they are dark, so they are never beside the words
+    const high = art === 'none' ? Math.min(most, verse - from - height * 0.01, low) : most, scale = high / h, x = width - w * scale - short * 0.03, turned = trim === 'corner-paisley' ? -1 : 1;
     const bottom = (banded || !wide ? floor : height) - high - short * (banded || !wide ? 0.015 : 0.03);
-    trims = put(trim, 'corner-piece', x, wide ? head : above + height * 0.012, scale, [-turned, turned]) + put(trim, 'corner-piece', x, bottom, scale, [-turned, -turned]);
+    if (high > short * 0.06) trims = put(trim, 'corner-piece', x, from, scale, [-turned, turned]) + put(trim, 'corner-piece', x, bottom, scale, [-turned, -turned]);
   } else if (view) {
     // Over the kural, where there is room between it and the names
     const [, , w, h] = view, high = Math.min((verse - above) * 0.5, short * 0.1);

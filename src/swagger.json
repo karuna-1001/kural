@@ -352,7 +352,7 @@
           {
             "name": "colour",
             "in": "query",
-            "description": "A colour set, or grey for e-ink: only words, black on white in 16 greys. Background, place and layout change nothing there",
+            "description": "A colour set, or grey for e-ink: black on white in 16 greys, with nothing behind the words. A background then only changes the border, and place and layout change nothing",
             "schema": {
               "type": "string",
               "enum": [

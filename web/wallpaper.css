@@ -826,13 +826,14 @@
 .placed:not(#_, .side) :is(.title, .whole) { font-size: clamp(1rem, 2.6cqw, 2rem); }
 
 /* ---------- E-ink ----------
-   Only words, black on white. The filter (in app.js) then leaves exactly 4 or 16 levels */
+   Black words on white, with nothing behind them: onEink() in wallpapers.js. The filter (in app.js) then leaves exactly 4 or 16 levels */
 [data-grey="4"] .stage { filter: url(#grey-4); }
 [data-grey="16"] .stage { filter: url(#grey-16); }
 :is([data-grey="4"], [data-grey="16"]) .wall.wall.wall {
-  --wall: #fff; --patch: #fff; --first: #000; --second: #555; --field: #000; --line-art: #555; --cast: none; background: #fff;
+  --wall: #fff; --patch: #fff; --first: #000; --second: #555; --field: #000; --line-art: #555; --figure: #000; --sun: #fff; --cast: none; background: #fff;
   &::before, &::after { content: none; }
   .extras cite { opacity: 1; }
+  .picture { fill-opacity: 1; }
   .couplets b { color: var(--first); }
 }
 

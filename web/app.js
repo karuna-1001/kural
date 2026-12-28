@@ -1,4 +1,4 @@
-import { flowerDot, kuralOn, layouts, lettering, lookOf, picturesOf, pictures, picturesIn, placedArt, placeIn, places, placesOf, sizes, spaced, tints, wallpapers } from './wallpapers.js';
+import { flowerDot, kuralOn, layouts, lettering, lookOf, onEink, picturesOf, pictures, picturesIn, placedArt, placeIn, places, placesOf, sizes, spaced, tints, wallpapers } from './wallpapers.js';
 import { qrPicture } from './qr.js';
 import { meaningOf } from './commentary.js';
 import { drawImage, makePdf, makePptx, makeZip, pngOf } from './export.js';
@@ -697,10 +697,9 @@ function settingsHtml(subject) {
 const dot = `<svg class="dot" viewBox="0 0 12 12" aria-hidden="true">${flowerDot}</svg>`;
 const names = (...parts) => parts.map(esc).join(dot);
 const artOf = (art, number, alt) => wallpapers.find(w => w.id === art)?.draw(number, alt) || '';
-function wallHtml(subject, { art, tint, flip, alt, layout, place, turn, trim, ground, band, font }) {
-  // On e-ink there are only words, as art behind them makes them hard to read
-  const eink = chosenGrey() !== 'colour';
-  if (eink) [art, ground, trim, alt, band] = ['none', 'flat', '', false, false];
+const shownLook = (look) => chosenGrey() === 'colour' ? look : onEink(look);
+function wallHtml(subject, look) {
+  let { art, tint, flip, alt, layout, place, turn, trim, ground, band, font } = shownLook(look);
   const { kurals, kural = kurals[0] } = subject;
   const { chapter, section, division } = kural;
   const chosen = subject.kural && chosenWords(subject);
@@ -710,7 +709,7 @@ function wallHtml(subject, { art, tint, flip, alt, layout, place, turn, trim, gr
   const base = small || chosenQr() ? `<div class="base">${qrHtml(subject)}${small ? `<div class="whole">${small}</div>` : ''}</div>` : '';
   // For ten kurals and for a lettering poster there is only the open wallpaper
   if (!subject.kural) place = 'open';
-  else if (eink) place = 'scene';
+  else if (art === 'none') place = 'scene';
   let className = 'wall', content, title;
   if (subject.kural) {
     const added = chosen ? '' : extrasHtml(kural);
@@ -770,7 +769,7 @@ function wireView(subject) {
     fetchWorks();
     fetchArt();
   };
-  const fetchArt = async () => { if (chosenGrey() === 'colour' && await loadPictures(picturesIn(look)) && view.isConnected) redraw(); };
+  const fetchArt = async () => { if (await loadPictures(picturesIn(shownLook(look))) && view.isConnected) redraw(); };
   // Adds the commentary and translations when they come later than the kural
   const fetchWorks = async () => {
     if (!lacksWorks(subject)) return;
@@ -934,7 +933,7 @@ async function makeFiles(subjects, look, width, height, format, name) {
   const workshop = document.querySelector('.workshop');
   const grey = +chosenGrey() || 0;
   const canvases = [];
-  if (!grey) await loadPictures([...picturesOf(look.art), ...picturesIn(look)]);
+  await loadPictures(grey ? picturesIn(onEink(look)) : [...picturesOf(look.art), ...picturesIn(look)]);
   for (const [i, subject] of subjects.entries()) {
     const pageLook = { ...look, ...(i % 2 && { flip: !look.flip }), ...((i >> 1) % 2 && { alt: !look.alt }), turn: look.turn + (i >> 1) }; // a set in one style, moving about
     let shot = makeShot(subject, pageLook, width, height, workshop);

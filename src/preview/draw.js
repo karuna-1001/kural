@@ -29,8 +29,8 @@ const font = {
 };
 
 // These are browser modules without imports, so they run here once their exports are plain
-const { wallpapers, lookOf, pictures, picturesOf, allPictures, placedArt, placeIn, places, placesOf, spaced, faded, lettering, layouts, tints, sizes, kuralOn, flowerDot } = new Function(
-  `${web('wallpapers.js').replace(/^export /gm, '')}\nreturn { wallpapers, lookOf, pictures, picturesOf, allPictures, placedArt, placeIn, places, placesOf, spaced, faded, lettering, layouts, tints, sizes, kuralOn, flowerDot };`)();
+const { wallpapers, lookOf, onEink, pictures, picturesOf, allPictures, placedArt, placeIn, places, placesOf, spaced, faded, lettering, layouts, tints, sizes, kuralOn, flowerDot } = new Function(
+  `${web('wallpapers.js').replace(/^export /gm, '')}\nreturn { wallpapers, lookOf, onEink, pictures, picturesOf, allPictures, placedArt, placeIn, places, placesOf, spaced, faded, lettering, layouts, tints, sizes, kuralOn, flowerDot };`)();
 for (const file of fs.readdirSync(path.join(__dirname, '../../web/art'))) pictures[path.basename(file, '.svg')] = web(`art/${file}`);
 const { qrPicture } = new Function(`${web('qr.js').replace(/^export /gm, '')}\nreturn { qrPicture };`)();
 const { meaningOf } = new Function(`${web('commentary.js').replace(/^export /gm, '')}\nreturn { meaningOf };`)();
@@ -360,8 +360,8 @@ function explainedPoster(lines, labelIn, layout, vars, explanation, foot) {
     label.at(x, start);
 }
 
-// In greys there are only words, black on white, as on e-ink in wallpaper.css
-const GREY = { '--wall': '#fff', '--first': '#000', '--second': '#555', '--field': '#000', '--line-art': '#555' };
+// Greys are for e-ink: black on white, as in wallpaper.css, and nothing behind the words
+const GREY = { '--wall': '#fff', '--first': '#000', '--second': '#555', '--field': '#000', '--line-art': '#555', '--figure': '#000', '--sun': '#fff' };
 
 // explanation: { text, by }, under the label. title: at the top in the middle, in parts that can have a row each. lines: the large words, one or two lines. label: the small ones under them. part: smaller still, the paal and iyal.
 // link, small, note: the QR code's address, the small kural and what it is, see baseAt. partial: only some words are large.
@@ -370,10 +370,10 @@ function drawSvg({ title, lines, label, part, partial, link, small, note, explan
   const isLink = !width;
   if (isLink) ({ width, height } = LINK);
   setPage(width, height, isLink);
-  const look = lookOf(seed, { art, tint, layout, place });
+  let look = lookOf(seed, { art, tint, layout, place });
+  if (grey) look = onEink(look);
   // The pictures of a chapter and of the site have only the open wallpaper
   look.place = !title || label.length || part ? 'plain' : grey ? 'scene' : placeIn(look, width, height);
-  if (grey) Object.assign(look, { art: 'none', tint: tints[0], ground: 'flat', trim: '', band: false, alt: false, flip: false });
   const base = baseHeight({ link, small, note });
   if (base) look.flip = ['lotus', 'valluvar'].includes(look.art); // the art stands at the right, clear of the code
   look.explained = !!(explanation || partial); // the art is smaller then
@@ -385,7 +385,7 @@ function drawSvg({ title, lines, label, part, partial, link, small, note, explan
   };
   const wall = vars['--wall'];
   if (look.place === 'scene') {
-    const placed = drawPlaced({ title, lines, partial, link, small, note, explanation, seed }, look, vars);
+    const placed = drawPlaced({ title, lines, partial, link, small, note, explanation, seed, grey }, look, vars);
     if (placed) return document(placed, width, height);
   }
 
@@ -481,7 +481,7 @@ function drawSvg({ title, lines, label, part, partial, link, small, note, explan
 }
 
 // A scene, as fitPlaced in web/app.js has it. Nothing where there is too much text for one
-function drawPlaced({ title, lines, partial, link, small, note, explanation, seed }, look, vars) {
+function drawPlaced({ title, lines, partial, link, small, note, explanation, seed, grey }, look, vars) {
   const side = !TALL, left = Math.max(WIDTH * 0.055, 18), column = WIDTH - 2 * left, top = HEIGHT * 0.046;
   titleRows = rowsOfTitle(title, column);
   const start = top + LABEL * (1.45 + (titleRows.length - 1) * TITLE_LEADING);
@@ -520,7 +520,7 @@ function drawPlaced({ title, lines, partial, link, small, note, explanation, see
   const ground = vars['--wall'], dark = DARK_WALLS.includes(look.tint);
   const paint = { ...vars, '--band': resolve('var(--figure, var(--field))', vars), '--band-edge': vars['--sun'] };
   const pale = { ...paint, ...Object.fromEntries(faded.filter(name => vars[name]).map(name => [name, blend(resolve(vars[name], vars), 36, ground)])) };
-  return `<style>${picturesOf(look.art).length ? paintRules(paint) : `${paintRules(pale)}.picture.picture{fill:${vars['--second']}}`}</style><rect width="100%" height="100%" fill="${ground}"/>
+  return `<style>${picturesOf(look.art).length ? paintRules(paint) : `${paintRules(pale)}.picture.picture{fill:${vars['--second']}${grey ? ';fill-opacity:1' : ''}}`}</style><rect width="100%" height="100%" fill="${ground}"/>
     <g class="wall" data-bg="${look.art}"${look.alt ? ' data-alt=""' : ''}>${placedArt(look, seed, { width: WIDTH, height: HEIGHT, floor, low: space.edge - HEIGHT * 0.015, tall, ...beside, head: top, above: start, verse: from, left })}</g>
     ${titleAt(vars['--field'], undefined, { left, top, column })}
     ${rows.map(({ text, y, i }) => textAt(text, left, from + y + 0.95 * size, size, vars[i ? '--second' : '--first'])).join('')}

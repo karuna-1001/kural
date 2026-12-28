@@ -146,7 +146,7 @@ function sections() {
     ...['soft', 'solid', 'glow'].map(id => [`<div class="show" data-shadow="${id}" data-tint="${tint}"><p class="face" style="text-shadow:var(--cast)">${LINES[1]}</p></div>`, `Shadow: ${en.shadows[id]}`, 'The reader can choose it; none is usual'])
   ].map(([show, name, note], i) => card(letter + (i + 1), show, name, [note]))));
   add('Buttons', 'In a bar over the wallpaper, in its own colours. The bar can be hidden.', () => '<div class="cards buttons"></div>');
-  add('E-ink', 'For Kindle and other e-ink screens, in 4 shades (2-bit) or 16 shades (4-bit).', () => `<ul><li>Only words: no figures, patterns, borders or lettering art, as they make the words hard to read</li><li>White ground, black words, and the second line of the kural in dark grey</li>
+  add('E-ink', 'For Kindle and other e-ink screens, in 4 shades (2-bit) or 16 shades (4-bit).', () => `<ul><li>Nothing behind the words: no figures, patterns, gradients or lettering art, as they make the kural hard to read</li><li>Borders, corners, dividers and the dark band stay, in solid dark grey or black, clear of the words</li><li>Ten kurals on a page have only the words</li><li>White ground, black words, and the second line of the kural in dark grey</li>
     <li>The kural and its explanation are in the middle, as in a scene</li><li>The typeface can still be chosen</li></ul>`);
   const faces = Object.keys(en.fonts).length - 1, shades = Object.keys(en.shadows).length;
   const trimsOf = (id) => bordersOf(id) ? bordersOf(id).length : (picturesOf(id).length ? borders.length : 0) + corners.length + 2; // or the divider, or nothing

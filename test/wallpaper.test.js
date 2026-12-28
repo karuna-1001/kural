@@ -192,13 +192,15 @@ describe('scenes', () => {
     }
   });
 
-  test('a grey picture has only words, whatever is asked for', async () => {
+  test('a grey picture has a border or corners, but nothing behind the words', async () => {
     const drawing = await subject(72);
-    for (const [width, height] of shapes) {
-      const plain = drawSvg({ ...drawing, grey: true, width, height });
-      expect(plain).toMatch(/<g class="wall" data-bg="none">\s*<\/g>/);
-      for (const art of arts) for (const tint of ['night', 'leaf']) expect(drawSvg({ ...drawing, art, tint, grey: true, width, height })).toBe(plain);
+    for (const [width, height] of shapes) for (const art of arts) {
+      const picture = drawSvg({ ...drawing, art, grey: true, width, height });
+      expect(picture).toContain('<g class="wall" data-bg="none">');
+      expect(picture).not.toMatch(/class="(picture paler?|faded|poster)"|url\(#ground\)/);
+      for (const tint of ['night', 'leaf']) expect(drawSvg({ ...drawing, art, tint, grey: true, width, height })).toBe(picture);
     }
+    expect(drawSvg({ ...drawing, art: 'elephants', grey: true, width: 1200, height: 675 })).toContain('repeat-elephant');
   });
 
   test('the API gives a picture for each place', async () => {
