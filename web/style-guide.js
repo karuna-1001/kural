@@ -12,14 +12,14 @@ const drawings = [
   ['Temple, lamps and festivals', 'Things from temples, homes and the harvest.', ['gopuram', 'கோபுரம்', 'Temple tower'], ['car', 'தேர்', 'Temple car'], ['vilakku', 'குத்துவிளக்கு', 'Standing lamp'],
     ['agal', 'அகல் விளக்கு', 'Clay lamp'], ['agal-kolam', 'அகலும் கோலமும்', 'Clay lamp on a kolam'], ['hanging', 'தொங்கு விளக்கு', 'Hanging lamps, repeat as a row'],
     ['pongal', 'பொங்கல்', 'Pongal pot and sugarcane'], ['kalasam', 'கலசம்', 'Kalasam'], ['music', 'நாதசுரமும் தவிலும்', 'Nadaswaram and thavil'], ['olai', 'ஓலைச்சுவடி', 'Palm-leaf book and stylus']],
-  ['Mandalas, kolams and borders', 'Round designs are cut by the right edge. Borders repeat along the band.', ['mandala', 'மண்டலம்', 'Mandala'], ['star', 'நட்சத்திரக் கோலம்', 'Star kolam'],
+  ['Mandalas, kolams and borders', 'Mandalas are cut by the right edge. Borders repeat along the band.', ['mandala', 'மண்டலம்', 'Mandala'], ['star', 'நட்சத்திரக் கோலம்', 'Star kolam'],
     ['kolam-row', 'கோல வரிசை', 'Kolam row'], ['kolam-net', 'கோல வலை', 'Kolam net'], ['kolam-loop', 'கோலச் சுழி', 'Kolam loops'],
     ['temple-lotus', 'கோபுரத் தாமரை', 'Temple steps and lotus'], ['temple-lotus-2', 'கோபுரத் தாமரை', 'Temple steps and lotus, bolder'], ['lotus-vine', 'தாமரைக் கொடி', 'Lotus vine']]
 ];
 const roles = { wall: 'Ground', first: 'First line', second: 'Second line', field: 'Small text, band', 'line-art': 'Line art', wash: 'Wash', bloom: 'Flowers', green: 'Leaves', sun: 'Sun, gold' };
 const dropped = [
   ['Side panel', 'Took room and attention from the kural.'], ['Busy border on all sides', 'Looked crowded and old-fashioned.'], ['Traced colour clipart', 'Its lines and colours did not match the wallpaper.'],
-  ['Pair of swans with a lotus', 'Replaced by the line-art annam.'], ['Statue before the sunset', 'Replaced by the line-art statue.'], ['Peacock', 'Removed earlier.'], ['Banana-leaf feast', 'No matching line drawing.']
+  ['Pair of swans with a lotus', 'Replaced by the line-art annam.'], ['Statue before the sunset', 'Replaced by the line-art statue.'], ['Large gold arch with coloured stones', 'Too big, with too many colours. Replaced by small arches in thin lines.'], ['Peacock', 'Removed earlier.'], ['Banana-leaf feast', 'No matching line drawing.']
 ];
 
 const [ta, en] = await Promise.all(['ta', 'en'].map(async lang => (await fetch(`/messages/${lang}.json`)).json()));
@@ -74,7 +74,7 @@ function sections() {
       <tr><td>Space above and below the words</td><td>Equal. Only the names at the top are outside this</td></tr>
       <tr><td>Kural to explanation</td><td>A fifth of the free space, at most 5% of the height</td></tr>
       <tr><td>Long texts</td><td>Letters shrink in steps of 5% until they fit; the page scrolls only as a last step</td></tr>
-      <tr><td>Desktop art</td><td>At the right, on the band, no higher than the kural’s second line</td></tr>
+      <tr><td>Desktop art</td><td>At the right, 6% or more in from the edge, and clear of the kural. On the band, or without one down to the bottom, about half the height. Only mandalas are cut by the edge</td></tr>
       <tr><td>Mobile and tablet art</td><td>At the right, at most 36% of the height. It may be behind the explanation, never behind the kural</td></tr>
       <tr><td>QR code</td><td>72 px on mobile, 92 px on tablet, 100 px on desktop. Bottom left for one kural, top right for ten</td></tr></table>`);
   add('Colour sets', 'Each wallpaper has one set of nine colours. The new drawings have no colours of their own.', letter => cards(tints.map((id, i) =>
@@ -84,7 +84,7 @@ function sections() {
   add('Open backgrounds', 'The words stand over the whole ground. a and b are the two arrangements.', letter => cards(open.flatMap(({ id }, i) => [false, true].map(alt =>
     card(`${letter}${i + 1}${alt ? 'b' : 'a'}`, paint(id, 'open', alt), both('backgrounds', id)))), 'wide'));
   const scenes = wallpapers.filter(({ id }) => placesOf(id).includes('scene'));
-  add('Scenes', 'Pale art in the ground, over the QR code. Drawings are 32% line-art colour on the ground, 21% behind an explanation, and borders 55%.', letter => cards(scenes.flatMap(({ id }, i) =>
+  add('Scenes', 'Pale art in the ground, over the QR code. Drawings have the colour of the kural’s second line, at 24% so that the ground shows through; 16% behind an explanation, and borders 40%.', letter => cards(scenes.flatMap(({ id }, i) =>
     (picturesOf(id).length === 1 ? [false] : [false, true]).map(alt => card(`${letter}${i + 1}${alt ? 'b' : 'a'}`, paint(id, 'scene', alt), both('backgrounds', id)))), 'wide'));
   const groundNames = { flat: 'Plain colour', side: 'Wash from the side', dawn: 'Sun colour from below', glow: 'Wash from the corner', dusk: 'Flower colour, slanting' };
   add('Grounds and band', 'A scene stands on one of five grounds, with the dark band or without it. The kural’s number picks them, and the new-look button gives others.', letter => cards([

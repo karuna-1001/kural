@@ -489,23 +489,22 @@
 .sprouts { fill: none; stroke: color-mix(in srgb, var(--green) 80%, var(--wall)); stroke-width: 3; }
 [data-bg="thinai"][data-alt] .lands { left: -90cqh; }
 
-/* தஞ்சை ஓவியம்: a gold arch with stones round a lotus */
-.arch { stroke: none; }
-.arch .niche { fill: color-mix(in srgb, var(--wash) 60%, var(--wall)); }
-.arch .gold { fill: url(#gold); stroke: var(--figure, var(--field)); stroke-width: 1.6; }
-.stone-1 { fill: var(--bloom); }
-.stone-2 { fill: var(--green); }
-.pearl { fill: #fff; }
-.arch.two { height: 96cqh; right: -12cqh; bottom: -34cqh; }
-.detailed .scene :is(.steps.two, .arch.two) { height: 78cqh; }
+/* தஞ்சை ஓவியம்: arches with stones round a lotus, in thin lines of one colour */
+.arch { fill: none; stroke: color-mix(in srgb, var(--second) 42%, var(--wall)); stroke-width: 3; stroke-linejoin: round; }
+.arch .petal { fill: var(--wall); }
+.arch.stand { height: 50cqh; right: 8cqw; bottom: 5cqh; }
+.arch.two { height: 30cqh; right: 6cqw; bottom: 5cqh; }
+.detailed .scene .arch.stand { height: min(44cqh, 30cqw); }
+.detailed .scene .steps.two { height: 78cqh; }
 .detailed .scene .olai.two { height: 50cqh; }
 .detailed .scene .olai.stand { height: 42cqh; }
 .detailed .scene .lands { height: 40cqh; }
 
 /* The drawings of web/art have one shape and no colour: here they are mixed into the ground, so the kural comes first */
-.picture { stroke: none; fill: color-mix(in srgb, var(--line-art) 32%, var(--wall)); }
-.picture.paler { fill: color-mix(in srgb, var(--line-art) 21%, var(--wall)); } /* behind an explanation */
-.picture.border { fill: color-mix(in srgb, var(--line-art) 55%, var(--wall)); }
+/* The colour of the kural's second line, see-through, so that it takes on the ground behind it */
+.picture { stroke: none; fill: var(--second); fill-opacity: .24; }
+.picture.paler { fill-opacity: .16; } /* behind an explanation */
+.picture.border { fill-opacity: .4; }
 
 /* Mirrored. The label moves to the side the art has left */
 .wall[data-flip]:not([data-bg="valluvar"]) .scene { display: block; position: absolute; inset: 0; transform: scaleX(-1); }
@@ -605,14 +604,14 @@
   .ties { top: 34cqh; }
   .steps.stand { height: min(44cqh, 88cqw); right: 4cqw; }
   .detailed .scene .steps.two { height: 50cqh; }
-  .detailed .scene .arch.two { height: 38cqh; }
   .detailed .scene.scene .olai.stand { height: 21cqh; }
   .detailed .scene.scene .olai.two { height: 27cqh; }
   .steps.two { height: min(70cqh, 130cqw); right: -30cqw; bottom: -8cqh; }
   .olai.stand { height: min(28cqh, 58cqw); }
   .olai.two { height: min(40cqh, 80cqw); }
   .lands { height: 32cqh; }
-  .arch.two { height: min(44cqh, 84cqw); right: 8cqw; bottom: 2cqh; }
+  .arch.stand, .detailed .scene .arch.stand { height: min(19cqh, 30cqw); bottom: 3cqh; }
+  .arch.two, .detailed .scene .arch.two { height: min(16cqh, 36cqw); right: 5cqw; bottom: 3cqh; }
   [data-bg="hills"][data-alt] .orb { width: min(40cqw, 24cqh); right: 14cqw; bottom: 26cqh; }
   .wall[data-bg="hills"][data-alt] .hills { height: 36cqh; left: -80cqh; }
   [data-bg="shapes"] .b1 { width: 84cqw; left: -36cqw; top: -30cqw; }
@@ -668,7 +667,7 @@
   .detailed.detailed .extras { font-size: max(.8rem, calc(clamp(1rem, 4cqw, 1.7rem) * var(--fit, 1))); }
   /* The art is under the text, and smaller */
   .detailed .scene.scene .steps.two { height: 27cqh; right: -22cqw; }
-  .detailed .scene.scene .arch.two { height: min(13cqh, 32cqw); right: 8cqw; }
+  .detailed .scene.scene .arch.two { height: min(11cqh, 30cqw); right: 5cqw; bottom: 1cqh; }
   .detailed .scene.scene .olai.two { height: 20cqh; }
   .detailed .scene.scene .lands { height: 19cqh; }
   .detailed .scene.scene :is(.towers, .grove, .stand, .lamps.one, .mangoes.one, .meadow, .bouquet) { height: min(14cqh, 60cqw); }
@@ -863,8 +862,8 @@
   .orb { stroke: #000; }
   .wall .cover { display: none; }
   .wall .strip { stroke: #000; }
-  .wall .picture { fill: var(--line-art); }
-  .wall :is(.palm-leaf, .niche, .land-1, .land-3, .land-5, .tile-1) { fill: var(--wall); stroke: #000; stroke-width: 2; }
+  .wall .picture.picture { fill: var(--line-art); fill-opacity: 1; }
+  .wall :is(.palm-leaf, .land-1, .land-3, .land-5, .tile-1) { fill: var(--wall); stroke: #000; stroke-width: 2; }
   .wall :is(.land-2, .land-4) { fill: var(--tone); stroke: #000; }
   .wall .wave { fill: none; stroke: #000; }
   .wall .weave { display: none; }

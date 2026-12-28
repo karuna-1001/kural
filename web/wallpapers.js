@@ -789,15 +789,17 @@ const fiveLands = () => {
   return svg('lands', '0 0 7200 700', lands.map((line, i) => `<path class="land-${i + 1}" d="${smooth(line, false)}V720H0Z"/>${things[i]}`).join(''));
 };
 
-// An arch as in a Thanjavur painting, 480 wide: gold set with stones, and a gold lotus inside
-function goldArch(className) {
+// Arches as in a Thanjavur painting, in lines of one colour: a row of stones, and a lotus inside. One, or a high one
+// between two low ones. An arch is 480 wide
+function arch() {
   const turn = (r, a) => [n1(r * Math.cos(a)), n1(-r * Math.sin(a) - 240)];
-  const stones = [...range(23).map(i => turn(192, Math.PI * i / 22)), ...range(6).flatMap(i => [[-192, -204 + i * 38], [192, -204 + i * 38]])];
-  const flames = range(19).map(i => { const a = Math.PI * i / 18, [x, y] = turn(218, a); return place(x, y, 1, '<path class="gold" d="M-13 0C-16 -14 -5 -20 0 -38C5 -20 16 -14 13 0Z"/>', 90 - i * 10); }).join('');
-  return svg(`arch ${className}`, '-250 -500 500 500', `<path class="niche" d="M-170 0V-240A170 170 0 0 1 170 -240V0Z"/>${flames}
-    <path class="gold" fill-rule="evenodd" d="M-220 0V-240A220 220 0 0 1 220 -240V0H166V-240A166 166 0 0 0 -166 -240V0Z"/>${stones.map(([x, y], i) => `<circle class="${i % 2 ? 'pearl' : i % 4 ? 'stone-2' : 'stone-1'}" cx="${x}" cy="${y}" r="${i % 2 ? 6 : 9.5}"/>`).join('')}
-    <g transform="translate(0 -78)">${[-78, 78, -52, 52, -26, 26, 0].map(a => `<g class="gold" transform="rotate(${a})">${petal(0, 138, 30)}</g>`).join('')}</g><path class="gold" d="M-120 -78H120L104 -58H-104ZM-86 -58H86V-46H-86ZM-134 -46H134V-26H-134ZM-166 -26H166V0H-166Z"/>`);
+  const stones = [...range(23).map(i => turn(193, Math.PI * i / 22)), ...range(6).flatMap(i => [[-193, -204 + i * 38], [193, -204 + i * 38]])];
+  const flames = range(19).map(i => { const a = Math.PI * i / 18, [x, y] = turn(220, a); return place(x, y, 1, '<path d="M-13 0C-16 -14 -5 -20 0 -38C5 -20 16 -14 13 0"/>', 90 - i * 10); }).join('');
+  return `${flames}<path d="M-220 0V-240A220 220 0 0 1 220 -240V0ZM-166 0V-240A166 166 0 0 1 166 -240V0"/>${stones.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? 4 : 9}"/>`).join('')}
+    <g transform="translate(0 -58)">${[-78, 78, -52, 52, -26, 26, 0].map(a => `<g class="petal" transform="rotate(${a})">${petal(0, 138, 30)}</g>`).join('')}</g><path d="M-120 -58H120L104 -38H-104ZM-134 -38H134V-19H-134ZM-166 -19H166"/>`;
 }
+const arches = () => svg('arch stand one', '-265 -505 530 510', arch()) +
+  svg('arch two', '-600 -505 1200 510', arch() + [-410, 410].map(x => place(x, 0, 0.68, arch())).join(''));
 
 /* ---------- Festival and home ---------- */
 
@@ -914,7 +916,7 @@ export const wallpapers = [
   { id: 'padi', draw: () => cover('earth', ['shade-1', 'shade-2'], false) + stepKolam('stand one') + stepKolam('two') },
   { id: 'kumari', draw: () => picture('stand', 'statue') },
   { id: 'sungudi', draw: () => cover('dye', ['shade-1', 'shade-3'], false) + ties('one', true) + ties('two', false) },
-  { id: 'thanjavur', draw: () => cover('glow', ['shade-1', 'shade-2'], false, gold('gold')) + goldArch('stand one') + goldArch('two') },
+  { id: 'thanjavur', draw: () => cover('glow', ['shade-1', 'shade-2'], false) + arches() },
   { id: 'mat', draw: () => cover('straw', ['shade-1', 'shade-2']) + matEdge('one', true) + matEdge('two', false) },
   ...['pongal', 'bull', 'kalasam', 'music', 'agal', 'dancer', 'car', 'elephants'].map(id => ({ id, draw: (number, alt) => picture('stand', pictureFor(id, alt)) })),
   { id: 'lattice', draw: latticeLines }
@@ -952,7 +954,7 @@ const groundOf = (ground, width, height) => {
   return `<defs>${start}>${stops}</${start.slice(1, 15)}></defs><path fill="url(#ground)" d="M0 0H${n1(width)}V${n1(height)}H0Z"/>`;
 };
 const BORDERS = ['kolam-row', 'kolam-net', 'kolam-loop', 'temple-lotus', 'temple-lotus-2', 'lotus-vine', 'hanging', 'elephant']; // each file is one repeat
-const ROUND = { mandala: [1.3, 0.2, 0.25], star: [1.25, 0.2, 0.25], medallion: [1.08, 0.12, 0.08] }; // size, and the parts cut off at the right and below
+const ROUND = { mandala: [1.3, 0.2, 0.25], star: [1.25, 0.2, 0.25] }; // size, and the parts cut off at the right and below
 const SMALLER = { statue: 0.94, agal: 0.7, kalasam: 0.86, vilakku: 0.96 };
 
 // The art of a scene as the content of an <svg> of width by height, the same on the website and in the server's
@@ -977,12 +979,16 @@ export function placedArt({ art, alt, ground, band: banded = true }, number, { w
       `<use href="#repeat" transform="translate(${n1((i * w - left) * scale)} ${n1(floor - (top + h) * scale)}) scale(${scale.toFixed(4)})"/>`).join('')}${band}`;
   }
   if (name) {
-    const [left, top, w, h] = view, [part, right, cut] = ROUND[name] || [SMALLER[name] || 1, 0, 0], under = banded ? cut : 0;
-    const highIn = (room) => Math.min(room * part, width * (wide ? 0.4 : 0.8) * (right ? 1.25 : 1) * h / w);
-    const leftAt = (high) => width * (right ? 1 : wide ? 0.965 : 0.99) - high * w / h * (1 - right);
-    const free = leftAt(highIn(taller)) > reach + width * 0.02;
-    const high = highIn(free ? taller : Math.max(tall, Math.min(taller, (width * 0.945 - reach) * h / w))) * (banded ? 1 : 1 - cut), scale = high / h, x = leftAt(high);
-    return `${below}<g class="picture ${wide ? 'pale' : 'paler'}" transform="translate(${n1(x - left * scale)} ${n1(floor - high * (1 - under) - top * scale)}) scale(${scale.toFixed(4)})">${inside(name)}</g>${band}`;
+    // Without a band on a wide wallpaper there is room down to the edge, beside the small kural
+    const [left, top, w, h] = view, [part, right, cut] = ROUND[name] || [SMALLER[name] || 1, 0, 0], deep = wide && !banded;
+    const foot = deep ? height * (right ? 1 : 0.95) : floor, more = foot - floor, under = banded || deep ? cut : 0;
+    const highIn = (room) => Math.min((room + more) * part, width * (wide ? 0.38 : 0.8) * (right ? 1.25 : 1) * h / w);
+    // Away from the edge. A narrow figure stands further in, in the middle of its side
+    const leftAt = (high) => { const long = high * w / h; return right ? width - long * (1 - right) : wide ? Math.min(width * 0.94 - long, width * 0.81 - long / 2) : width * 0.95 - long; };
+    let high = highIn(taller);
+    while (leftAt(high) < reach + width * 0.02 && high > highIn(tall)) high *= 0.98; // clear of the kural's second line
+    const scale = high / h;
+    return `${below}<g class="picture ${wide ? 'pale' : 'paler'}" transform="translate(${n1(leftAt(high) - left * scale)} ${n1(foot - high * (1 - under) - top * scale)}) scale(${scale.toFixed(4)})">${inside(name)}</g>${band}`;
   }
 
   const pieces = {};
