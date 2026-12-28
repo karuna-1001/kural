@@ -970,7 +970,9 @@ export function placedArt({ art, alt, ground, band: banded = true }, number, { w
 
   if (BORDERS.includes(name)) {
     const [left, top, w, h] = view, high = Math.min(height * (wide ? 0.15 : 0.1), low * 0.92);
-    const count = Math.max(1, Math.round(width * h / (w * high))), scale = width / (count * w);
+    // The elephants are a long line of small ones: 8 on a phone, 14 on a square screen, 16 on a wide one
+    const fewest = name === 'elephant' ? Math.min(16, 3 + 11 * width / height) : 1;
+    const count = Math.round(Math.max(fewest, width * h / (w * high))), scale = width / (count * w);
     return `${below}<defs><g id="repeat" class="picture border">${inside(name)}</g></defs>${range(count).map(i =>
       `<use href="#repeat" transform="translate(${n1((i * w - left) * scale)} ${n1(floor - (top + h) * scale)}) scale(${scale.toFixed(4)})"/>`).join('')}${band}`;
   }
