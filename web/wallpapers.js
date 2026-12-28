@@ -723,7 +723,8 @@ const loops = (className) => svg(`loops ${className}`, '0 0 600 600', `<path d="
 /* ---------- Tamil crafts and places ---------- */
 
 // A change of shade over the whole wallpaper, from the first class to the last
-const cover = (id, stops, down = true) => `<svg class="cover" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><linearGradient id="${id}" x2="${down ? 0 : 1}" y2="${down ? 1 : 0}">${stops.map((name, i) =>
+// extra: gradients of the other pieces. A browser finds none in a piece that is not displayed, so they are here
+const cover = (id, stops, down = true, extra = '') => `<svg class="cover" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${extra}<linearGradient id="${id}" x2="${down ? 0 : 1}" y2="${down ? 1 : 0}">${stops.map((name, i) =>
   `<stop class="${name}" offset="${n1(i / (stops.length - 1))}"/>`).join('')}</linearGradient><path fill="url(#${id})" d="M0 0H100V100H0Z"/></svg>`;
 const gold = (id) => `<linearGradient id="${id}" x2=".4" y2="1"><stop class="gold-1"/><stop class="gold-2" offset=".45"/><stop class="gold-3" offset="1"/></linearGradient>`;
 const solidDiamond = (x, y, w, h) => `M${x} ${y - h}L${x + w} ${y}L${x} ${y + h}L${x - w} ${y}Z`;
@@ -732,7 +733,7 @@ const strip = (className, content) => svg(`strip ${className}`, `0 0 ${LONG} 130
 const across = (step, draw) => range(LONG / step).map(i => draw(i * step, i)).join('');
 
 // The border of a Kanchipuram sari: temple points over a band of gold flowers, or of diamonds
-const sariBorder = (className, flowers) => strip(className, `${gold('zari')}<path class="zari" d="${across(40, x => `M${x} 34l20 -34 20 34z`)}"/>
+const sariBorder = (className, flowers) => strip(className, `<path class="zari" d="${across(40, x => `M${x} 34l20 -34 20 34z`)}"/>
   <path class="deep" d="${across(40, x => `M${x + 11} 34l9 -17 9 17z`)}"/><path class="sari" d="M0 34H${LONG}V130H0Z"/>
   <path class="zari" d="M0 34H${LONG}v4H0ZM0 50H${LONG}v3H0ZM0 112H${LONG}V130H0Z"/><path class="butta" fill-opacity="1" d="${across(20, x => solidDiamond(x + 10, 44, 5, 3))}"/>
   ${flowers ? `<path class="zari-line" d="${across(60, (x, i) => i % 2 ? '' : [0, 45, 90, 135, 180, 225, 270, 315].map(a => {
@@ -794,8 +795,7 @@ function ties(className, rows) {
 const palmLeaf = (w, h) => `<path class="palm-leaf" d="M8 ${h * 0.08}Q${w / 2} ${-h * 0.05} ${w - 8} ${h * 0.05}L${w} ${h / 2}L${w - 8} ${h * 0.95}Q${w / 2} ${h * 1.05} 8 ${h * 0.94}L0 ${h / 2}Z"/>
   <path class="written" stroke-dasharray="9 4 5 3 13 5 6 4 10 7" d="${[0.28, 0.52, 0.76].map((f, i) => `M${w * 0.06} ${n1(h * f)}H${n1(w * 0.44)}M${n1(w * 0.55)} ${n1(h * f)}H${n1(w * (i === 2 ? 0.8 : 0.94))}`).join('')}"/><circle class="hole" cx="${w / 2}" cy="${h / 2}" r="6"/>`;
 const leafGold = '<linearGradient id="leaf-gold" y2="1"><stop class="palm-1"/><stop class="palm-2" offset="1"/></linearGradient>';
-const leafStack = () => svg('olai stand one', '0 0 640 480', `${leafGold}${[[10, -3], [122, 2], [234, -2], [346, 1.5]].map(([y, turn]) => place(10, y + (turn < 0 ? 16 : 0), 1, palmLeaf(620, 92), turn)).join('')}<path class="cord" d="M322 -20C300 90 340 190 318 290S336 420 322 500"/>`);
-const leafFan = () => svg('olai two', '0 0 640 480', `${leafGold}${range(7).map(i => place(590, 470, 1, `<g transform="translate(-610 -46)">${palmLeaf(620, 78)}</g>`, 4 + i * 12)).join('')}<circle class="hole" cx="588" cy="463" r="9"/><path class="cord" d="M588 463C620 420 660 500 612 520"/>`);
+const leafFan = () => svg('olai two', '0 0 640 480', `${range(7).map(i => place(590, 470, 1, `<g transform="translate(-610 -46)">${palmLeaf(620, 78)}</g>`, 4 + i * 12)).join('')}<circle class="hole" cx="588" cy="463" r="9"/><path class="cord" d="M588 463C620 420 660 500 612 520"/>`);
 
 // Valluvar's statue on its rock off Kanyakumari: the hand shows three fingers, for the three books
 const statue = (className) => svg(`statue ${className}`, '-130 -430 260 430', `<path class="rock" d="M-190 6C-170 -24 -140 -22 -118 -40L-92 -44L-80 -58H82L98 -42C130 -36 160 -16 190 6Z"/>
@@ -822,10 +822,40 @@ function goldArch(className) {
   const turn = (r, a) => [n1(r * Math.cos(a)), n1(-r * Math.sin(a) - 240)];
   const stones = [...range(23).map(i => turn(192, Math.PI * i / 22)), ...range(6).flatMap(i => [[-192, -204 + i * 38], [192, -204 + i * 38]])];
   const flames = range(19).map(i => { const a = Math.PI * i / 18, [x, y] = turn(218, a); return place(x, y, 1, '<path class="gold" d="M-13 0C-16 -14 -5 -20 0 -38C5 -20 16 -14 13 0Z"/>', 90 - i * 10); }).join('');
-  return svg(`arch ${className}`, '-250 -500 500 500', `${gold('gold')}<path class="niche" d="M-170 0V-240A170 170 0 0 1 170 -240V0Z"/>${flames}
+  return svg(`arch ${className}`, '-250 -500 500 500', `<path class="niche" d="M-170 0V-240A170 170 0 0 1 170 -240V0Z"/>${flames}
     <path class="gold" fill-rule="evenodd" d="M-220 0V-240A220 220 0 0 1 220 -240V0H166V-240A166 166 0 0 0 -166 -240V0Z"/>${stones.map(([x, y], i) => `<circle class="${i % 2 ? 'pearl' : i % 4 ? 'stone-2' : 'stone-1'}" cx="${x}" cy="${y}" r="${i % 2 ? 6 : 9.5}"/>`).join('')}
     <g transform="translate(0 -78)">${[-78, 78, -52, 52, -26, 26, 0].map(a => `<g class="gold" transform="rotate(${a})">${petal(0, 138, 30)}</g>`).join('')}</g><path class="gold" d="M-120 -78H120L104 -58H-104ZM-86 -58H86V-46H-86ZM-134 -46H134V-26H-134ZM-166 -26H166V0H-166Z"/>`);
 }
+
+/* ---------- Festival and home ---------- */
+
+// Drawings in web/art, each an <svg> of its own (made by scripts/trace-art.js from pictures free to use). They are not part
+// of this file, so that a page loads only those it shows: whoever draws puts their text in pictures first, by name
+export const pictures = {};
+const picturesByArt = {
+  pongal: ['pongal'], bull: ['bull'], kalasam: ['kalasam', 'garland'], music: ['music'], feast: ['feast'], dancer: ['dancer'], car: ['car'],
+  elephants: ['elephant'], olai: ['leaves']
+};
+export const picturesOf = (art) => picturesByArt[art] || [];
+const inside = (name) => `<g class="picture">${(pictures[name] || '').replace(/^[^>]*>|<\/svg>\s*$/g, '')}</g>`;
+const picture = (className, name) => svg(className, pictures[name]?.match(/viewBox="([^"]+)"/)[1] || '0 0 100 100', inside(name));
+
+const procession = () => strip('', `<defs><g id="elephant">${inside('elephant')}</g></defs><path class="sari" d="M0 0H${LONG}V8H0ZM0 122H${LONG}V130H0Z"/><path class="zari-line" d="M0 13H${LONG}M0 117H${LONG}"/>${
+  range(30).map(i => `<use href="#elephant" transform="translate(${i * 160 + 10} 19) scale(.94)"/><path class="flame" d="${solidDiamond(i * 160 + 152, 66, 6, 9)}"/>`).join('')}`);
+
+// Lotuses in a lattice: faint lines beside the words, or a whole panel
+const smallLotus = () => `${[-78, 78, -52, 52, -26, 26, 0].map(a => `<g class="petals" transform="rotate(${a})">${petal(2, 44, 11)}</g>`).join('')}<path class="blade" d="M-34 4Q0 -8 34 4Q0 18 -34 4Z"/>`;
+const latticeLines = () => svg('field-art', '0 0 1800 900', range(7).flatMap(r => range(14).map(c => {
+  const x = c * 140 + r % 2 * 70, y = r * 150 + 20, strength = Math.min(0.55, x / 1800 * 0.9 + y / 900 * 0.6 - 0.8);
+  return strength < 0.06 ? '' : `<path stroke-width="2.2" stroke-opacity="${n2(strength)}" d="M${x} ${y - 100}L${x + 70} ${y}L${x} ${y + 100}L${x - 70} ${y}Z${[-60, -30, 0, 30, 60].map(a => { const k = a * Math.PI / 180, [u, v] = [Math.sin(k), Math.cos(k)]; return `M${x} ${y + 18}Q${n1(x + 20 * u - 9 * v)} ${n1(y + 18 - 20 * v - 9 * u)} ${n1(x + 42 * u)} ${n1(y + 18 - 42 * v)}Q${n1(x + 20 * u + 9 * v)} ${n1(y + 18 - 20 * v + 9 * u)} ${x} ${y + 18}`; }).join('')}"/>`;
+})).join(''));
+const lattice = () => svg('craft hidden', '0 0 560 1120', `<defs><g id="lotus">${smallLotus()}</g></defs>${range(9).flatMap(r => range(6).map(c => {
+  const x = c * 140 + r % 2 * 70 - 70, y = r * 140;
+  return `<path class="${(r >> 1) % 2 ? 'cloth' : 'brass'}" d="M${x} ${y - 140}L${x + 70} ${y}L${x} ${y + 140}L${x - 70} ${y}Z"/><circle class="heart" cx="${x + 70}" cy="${y}" r="6"/>`;
+})).join('')}${range(9).flatMap(r => range(6).map(c => `<use href="#lotus" transform="translate(${c * 140 + r % 2 * 70 - 70} ${r * 140 + 16})"/>`)).join('')}`);
+
+const leafCircles = () => svg('craft hidden circles', '0 0 560 1120', `<path class="brass" d="M0 0H560V1120H0Z"/><defs><g id="leaves">${around(4, petal(4, 95, 24), 0.5).replaceAll('<path', '<path class="blade"')}<circle class="cloth" r="13"/></g></defs>${
+  range(9).flatMap(r => range(5).map(c => `<use href="#leaves" transform="translate(${c * 140} ${r * 140})"/><path class="cloth" d="${solidDiamond(c * 140 + 70, r * 140, 12, 20)}${solidDiamond(c * 140, r * 140 + 70, 20, 12)}"/>`)).join('')}`);
 
 /* ---------- The wallpapers ---------- */
 
@@ -915,16 +945,186 @@ export const wallpapers = [
     draw: () => svg('pair one', '-44 -140 256 210', annam() + annamLotus + water(-40, 210)) + svg('knot one', '-118 -118 236 236', knotKolam()) +
       svg('pair two', '-212 -140 424 210', both(annam()) + annamLotus + water(-210, 210))
   },
-  { id: 'silk', draw: () => cover('sheen', ['shade-2', 'shade-1', 'shade-2'], false) + buttas() + sariBorder('one', true) + sariBorder('two', false) },
-  { id: 'olai', draw: () => cover('dusk', ['shade-1', 'shade-2']) + leafStack() + leafFan() },
+  { id: 'silk', draw: () => cover('sheen', ['shade-2', 'shade-1', 'shade-2'], false, gold('zari')) + buttas() + sariBorder('one', true) + sariBorder('two', false) },
+  { id: 'olai', draw: () => cover('dusk', ['shade-1', 'shade-2'], true, leafGold) + picture('olai stand one', 'leaves') + leafFan() },
   { id: 'tiles', draw: () => tileLines() + tiles('one', starTile) + tiles('two', roundTile) },
   { id: 'thinai', draw: fiveLands },
   { id: 'padi', draw: () => cover('earth', ['shade-1', 'shade-2'], false) + stepKolam('stand one') + stepKolam('two') },
   { id: 'kumari', draw: () => cover('sky', ['shade-1', 'shade-1', 'shade-3']) + dawn() + sea() + statue('stand one') + statue('two') + boats() },
   { id: 'sungudi', draw: () => cover('dye', ['shade-1', 'shade-3'], false) + ties('one', true) + ties('two', false) },
-  { id: 'thanjavur', draw: () => cover('glow', ['shade-1', 'shade-2'], false) + goldArch('stand one') + goldArch('two') },
-  { id: 'mat', draw: () => cover('straw', ['shade-1', 'shade-2']) + matEdge('one', true) + matEdge('two', false) }
+  { id: 'thanjavur', draw: () => cover('glow', ['shade-1', 'shade-2'], false, gold('gold')) + goldArch('stand one') + goldArch('two') },
+  { id: 'mat', draw: () => cover('straw', ['shade-1', 'shade-2']) + matEdge('one', true) + matEdge('two', false) },
+  { id: 'pongal', draw: () => picture('craft stand', 'pongal') },
+  { id: 'bull', draw: () => picture('craft stand', 'bull') },
+  { id: 'kalasam', draw: () => picture('craft stand', 'kalasam') + picture('craft hidden', 'garland') },
+  { id: 'music', draw: () => picture('craft stand', 'music') },
+  { id: 'feast', draw: () => picture('craft stand', 'feast') },
+  { id: 'dancer', draw: () => picture('craft stand', 'dancer') },
+  { id: 'car', draw: () => picture('craft stand', 'car') },
+  { id: 'elephants', draw: () => procession() + picture('craft hidden', 'elephant') },
+  { id: 'lattice', draw: () => latticeLines() + lattice() + leafCircles() }
 ];
+
+/* ---------- Where the art stands ---------- */
+
+// open: the words over the whole ground, with the art placed by wallpaper.css. scene: the art large on a dark band
+// that has the code and the small kural. panel: the art in a block of its own, at the right or on top.
+// Each art's places, which its kurals take in turn
+const OPEN = ['open'], SCENE = ['open', 'scene'], PANEL = ['open', 'panel'], ALL = ['open', 'scene', 'panel'];
+const placesByArt = {
+  gopuram: ALL, palmyra: ALL, kumari: ALL, pond: ALL, lamp: ALL, annam: ALL, shapes: ALL, lotus: ALL, flora: ALL, valluvar: ALL,
+  pongal: ALL, bull: ALL, kalasam: ALL, music: ALL, feast: ALL, dancer: ALL, car: ALL, elephants: ALL, lattice: PANEL, olai: ALL,
+  hills: SCENE, thinai: SCENE, mandala: PANEL, kumkum: PANEL, sandal: PANEL, kolam: PANEL, mango: PANEL, vine: PANEL, silk: PANEL,
+  tiles: PANEL, mat: PANEL, padi: PANEL, thanjavur: PANEL
+};
+export const places = ALL;
+export const placesOf = (art) => placesByArt[art] || OPEN;
+// On a tall wallpaper these would be small or end in a straight line above the code, so there they always stand on the band
+const GROUNDED = ['gopuram', 'palmyra', 'hills', 'kumari', 'thinai', 'pond', 'lotus', 'flora', 'shapes', 'lamp', 'annam', 'olai',
+  'pongal', 'bull', 'kalasam', 'music', 'feast', 'dancer', 'car'];
+export const placeIn = ({ art, place }, width, height) => place === 'open' && height >= width && GROUNDED.includes(art) ? 'scene' : place;
+
+// The block of a panel: at the right, or on top of a tall wallpaper
+export const panelBox = (width, height) => width > height * 0.85
+  ? { side: true, x: width * 0.69, y: 0, width: width * 0.31, height } : { side: false, x: 0, y: 0, width, height: height * 0.3 };
+
+// The art of a scene or panel as the content of an <svg> of width by height, the same on the website and in the
+// server's pictures. A scene stands on floor; low is the room under all words and tall the room at the right,
+// where the second line is short. box is a panel's block
+export function placedArt({ art, place, alt }, number, { width, height, floor, low, tall, box }) {
+  const pieces = {};
+  for (const [, name, viewBox, content] of wallpapers.find(w => w.id === art).draw(number).matchAll(/<svg class="([^"]+)" viewBox="([^"]+)"[^>]*>([\s\S]*?)<\/svg>/g)) {
+    pieces[name.trim()] = { view: viewBox.split(' ').map(Number), content };
+  }
+  const gradients = (pieces.cover?.content.match(/<linearGradient[\s\S]*?<\/linearGradient>/g) || []).join('');
+  // Only the kind of piece is kept as its class, as .one, .two and .m1 have places in the stylesheet
+  const put = (name, high, x, bottom, align = 0.5) => {
+    const { view: [left, top, w, h], content } = pieces[name], scale = high / h;
+    return `<g class="${name.split(' ')[0]}" style="translate:none" transform="translate(${n1(x - align * w * scale - left * scale)} ${n1(bottom - high - top * scale)}) scale(${scale.toFixed(4)})">${content}</g>`;
+  };
+  // A long piece, at least as wide as the wallpaper. What is too high goes on below the floor
+  const along = (name, high, from = 0) => {
+    const [, , w, h] = pieces[name].view, scale = Math.max(high / h, width / (w - from));
+    return put(name, h * scale, -from * scale, floor - high + h * scale, 0);
+  };
+  const disc = (size, x, bottom) => `<circle class="orb" cx="${n1(x)}" cy="${n1(bottom - size / 2)}" r="${n1(size / 2)}"/>`;
+  const highIn = (name, room, wide) => Math.min(room, wide * pieces[name].view[3] / pieces[name].view[2]);
+
+  if (place === 'scene') {
+    const wide = width > height, x = width * (wide ? 0.8 : 0.68), most = width * (wide ? 0.36 : 0.6);
+    const hero = (name, part = 1, room = most) => highIn(name, tall * part, room);
+    const land = () => along('land', Math.min(low * 0.6, floor * 0.2), 160);
+    const drawn = {
+      gopuram() {
+        const name = alt ? 'towers two' : 'towers one', high = hero(name, 0.97, alt && !wide ? width * 0.8 : most), at = alt && !wide ? width / 2 : x;
+        return disc(high * (alt ? 0.8 : 0.6), at - high * (alt ? 0 : 0.36), floor - high * (alt ? 0.28 : 0.16)) + land() + put(name, high, at, floor);
+      },
+      palmyra() {
+        const name = alt ? 'grove two' : 'grove one', high = hero(name, 0.97, alt && !wide ? width * 0.88 : most), at = alt && !wide ? width / 2 : x;
+        return disc(high * (alt ? 0.9 : 0.58), at - high * 0.24, floor - high * 0.16) + land() + put(name, high, at, floor);
+      },
+      hills: () => (alt ? disc(low * 0.6, x, floor - low * 0.42) : '') + along('hills', low * 1.02, alt ? 2100 : 500),
+      thinai: () => along('lands', low * 1.02, alt ? 1500 : 200),
+      kumari() {
+        const water = Math.min(low * 0.4, floor * 0.16), high = Math.min(tall - water * 0.6, most * 1.4), at = alt ? x - most * 0.12 : x;
+        return put('dawn', high * 1.7, at, floor - water + high * 0.85) + along('sea', water) + put('statue stand one', high, at, floor - water * 0.6) +
+          put('boats', Math.min(low * 0.5, high * 0.4), wide ? width * 0.54 : width * 0.22, floor - water * 0.55);
+      },
+      pond() {
+        const high = hero('pond', 1);
+        return disc(high * (alt ? 0.66 : 0.5), width - high * (alt ? 0.6 : 0.68), floor - high * (alt ? 0.12 : 0.42)) + put('pond', high, width, floor, 1);
+      },
+      lamp: () => alt ? along('lamps two', Math.min(low * 0.85, floor * 0.22), 60) : put('lamps one', hero('lamps one', 0.96), wide ? x + width * 0.04 : width / 2, floor),
+      annam: () => put('pair two', hero('pair two', 0.96, wide ? most : width * 0.8), wide ? x : width / 2, floor - low * 0.03),
+      shapes() {
+        const high = hero('meadow', 0.95);
+        return put('blob b2', high * 1.25, x + high * 0.1, floor + high * 0.5) + put('blob b3', high * 0.6, x - high * 0.42, floor + high * 0.08) + put('seeds s1', high * 0.24, x - high * 0.62, floor - high * 0.62) + put('meadow', high, x, floor);
+      },
+      lotus() {
+        const high = hero('blooms', 1.15, most * 1.1);
+        return put('blooms', high, alt ? width - high * 0.32 : width - high * 0.5, floor + high * 0.16);
+      },
+      flora: () => { const high = hero('bouquet', 1.1, most * 1.15); return put('bouquet', high, width + high * (alt ? 0.2 : 0.06), floor + high * 0.12, 1); },
+      pongal: () => { const high = hero('craft stand', 0.97, wide ? most : width * 0.8), at = wide ? x : width / 2; return disc(high * 0.74, at, floor - high * 0.12) + put('craft stand', high, at, floor); },
+      bull: () => { const high = hero('craft stand', 0.94, wide ? most : width * 0.8), at = wide ? x : width / 2; return disc(high * 0.8, at - high * 0.2, floor - high * 0.14) + put('craft stand', high, at, floor); },
+      kalasam: () => put('craft stand', hero('craft stand', 0.96), wide ? x : width / 2, floor),
+      music: () => put('craft stand', hero('craft stand', 0.92, wide ? most : width * 0.72), wide ? x : width / 2, floor - low * 0.04),
+      feast: () => put('craft stand', hero('craft stand', 0.9, wide ? most * 1.1 : width * 0.84), wide ? x : width / 2, floor - low * 0.06),
+      dancer: () => { const high = hero('craft stand', 0.97), at = wide ? x : width / 2; return disc(high * 0.8, at, floor - high * 0.1) + put('craft stand', high, at, floor - low * 0.02); },
+      car: () => { const high = hero('craft stand', 0.97), at = wide ? x : width / 2; return disc(high * 0.8, at, floor - high * 0.12) + put('craft stand', high, at, floor); },
+      olai: () => put('olai stand one', hero('olai stand one', 0.92, wide ? most : width * 0.72), wide ? x : width / 2, floor - low * 0.05),
+      elephants: () => along('strip', Math.min(low * 0.95, floor * 0.26), 40),
+      valluvar() {
+        const high = hero('valluvar', 1, wide ? most : width * 0.8), at = wide ? x : width / 2;
+        return `<g class="art">${put('kolam', high, at, floor + high * 0.018)}${put('valluvar', high, at, floor + high * 0.018)}</g>`;
+      }
+    };
+    // One fine row of diamonds along the top of the band
+    const size = Math.min(width, height) * 0.0065, step = size * 5;
+    return `${gradients}${drawn[art]()}<path class="band" d="M0 ${n1(floor)}H${n1(width)}V${n1(height)}H0Z"/><path class="band-edge" d="${range(Math.ceil(width / step)).map(i => {
+      const x = (i + 0.5) * width / Math.ceil(width / step), y = floor + size * 2.4;
+      return `M${n1(x)} ${n1(y - size)}l${n1(size)} ${n1(size)} ${n1(-size)} ${n1(size)} ${n1(-size)} ${n1(-size)}z`;
+    }).join('')}"/>`;
+  }
+
+  const { x: left, y: top, width: w, height: h } = box, x = left + w / 2, end = top + h, middle = top + h / 2, short = Math.min(w, h);
+  const fit = (name, wide, high) => highIn(name, h * high, w * wide);
+  const centred = (name, wide, high) => { const size = fit(name, wide, high); return put(name, size, x, middle + size / 2); };
+  // Rows of one strip, which is drawn once and used again
+  const rows = (name, high) => {
+    const { view: [, , , tallness], content } = pieces[name], scale = high / tallness, start = left - (130 * scale - w % (130 * scale)) / 2;
+    return `<defs><g id="row">${content}</g></defs><g class="strip">${range(Math.ceil(h / high)).map(i => `<use href="#row" transform="translate(${n1(start)} ${n1(top + i * high)}) scale(${scale.toFixed(4)})"/>`).join('')}</g>`;
+  };
+  const drawn = {
+    gopuram: () => { const high = fit('towers one', 0.96, 0.84); return disc(Math.min(w * 0.86, high * 0.72), x, end - high * 0.42) + put('towers one', high, x, end); },
+    palmyra: () => { const high = fit('grove one', 1.35, 0.86); return disc(Math.min(w * 0.7, high * 0.6), x - high * 0.14, end - high * 0.3) + put('grove one', high, x + high * 0.04, end); },
+    kumari() {
+      const water = h * 0.16, high = Math.min(h * 0.7, w * 1.35);
+      return put('dawn', high * 1.6, x, end - water + high * 0.8) + put('sea', water, left, end, 0) + put('statue stand one', high, x, end - water * 0.55);
+    },
+    pond: () => { const high = fit('pond', 1.15, 0.8); return disc(high * 0.5, x - w * 0.16, end - high * 0.62) + put('pond', high, left + w, end, 1); },
+    lamp: () => put('lamps one', fit('lamps one', 0.92, 0.84), x, end - h * 0.05),
+    annam: () => box.side ? centred('pair one', 0.8, 0.8) : centred('pair two', 0.8, 0.8),
+    shapes: () => { const high = fit('meadow', 1, 0.8); return put('blob b1', short * 0.9, left + w * 0.2, top + short * 0.55) + put('blob b2', high * 1.2, x + w * 0.2, end + high * 0.45) + put('blob b3', high * 0.6, x - w * 0.2, end - high * 0.1) + put('meadow', high, x, end); },
+    lotus: () => { const high = fit('blooms', 1.25, 1); return put('blooms', high, x + w * 0.06, end + high * 0.13); },
+    flora: () => { const high = fit('bouquet', 1.5, 0.95); return put('bouquet', high, x + high * 0.06, end + high * 0.09); },
+    valluvar() {
+      const high = fit('valluvar', 0.98, 0.96), bottom = box.side ? middle + high / 2 : end + high * 0.018;
+      return `<g class="art">${put('kolam', high, x, bottom)}${put('valluvar', high, x, bottom)}</g>`;
+    },
+    // One great flower, cut by the edges, or two
+    mandala: () => put('mandala m1', Math.max(w, h) * 0.98, alt ? left + w : x, middle + Math.max(w, h) * 0.49),
+    kumkum: () => alt ? put('mandala m1', short * 1.3, left + w, top + short * 0.65) + put('mandala m2', short * 1.3, left, end + short * 0.65) : put('mandala m1', Math.max(w, h) * 0.98, x, middle + Math.max(w, h) * 0.49),
+    sandal: () => put('mandala m1', short * 0.8, left + w * 0.1, top + short * 0.5) + put('mandala m2', short * 0.8, left + w, top + h * 0.35 + short * 0.4) + put('mandala m3', short * 1.5, x, end + short * 0.6),
+    kolam: () => box.side ? put('pulli k1 one', w * 1.02, x, middle + w * 0.51) : put('pulli k1 one', h * 0.94, x, end - h * 0.03),
+    mango: () => centred('mangoes one', 0.96, 0.92),
+    vine() {
+      if (!box.side) return put('creeper one', h * 0.7, left - w * 0.1, middle + h * 0.35, 0);
+      return put('creeper two side-1', w * 0.62 * 11000 / 224, x, top + w * 0.62 * 11000 / 224 - w * 0.3);
+    },
+    silk() {
+      const edge = Math.min(h * 0.24, w * 0.42), row = Math.min(w * 1.1, h) / 4;
+      return `<path class="sari" d="M${n1(left)} ${n1(top)}h${n1(w)}v${n1(h)}h${n1(-w)}Z"/>${put('field-art two', row * 9, left, top + row * 9, 0)}${put(alt ? 'strip two' : 'strip one', edge, left, end, 0)}`;
+    },
+    olai: () => centred('olai stand one', 0.9, 0.86),
+    tiles: () => rows(alt ? 'strip two' : 'strip one', box.side ? w / 3 : h / 2),
+    mat: () => rows(alt ? 'strip two' : 'strip one', box.side ? w * 0.42 : h / 2),
+    pongal: () => { const high = fit('craft stand', box.side ? 1.3 : 0.9, 0.86); return disc(Math.min(w * 0.84, high * 0.9), x, end - high * 0.24) + put('craft stand', high, x, end); },
+    bull: () => { const high = fit('craft stand', 0.94, 0.84); return disc(Math.min(w * 0.7, high), x - w * 0.06, end - (box.side ? h * 0.2 + high * 0.2 : high * 0.1)) + put('craft stand', high, x, box.side ? end - h * 0.2 : end); },
+    kalasam: () => put('craft stand', fit('craft stand', 0.8, 0.62), x, end - h * 0.04) + put('craft hidden', w * (box.side ? 0.47 : 0.24), x, top + w * (box.side ? 0.47 : 0.24)),
+    music: () => centred('craft stand', 0.94, 0.88),
+    feast: () => centred('craft stand', 0.96, 0.92),
+    dancer: () => { const high = fit('craft stand', 0.86, 0.84); return disc(Math.min(w * 0.84, high * 0.8), x, middle + high * 0.3) + put('craft stand', high, x, middle + high / 2); },
+    car: () => centred('craft stand', 0.86, 0.88),
+    elephants: () => centred('craft hidden', 0.92, 0.8),
+    lattice: () => { const high = w * 2.02; return put(alt ? 'craft hidden circles' : 'craft hidden', Math.max(high, h * 1.02), x, top + Math.max(high, h * 1.02)); },
+    padi: () => centred('steps stand one', 0.98, 0.98),
+    thanjavur: () => put('arch stand one', fit('arch stand one', 0.92, 0.9), x, end)
+  };
+  // Last the ground of the words, which covers what stands out of the block
+  const words = box.side ? `M0 0H${n1(left)}V${n1(height)}H0Z` : `M0 ${n1(end)}H${n1(width)}V${n1(height)}H0Z`;
+  return `${gradients}<path class="panel" d="M${n1(left)} 0H${n1(left + w)}V${n1(end)}H${n1(left)}Z"/>${drawn[art]()}<path class="page" d="${words}"/>`;
+}
 
 // Sizes of a saved picture: width and height in pixels
 export const sizes = {
@@ -939,17 +1139,29 @@ export const kuralOn = (year, month, date) => (Math.floor(Date.UTC(year, month, 
 export const tints = ['sandal', 'turmeric', 'leaf', 'indigo', 'dusk', 'palm', 'kumkum', 'night'];
 
 // A whole number gives one mix of art, colours and place, always the same one. Neighbouring
-// numbers differ in art and colours, and 224 in a row are all different. layout is for the lettering
+// numbers differ in art and colours, and 296 in a row are all different. layout is for the lettering
 export const mix = (seed) => {
   const round = Math.floor(seed / wallpapers.length), place = seed + round + Math.floor(seed / (wallpapers.length * tints.length));
+  const art = wallpapers[seed % wallpapers.length].id;
   return {
-    art: wallpapers[seed % wallpapers.length].id,
-    tint: tints[(seed * 3 + 3 - Math.floor(round / 2) % 4) % tints.length],
+    art,
+    tint: tints[(seed * 3 + 3) % tints.length],
     flip: place % 2 === 1,
     alt: (place >> 1) % 2 === 1,
-    layout: layouts[round % layouts.length]
+    layout: layouts[round % layouts.length],
+    place: placesOf(art)[(seed + round) % placesOf(art).length]
   };
 };
 
 // The flower between the names at the top, in a square of 12
 export const flowerDot = '<path fill="currentColor" d="M6 5.6C3.6 4 3.9 1.6 6 0 8.1 1.6 8.4 4 6 5.6ZM6.4 6C8 3.6 10.4 3.9 12 6 10.4 8.1 8 8.4 6.4 6ZM6 6.4C8.4 8 8.1 10.4 6 12 3.9 10.4 3.6 8 6 6.4ZM5.6 6C4 8.4 1.6 8.1 0 6 1.6 3.9 4 3.6 5.6 6Z"/>';
+
+// The look of a kural with what is chosen in place of its own: any of art, tint, layout and place. Where the
+// art is not chosen, it is the next one that has the chosen place
+export function lookOf(seed, { art, tint, layout, place } = {}) {
+  let look = mix(seed);
+  if (!art && place) for (let next = seed; !placesOf(look.art).includes(place); next++) look = { ...look, art: mix(next).art };
+  look = { ...look, ...(tint && { tint }), ...(layout && { layout }), art: art || look.art };
+  const own = placesOf(look.art);
+  return { ...look, place: own.includes(place) ? place : own[(seed + Math.floor(seed / wallpapers.length)) % own.length] };
+}

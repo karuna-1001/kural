@@ -27,6 +27,18 @@ describe('website', () => {
     for (const file of files) expect((await request.get(file)).status).toBe(200);
   });
 
+  test('every drawing a wallpaper asks for is there, and small', async () => {
+    const { arts, picturesOf } = require('../src/preview/draw');
+    const names = arts.flatMap(picturesOf);
+    expect(names.length).toBeGreaterThan(8);
+    for (const name of names) {
+      const res = await request.get(`/art/${name}.svg`);
+      expect([name, res.status, res.type]).toEqual([name, 200, 'image/svg+xml']);
+      expect(res.body.length).toBeLessThan(60000);
+    }
+    expect(fs.readdirSync(path.join(__dirname, '../web/art')).sort()).toEqual(names.map(name => `${name}.svg`).sort());
+  });
+
   test('unknown addresses still get a JSON 404', async () => {
     const res = await request.get('/api/nothing');
     expect(res.status).toBe(404);
@@ -57,15 +69,15 @@ describe('shared links', () => {
     expect(text).not.toContain('<script>x');
   });
 
-  // 28 kurals in a row have the 28 drawings, 56 later in their other arrangement, and 1282 has the longest line
-  test.each(['home', 'adhikaram/133', 'kural/1282', ...Array.from({ length: 28 }, (_, i) => [i + 1, i + 57]).flat().map(n => `kural/${n}`)])('draws %s', async (picture) => {
+  // 37 kurals in a row have the 37 drawings, 74 later in their other arrangement, and 1282 has the longest line
+  test.each(['home', 'adhikaram/133', 'kural/1282', ...Array.from({ length: 37 }, (_, i) => [i + 1, i + 75]).flat().map(n => `kural/${n}`)])('draws %s', async (picture) => {
     const res = await request.get(`/preview/${picture}.png`);
     expect([res.status, res.type]).toEqual([200, 'image/png']);
     expect([res.body.readUInt32BE(16), res.body.readUInt32BE(20)]).toEqual([1200, 630]);
   });
 
-  // The lettering comes every 28th kural, each time in the next of its eleven layouts
-  test.each(Array.from({ length: 11 }, (_, i) => 15 + 28 * i))('draws the lettering of kural %i', async (number) => {
+  // The lettering comes every 37th kural, each time in the next of its eleven layouts
+  test.each(Array.from({ length: 11 }, (_, i) => 15 + 37 * i))('draws the lettering of kural %i', async (number) => {
     expect((await request.get(`/preview/kural/${number}.png`)).type).toBe('image/png');
   });
 

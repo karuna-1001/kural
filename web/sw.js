@@ -1,6 +1,6 @@
 // Lets the site open without internet. For the site itself the network comes first, so nothing goes
 // stale; the copies kept here are used only when it cannot be reached
-const CACHE = 'kural-4';
+const CACHE = 'kural-5';
 const SHELL = ['/', '/app.js', '/export.js', '/png.js', '/qr.js', '/commentary.js', '/wallpapers.js', '/fonts.css', '/style.css', '/wallpaper.css', '/messages/ta.json', '/messages/en.json', '/kurals.json', '/manifest.webmanifest', '/icons/icon.svg'];
 const FONTS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'https://cdn.jsdelivr.net'];
 
@@ -19,7 +19,8 @@ self.addEventListener('activate', (event) => {
 // Chapters with their commentary are kept, but not searches, which have no end. The API may be at
 // another address
 const isChapter = (url) => url.pathname === '/api/couplets/search' && url.searchParams.has('chapter');
-const kept = (url) => FONTS.includes(url.origin) || (url.origin === location.origin && SHELL.includes(url.pathname));
+// and the drawings of wallpapers once they have been shown
+const kept = (url) => FONTS.includes(url.origin) || (url.origin === location.origin && (SHELL.includes(url.pathname) || url.pathname.startsWith('/art/')));
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;

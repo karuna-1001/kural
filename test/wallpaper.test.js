@@ -31,7 +31,7 @@ describe('GET /api/wallpaper', () => {
 
   test.each(['kural=0', 'kural=1331', 'kural=x', 'kural=1&kural=2', 'size=huge', 'width=500', 'size=phone&width=500&height=500', 'width=100&height=100',
     'width=3841&height=2000', 'width=3000&height=3000', 'width=2000&height=300', 'colour=pink', 'background=cat', 'colour=grey&colour=leaf', 'explanation=muva',
-    'words=0', 'words=2-', 'words=a', 'layout=star', 'layout=big&background=lotus', 'qr=1', 'small=1'
+    'words=0', 'words=2-', 'words=a', 'layout=star', 'layout=big&background=lotus', 'place=left', 'place=scene&background=mandala', 'place=panel&layout=big', 'qr=1', 'small=1'
   ])('refuses %s', async (query) => {
     const res = await get(`?${query}`);
     expect([res.status, res.body.error]).toEqual([400, 'Validation failed']);
@@ -68,13 +68,14 @@ test('when the drawing process stops, only the picture being drawn is lost', asy
 });
 
 test('the API documentation lists every size, colour and background', () => {
-  const { arts, sizes, tints } = require('../src/preview/draw');
+  const { arts, places, sizes, tints } = require('../src/preview/draw');
   const { explanations } = require('../src/preview/explanations');
   const { parameters } = require('../src/swagger.json').paths['/api/wallpaper'].get;
   const listed = (name) => parameters.find(p => p.name === name).schema.enum;
   expect(listed('size')).toEqual(Object.keys(sizes));
   expect(listed('colour')).toEqual([...tints, 'grey']);
   expect(listed('background')).toEqual(arts);
+  expect(listed('place')).toEqual(places);
   expect(listed('explanation')).toEqual([...explanations, 'none']);
 });
 
@@ -140,6 +141,68 @@ test('every kural can be laid out with one word large and a QR code, in every le
     expect(drawSvg({ ...drawing, lines: [first], small: whole, partial: true, link, width: 1920, height: 1080 })).not.toMatch(/NaN|undefined|Infinity/);
   }
 }, 30000);
+
+describe('scenes and panels', () => {
+  const { arts, drawSvg, places, placesOf } = require('../src/preview/draw');
+  const { cardFor } = require('../src/preview/cards');
+  const { explanationOf } = require('../src/preview/explanations');
+  const { kurals } = require('../src/book');
+  const subject = async (number) => ({
+    ...(await cardFor('kural', String(number))).drawing, link: `https://example.com/kural/${number}`, note: 'மரபு சீர் பிரிப்பு',
+    small: kurals.get(number).tamil_traditional.map(line => [{ word: line }]), explanation: explanationOf(number, 'parimelazhagar')
+  });
+  const shapes = [[1920, 1080], [1170, 2532], [1080, 1080]];
+
+  test.each(arts)('draws %s in each of its places', async (art) => {
+    const drawing = await subject(391);
+    for (const [width, height] of shapes) {
+      const pictures = placesOf(art).map(place => drawSvg({ ...drawing, art, place, width, height }));
+      for (const picture of pictures) expect(picture).not.toMatch(/NaN|undefined|Infinity/);
+      const has = (part) => pictures.map(picture => picture.includes(`<path class="${part}"`));
+      expect(has('panel')).toEqual(placesOf(art).map(place => place === 'panel'));
+      if (width > height) expect(has('band')).toEqual(placesOf(art).map(place => place === 'scene'));
+    }
+  });
+
+  test('every kural can have each place, in every shape', async () => {
+    for (let number = 1; number <= 1330; number++) {
+      const drawing = await subject(number), [width, height] = shapes[number % 3];
+      for (const place of places) expect(drawSvg({ ...drawing, place, width, height })).not.toMatch(/NaN|undefined|Infinity/);
+    }
+  }, 60000);
+
+  test('each gradient a drawing uses is there, also in grey', async () => {
+    const drawing = await subject(1);
+    // The lotuses of the lotus background have plain colours in place of the pond's gradients
+    for (const art of arts.filter(id => id !== 'lotus')) for (const place of placesOf(art)) for (const grey of [false, true]) for (const [width, height] of shapes) {
+      const picture = drawSvg({ ...drawing, art, place, grey, width, height });
+      const [, rules, shown] = picture.match(/<style>([\s\S]*?)<\/style>([\s\S]*)/), classes = new Set([...shown.matchAll(/class="([^"]+)"/g)].flatMap(m => m[1].split(' ')));
+      const painted = [...rules.matchAll(/([^{}]+)\{[^}]*url\(#([\w-]+)\)/g)].filter(([, selector]) => [...selector.matchAll(/\.([\w-]+)/g)].every(m => classes.has(m[1]))).map(m => m[2]);
+      const used = [...shown.matchAll(/(?:url\(|href=")#([\w-]+)/g)].map(m => m[1]);
+      for (const id of [...painted, ...used]) expect([art, place, grey, id, shown.includes(`id="${id}"`)]).toEqual([art, place, grey, id, true]);
+    }
+  });
+
+  test('the API gives a picture for each place', async () => {
+    const bodies = [];
+    for (const place of places) {
+      const res = await get(`?kural=1&background=bull&place=${place}&width=600&height=400`);
+      expect([res.status, res.type]).toEqual([200, 'image/png']);
+      bodies.push(res.body.toString('base64'));
+    }
+    expect(new Set(bodies).size).toBe(3);
+  });
+
+  test('296 kurals in a row all look different', () => {
+    const source = require('fs').readFileSync(require('path').join(__dirname, '../web/wallpapers.js'), 'utf8').replace(/^export /gm, '');
+    const { mix } = new Function(`${source}; return { mix };`)();
+    for (const from of [0, 500, 1034]) {
+      const looks = Array.from({ length: 296 }, (_, i) => mix(from + i));
+      expect(new Set(looks.map(({ art, tint }) => art + tint)).size).toBe(296);
+      looks.slice(1).forEach((look, i) => expect([look.art === looks[i].art, look.tint === looks[i].tint]).toEqual([false, false]));
+    }
+  });
+});
 
 test('a line under the small kural says that it is the traditional form', async () => {
   const { drawSvg } = require('../src/preview/draw');

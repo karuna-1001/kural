@@ -2,7 +2,7 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const { query, matchedData } = require('express-validator');
-const { arts, kuralOn, layouts, sizes, tints } = require('../preview/draw');
+const { arts, kuralOn, layouts, places, placesOf, sizes, tints } = require('../preview/draw');
 const { kurals } = require('../book');
 const { forms } = require('../../web/messages/ta.json');
 const { cardFor, inRange, TOTAL } = require('../preview/cards');
@@ -49,6 +49,11 @@ const validate = [
     if (req.query.layout !== undefined && ![undefined, 'letters'].includes(req.query.background)) throw new Error('layout is for the background letters');
     return true;
   }),
+  choice('place', places),
+  query('place').custom((place, { req: { query: { background, layout } } }) => {
+    if (places.includes(place) && (background || layout) && !placesOf(background || 'letters').includes(place)) throw new Error(`The background ${background || 'letters'} has only: ${placesOf(background || 'letters').join(', ')}`);
+    return true;
+  }),
   query('words').optional().custom(value => typeof value === 'string' && /^[1-9]\d?(-[1-9]\d?)?$/.test(value)).withMessage('words must be a number or a range, such as 1-2'),
   choice('qr', ['none']),
   choice('small', ['none']),
@@ -67,7 +72,7 @@ function chooseWords(drawing, [from, to = from]) {
 }
 
 router.get('/', limiter, validate, async (req, res) => {
-  const { kural, size = 'computer', colour, background, explanation = 'parimelazhagar', layout, words, qr, small, download, ...sides } = matchedData(req);
+  const { kural, size = 'computer', colour, background, explanation = 'parimelazhagar', layout, place, words, qr, small, download, ...sides } = matchedData(req);
   const now = Math.floor(Date.now() / 1000) + INDIA, today = new Date(now * 1000);
   const number = kural === 'random' ? 1 + Math.floor(Math.random() * TOTAL)
     : kural === 'today' ? kuralOn(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()) : +kural;
@@ -83,7 +88,7 @@ router.get('/', limiter, validate, async (req, res) => {
     drawing.note = forms.traditional;
   }
   if (qr !== 'none') drawing.link = `${site}/kural/${number}?${words ? `words=${words}&` : ''}qr`; // see welcomeScan in web/app.js
-  const png = await pictureOf({ ...drawing, width, height, art: background || (layout && 'letters'), layout, ...(colour === 'grey' ? { grey: true } : { tint: colour }) });
+  const png = await pictureOf({ ...drawing, width, height, art: background || (layout && 'letters'), layout, place, ...(colour === 'grey' ? { grey: true } : { tint: colour }) });
   res.set('Cache-Control', kural === 'random' ? 'no-store' : `public, max-age=${kural === 'today' ? DAY - now % DAY : 7 * DAY}`);
   res.set('Content-Disposition', `${download ? 'attachment' : 'inline'}; filename="kural-${number}-${width}x${height}${colour ? `-${colour}` : ''}.png"`);
   res.type('png').send(png);
