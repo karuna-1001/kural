@@ -28,9 +28,8 @@ describe('website', () => {
   });
 
   test('every drawing a wallpaper asks for is there, and small', async () => {
-    const { arts, picturesOf } = require('../src/preview/draw');
-    const names = arts.flatMap(art => picturesOf(art));
-    expect(names.length).toBeGreaterThan(20);
+    const { allPictures: names } = require('../src/preview/draw');
+    expect(names.length).toBeGreaterThan(50);
     for (const name of names) {
       const res = await request.get(`/art/${name}.svg`);
       expect([name, res.status, res.type]).toEqual([name, 200, 'image/svg+xml']);

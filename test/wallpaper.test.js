@@ -169,8 +169,7 @@ describe('scenes', () => {
     for (const [width, height] of shapes) {
       const pictures = placesOf(art).map(place => drawSvg({ ...drawing, art, place, width, height }));
       for (const picture of pictures) expect(picture).not.toMatch(/NaN|undefined|Infinity/);
-      const has = (part) => pictures.map(picture => picture.includes(`<path class="${part}"`));
-      if (width > height) expect(has('band')).toEqual(placesOf(art).map(place => place === 'scene'));
+      if (width > height) expect(new Set(pictures).size).toBe(placesOf(art).length);
     }
   });
 

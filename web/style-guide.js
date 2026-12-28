@@ -1,25 +1,69 @@
 // The style guide, at /style-guide.html: every design element of the wallpapers by category, drawn from the same code as
 // the wallpapers. A new drawing in web/art needs a line in drawings; test/website.test.js checks that
-import { flowerDot, grounds, layouts, lettering, picturesOf, placedArt, pictures, placesOf, tints, wallpapers } from './wallpapers.js';
+import { allPictures, borders, bordersOf, corners, figuresOf, flowerDot, grounds, layouts, lettering, picturesOf, placedArt, pictures, placesOf, tints, wallpapers } from './wallpapers.js';
 import { qrPicture } from './qr.js';
 
 // The files of web/art: [category, what it is about, [file, name in Tamil, name in English]...]
 const drawings = [
-  ['Valluvar and people', 'The poet first, then dance and dolls.', ['valluvar', 'வள்ளுவர்', 'Valluvar writing'], ['medallion', 'வள்ளுவர் பதக்கம்', 'Valluvar medallion'],
-    ['statue', 'வள்ளுவர் சிலை', 'Valluvar statue'], ['dancer', 'பரதம்', 'Bharatanatyam dancer'], ['horse', 'பொய்க்கால் குதிரை', 'Dummy horse dance'], ['doll', 'கொலு பொம்மை', 'Kolu doll']],
-  ['Birds and animals', 'From poems, farms and processions.', ['annam', 'அன்னம்', 'Annam with lotus'], ['annam-2', 'அன்னம்', 'Annam, upright'], ['bull', 'காளை', 'Bull'],
-    ['cart', 'மாட்டு வண்டி', 'Bullock cart'], ['elephant', 'யானை', 'Elephant, repeats as a row']],
-  ['Temple, lamps and festivals', 'Things from temples, homes and the harvest.', ['gopuram', 'கோபுரம்', 'Temple tower'], ['car', 'தேர்', 'Temple car'], ['vilakku', 'குத்துவிளக்கு', 'Standing lamp'],
-    ['agal', 'அகல் விளக்கு', 'Clay lamp'], ['agal-kolam', 'அகலும் கோலமும்', 'Clay lamp on a kolam'], ['hanging', 'தொங்கு விளக்கு', 'Hanging lamps, repeat as a row'],
-    ['pongal', 'பொங்கல்', 'Pongal pot and sugarcane'], ['kalasam', 'கலசம்', 'Kalasam'], ['music', 'நாதசுரமும் தவிலும்', 'Nadaswaram and thavil'], ['olai', 'ஓலைச்சுவடி', 'Palm-leaf book and stylus']],
-  ['Mandalas, kolams and borders', 'Mandalas are cut by the right edge. Borders repeat along the band.', ['mandala', 'மண்டலம்', 'Mandala'], ['star', 'நட்சத்திரக் கோலம்', 'Star kolam'],
-    ['kolam-row', 'கோல வரிசை', 'Kolam row'], ['kolam-net', 'கோல வலை', 'Kolam net'], ['kolam-loop', 'கோலச் சுழி', 'Kolam loops'],
-    ['temple-lotus', 'கோபுரத் தாமரை', 'Temple steps and lotus'], ['temple-lotus-2', 'கோபுரத் தாமரை', 'Temple steps and lotus, bolder'], ['lotus-vine', 'தாமரைக் கொடி', 'Lotus vine']]
+  ['Valluvar and people', 'Large and pale, behind the kural.', ['valluvar', 'வள்ளுவர்', 'Valluvar writing'], ['medallion', 'வள்ளுவர் பதக்கம்', 'Valluvar medallion'], ['statue', 'வள்ளுவர் சிலை', 'Valluvar statue'],
+    ['dancer', 'பரதம்', 'Bharatanatyam dancer'], ['karagam', 'கரகாட்டம்', 'Karagam dancer'], ['horse', 'பொய்க்கால் குதிரை', 'Dummy horse dance'], ['silambam', 'சிலம்பம்', 'Silambam'], ['doll', 'கொலு பொம்மை', 'Kolu doll']],
+  ['Animals, birds and trees', 'Large and pale, behind the kural.', ['annam', 'அன்னம்', 'Annam with lotus'], ['annam-2', 'அன்னம்', 'Annam, upright'], ['bull', 'காளை', 'Bull'], ['cart', 'மாட்டு வண்டி', 'Bullock cart'], ['palm', 'பனைமரம்', 'Palmyra palm']],
+  ['Temple, lamps and festivals', 'Large and pale, behind the kural.', ['gopuram', 'கோபுரம்', 'Temple tower'], ['car', 'தேர்', 'Temple car'], ['bell', 'கோயில் மணி', 'Temple bell'], ['vilakku', 'குத்துவிளக்கு', 'Standing lamp'],
+    ['agal', 'அகல் விளக்கு', 'Clay lamp'], ['agal-kolam', 'அகலும் கோலமும்', 'Clay lamp on a kolam'], ['pongal', 'பொங்கல்', 'Pongal pot and sugarcane'], ['kalasam', 'கலசம்', 'Kalasam'],
+    ['music', 'நாதசுரமும் தவிலும்', 'Nadaswaram and thavil'], ['olai', 'ஓலைச்சுவடி', 'Palm-leaf book and stylus']],
+  ['Kolams, mandalas and paisley', 'Large and pale, behind the kural.', ['kolam-diamond', 'புள்ளிக் கோலம்', 'Dot kolam, diamond'], ['kolam-square', 'சதுரக் கோலம்', 'Dot kolam, square'], ['kolam-big', 'பெரிய கோலம்', 'Large dot kolam'],
+    ['kolam-flower', 'பூக்கோலம்', 'Flower kolam'], ['kolam-bloom', 'தாமரைக் கோலம்', 'Lotus kolam'], ['star', 'நட்சத்திரக் கோலம்', 'Star kolam'], ['mandala', 'மண்டலம்', 'Mandala'], ['mandala-2', 'மண்டலம்', 'Mandala, fuller'], ['paisley', 'மாங்காய்', 'Paisley']],
+  ['Borders', 'Each is one small piece, chained along the whole width. Any figure can have any of them, above the QR code, with the dark band or without it.',
+    ['kolam-row', 'கோல வரிசை', 'Kolam row'], ['kolam-net', 'கோல வலை', 'Kolam net'], ['kolam-loop', 'கோலச் சுழி', 'Kolam loops'], ['kolam-eight', 'இரட்டைச் சுழி', 'Double loops'], ['kolam-fine', 'சிறு கோலம்', 'Fine kolam'],
+    ['braid', 'பின்னல்', 'Braid'], ['steps', 'கோபுரப் படி', 'Temple steps'], ['temple-lotus', 'கோபுரத் தாமரை', 'Steps and lotus'], ['temple-lotus-2', 'கோபுரத் தாமரை', 'Steps and lotus, bolder'], ['lotus-vine', 'தாமரைக் கொடி', 'Lotus vine'],
+    ['lotus-curl', 'தாமரைச் சுருள்', 'Lotus and curls'], ['lotus-band', 'தாமரைப் பட்டை', 'Lotus and diamonds'], ['lotus-tiles', 'தாமரைச் சேலைக்கரை', 'Lotus sari border'], ['paisley-vine', 'மாங்காய்க் கொடி', 'Paisley vine'],
+    ['leaves', 'இலைக் கொடி', 'Leaves and buds'], ['garland', 'பூமாலை', 'Garland'], ['thoranam', 'மாவிலைத் தோரணம்', 'Mango-leaf thoranam'], ['hanging', 'தொங்கு விளக்கு', 'Hanging lamps'], ['elephant', 'யானை வரிசை', 'Elephants']],
+  ['Corners and divider', 'Corners stand at the right, at the top and the bottom. The divider stands over the kural.', ['corner-kolam', 'கோல மூலை', 'Kolam knot corner'], ['corner-lotus', 'தாமரை மூலை', 'Lotus corner'],
+    ['corner-temple', 'கோபுர மூலை', 'Temple steps corner'], ['corner-paisley', 'மாங்காய் மூலை', 'Paisley and kolam corner'], ['divider', 'தாமரைப் பிரிகோடு', 'Lotus divider']]
 ];
+// What is on the picture sheets but not in the wallpapers, in the order of style-guide-unused.webp, six in a row: [name, why]
+const unused = [['Peacock border', 'Peacock: you asked to take it out'],
+  ['Peacock and vine border', 'Peacock: you asked to take it out'],
+  ['Peacocks and lotus', 'Peacock: you asked to take it out'],
+  ['Peacock pair, round', 'Peacock: you asked to take it out'],
+  ['Peacock pair, simple', 'Peacock: you asked to take it out'],
+  ['Tamil in a lotus wreath', 'Words behind words are hard to read'],
+  ['Tamil in outline', 'Words behind words are hard to read'],
+  ['Thirukkural lettering', 'Words behind words are hard to read'],
+  ['Scroll', 'Its Tamil letters are not real words'],
+  ['Star kolam, six points', 'Looks like an atom symbol'],
+  ['Temple band', 'Too fine; unclear when small'],
+  ['Music border', 'Can be added if you want it'],
+  ['Flower twig', 'Does not repeat evenly'],
+  ['Kolam with buds', 'Can be added if you want it'],
+  ['Lotus creeper', 'The same subject is already in'],
+  ['Small knot corner', 'The same subject is already in'],
+  ['Simple paisley', 'The same subject is already in'],
+  ['Ganesha', 'A god; your choice'],
+  ['Temple arch with feathers', 'Can be added if you want it'],
+  ['Temple umbrella', 'Can be added if you want it'],
+  ['Incense burner', 'Can be added if you want it'],
+  ['Palm-leaf emblem', 'Can be added if you want it'],
+  ['Clay horse', 'Can be added if you want it'],
+  ['Drummer', 'Can be added if you want it'],
+  ['Banana tree', 'Can be added if you want it'],
+  ['Coconut palm', 'The same subject is already in'],
+  ['Sun and moon', 'Can be added if you want it'],
+  ['Banana-leaf feast', 'Can be added if you want it'],
+  ['Plate of offerings', 'Can be added if you want it'],
+  ['Pot on the stove', 'Can be added if you want it'],
+  ['Coffee tumbler and bowl', 'Can be added if you want it'],
+  ['Butter churn', 'Can be added if you want it'],
+  ['Mortar', 'Can be added if you want it'],
+  ['Grinding stone', 'Can be added if you want it'],
+  ['Bowl of flowers', 'Can be added if you want it'],
+  ['Pallanguzhi', 'Can be added if you want it'],
+  ['Kumkum boxes', 'Can be added if you want it'],
+  ['Palm-leaf fan', 'Can be added if you want it']];
 const roles = { wall: 'Ground', first: 'First line', second: 'Second line', field: 'Small text, band', 'line-art': 'Line art', wash: 'Wash', bloom: 'Flowers', green: 'Leaves', sun: 'Sun, gold' };
 const dropped = [
   ['Side panel', 'Took room and attention from the kural.'], ['Busy border on all sides', 'Looked crowded and old-fashioned.'], ['Traced colour clipart', 'Its lines and colours did not match the wallpaper.'],
-  ['Pair of swans with a lotus', 'Replaced by the line-art annam.'], ['Statue before the sunset', 'Replaced by the line-art statue.'], ['Large gold arch with coloured stones', 'Too big, with too many colours. Replaced by small arches in thin lines.'], ['Peacock', 'Removed earlier.'], ['Banana-leaf feast', 'No matching line drawing.']
+  ['Pair of swans with a lotus', 'Replaced by the line-art annam.'], ['Statue before the sunset', 'Replaced by the line-art statue.'], ['Large gold arch with coloured stones', 'Too big, with too many colours. Replaced by small arches in thin lines.']
 ];
 
 const [ta, en] = await Promise.all(['ta', 'en'].map(async lang => (await fetch(`/messages/${lang}.json`)).json()));
@@ -38,7 +82,7 @@ customElements.define('wall-paint', class extends HTMLElement {
   connectedCallback() {
     const { art, place, ground } = this.dataset, band = !('plain' in this.dataset), alt = 'alt' in this.dataset, W = 1280, H = 800;
     const inside = place === 'scene'
-      ? `<svg viewBox="0 0 ${W} ${H}" class="placing">${placedArt({ art, alt, ground, band }, KURAL, { width: W, height: H, floor: H * 0.86, low: H * 0.2, tall: H * 0.5 })}</svg>`
+      ? `<svg viewBox="0 0 ${W} ${H}" class="placing">${placedArt({ art, alt, ground, band, trim: this.dataset.trim, turn: +this.dataset.turn || 0 }, KURAL, { width: W, height: H, floor: H * 0.86, low: H * 0.2, tall: H * 0.5, head: H * 0.05, above: H * 0.09, verse: H * 0.32, left: W * 0.055 })}</svg>`
       : wallpapers.find(w => w.id === art).draw(KURAL, alt);
     this.attachShadow({ mode: 'open' }).innerHTML = `<link rel="stylesheet" href="/wallpaper.css"><style>.stage { width: 100%; height: 100%; }</style>
       <div class="stage"><div class="wall${place === 'scene' ? ' placed side' : ''}" data-bg="${art}" data-tint="${tint}"${alt ? ' data-alt' : ''}><div class="scene">${inside}</div></div></div>`;
@@ -48,9 +92,12 @@ const paint = (art, place, alt, more = '') => `<wall-paint class="paint" data-ar
 
 function drawingCard([file, tamil, english], id) {
   const [, , w, h] = pictures[file].match(/viewBox="([^"]+)"/)[1].split(' ');
-  const repeats = /^(kolam-|temple-|lotus-|hanging|elephant)/.test(file);
+  const repeats = borders.includes(file);
   const uses = wallpapers.filter(({ id: art }) => picturesOf(art).includes(file)).map(({ id: art }) => both('backgrounds', art));
-  return card(id, `<div class="show">${pictures[file].replace('<svg ', `<svg class="drawing${repeats ? ' border' : ''}" `)}</div>`, `${tamil}<br>${english}`,
+  if (borders.includes(file) || corners.includes(file) || file === 'divider') uses.splice(0, 9, uses.length ? `always in ${uses.join(', ')}; by chance in others` : 'any, by chance');
+  const inside = pictures[file].replace(/^[^>]*>|<\/svg>\s*$/g, ''), [x, y] = pictures[file].match(/viewBox="([^"]+)"/)[1].split(' ');
+  const count = repeats ? Math.max(2, Math.round(6 * h / w)) : 1; // a border as the chain it is
+  return card(id, `<div class="show"><svg class="drawing${repeats ? ' border' : ''}" viewBox="0 0 ${w * count} ${h}">${Array.from({ length: count }, (_, i) => `<g transform="translate(${i * w - x} ${-y})">${inside}</g>`).join('')}</svg></div>`, `${tamil}<br>${english}`,
     [`Background: ${uses.join(', ')}`, `web/art/${file}.svg, ${Math.round(pictures[file].length / 1024)} KB, ${w} × ${h}`]);
 }
 
@@ -74,8 +121,8 @@ function sections() {
       <tr><td>Space above and below the words</td><td>Equal. Only the names at the top are outside this</td></tr>
       <tr><td>Kural to explanation</td><td>A fifth of the free space, at most 5% of the height</td></tr>
       <tr><td>Long texts</td><td>Letters shrink in steps of 5% until they fit; the page scrolls only as a last step</td></tr>
-      <tr><td>Desktop art</td><td>At the right, 6% or more in from the edge, and clear of the kural. On the band, or without one down to the bottom, about half the height. Only mandalas are cut by the edge</td></tr>
-      <tr><td>Mobile and tablet art</td><td>At the right, at most 36% of the height. It may be behind the explanation, never behind the kural</td></tr>
+      <tr><td>Desktop art</td><td>Behind the words, as large as there is room for between the names and the band, 6% or more in from the edge</td></tr>
+      <tr><td>Mobile and tablet art</td><td>Behind the words too, up to 90% of the width, and a little paler</td></tr>
       <tr><td>QR code</td><td>72 px on mobile, 92 px on tablet, 100 px on desktop. Bottom left for one kural, top right for ten</td></tr></table>`);
   add('Colour sets', 'Each wallpaper has one set of nine colours. The new drawings have no colours of their own.', letter => cards(tints.map((id, i) =>
     card(letter + (i + 1), `<div class="tones" data-tint="${id}">${Object.entries(roles).map(([role, name]) => `<span data-role="${role}" style="background:var(--${role})">${name}<br></span>`).join('')}</div>`, both('tints', id)))));
@@ -84,11 +131,14 @@ function sections() {
   add('Open backgrounds', 'The words stand over the whole ground. a and b are the two arrangements.', letter => cards(open.flatMap(({ id }, i) => [false, true].map(alt =>
     card(`${letter}${i + 1}${alt ? 'b' : 'a'}`, paint(id, 'open', alt), both('backgrounds', id)))), 'wide'));
   const scenes = wallpapers.filter(({ id }) => placesOf(id).includes('scene'));
-  add('Scenes', 'Pale art in the ground, over the QR code. Drawings have the colour of the kural’s second line, at 24% so that the ground shows through; 16% behind an explanation, and borders 40%.', letter => cards(scenes.flatMap(({ id }, i) =>
-    (picturesOf(id).length === 1 ? [false] : [false, true]).map(alt => card(`${letter}${i + 1}${alt ? 'b' : 'a'}`, paint(id, 'scene', alt), both('backgrounds', id)))), 'wide'));
+  add('Scenes', 'The figure is large and pale behind the words: 17% of the second line’s colour, or 13% on a phone. Borders have 55%, corners 45%.', letter => cards(scenes.flatMap(({ id }, i) => {
+    const turns = Math.max(figuresOf(id).length, picturesOf(id).length ? 1 : 2);
+    return Array.from({ length: turns }, (_, k) => card(`${letter}${i + 1}${'abcd'[k]}`, paint(id, 'scene', k > 0, `data-turn="${k}" data-plain data-trim="${bordersOf(id) ? bordersOf(id)[k % bordersOf(id).length] : ''}"`), both('backgrounds', id)));
+  }), 'wide'));
   const groundNames = { flat: 'Plain colour', side: 'Wash from the side', dawn: 'Sun colour from below', glow: 'Wash from the corner', dusk: 'Flower colour, slanting' };
-  add('Grounds and band', 'A scene stands on one of five grounds, with the dark band or without it. The kural’s number picks them, and the new-look button gives others.', letter => cards([
-    ...grounds.map(ground => [paint('annam', 'scene', false, `data-ground="${ground}"`), groundNames[ground]]), [paint('annam', 'scene', false, 'data-ground="side" data-plain'), 'Without the band']
+  add('Grounds and trims', 'A scene stands on one of five grounds, with the dark band or without it. Of ten scenes, five have a border, two corners, two the divider, and one only its figure. The kural’s number picks them, and the new-look button gives others.', letter => cards([
+    ...grounds.map(ground => [paint('annam', 'scene', false, `data-ground="${ground}"`), groundNames[ground]]), [paint('annam', 'scene', false, 'data-ground="side" data-plain'), 'Without the band'],
+    ...['kolam-row', 'corner-lotus', 'corner-kolam', 'divider'].map(trim => [paint('gopuram', 'scene', false, `data-ground="side" data-plain data-trim="${trim}"`), { 'kolam-row': 'With a border', divider: 'With the divider' }[trim] || 'With corners'])
   ].map(([show, name], i) => card(letter + (i + 1), show, name)), 'wide'));
   add('Typefaces', 'The chosen typeface is only for the large kural. All other words are in Anek Tamil.', letter => cards(Object.keys(en.fonts).filter(id => id !== 'random').map((id, i) =>
     card(letter + (i + 1), `<div class="show"><p class="face" data-font="${id}">${LINES[1]}</p></div>`, both('fonts', id)))));
@@ -104,14 +154,17 @@ function sections() {
   add('E-ink', 'Kindle and other e-ink screens have 2, 4 or 16 greys.', () => `<ul><li>Always the open arrangement, as pale art would be lost</li><li>White ground, black words, and drawings in solid grey or black lines</li>
     <li>A white rim keeps the letters clear of the art</li><li>No shadows, washes or gradients</li></ul>`);
   const faces = Object.keys(en.fonts).length - 1, shades = Object.keys(en.shadows).length;
-  const looks = open.length * 2 + scenes.reduce((sum, { id }) => sum + (picturesOf(id).length ? picturesOf(id).length * grounds.length * 2 : 2 * grounds.length), 0);
+  const trimsOf = (id) => bordersOf(id) ? bordersOf(id).length : (picturesOf(id).length ? borders.length : 0) + corners.length + 2; // or the divider, or nothing
+  const looks = open.length * 2 + scenes.reduce((sum, { id }) => sum + (picturesOf(id).length ? 2 * Math.max(1, figuresOf(id).length) : 2) * grounds.length * trimsOf(id), 0);
   const count = (n) => n.toLocaleString('en-IN'), all = (looks + layouts.length) * faces * tints.length * shades;
   add('How many wallpapers', 'Counted from the code, for one kural in colour. New art, colours or typefaces raise it.', () => `<table>
-    <tr><td>Open backgrounds, in two arrangements</td><td>${count(open.length * 2)}</td></tr><tr><td>Scenes: drawing × ground × band</td><td>${count(looks - open.length * 2)}</td></tr>
+    <tr><td>Open backgrounds, in two arrangements</td><td>${count(open.length * 2)}</td></tr><tr><td>Scenes: figure × ground × trim × band</td><td>${count(looks - open.length * 2)}</td></tr>
     <tr><td>Lettering layouts</td><td>+ ${layouts.length}</td></tr><tr><td>Typefaces</td><td>× ${faces}</td></tr>
     <tr><td>Colour sets</td><td>× ${tints.length}</td></tr><tr><td>Shadows</td><td>× ${shades}</td></tr>
     <tr><th>Looks for each kural</th><th data-count>${count(all)}</th></tr><tr><th>With all 1,330 kurals</th><th>${count(all * 1330)}</th></tr></table>`);
-  add('Not used', 'Tried or used before, and dropped. Please do not bring these back without asking.', letter => `<table>${dropped.map(([name, why], i) => `<tr><th>${letter}${i + 1}</th><td>${name}</td><td>${why}</td></tr>`).join('')}</table>`);
+  add('Not in use: from the picture sheets', `Everything else that is on your line-art sheets. ${allPictures.length} drawings are in use, all shown above. Name a number, such as R12, to add it.`, letter => cards(unused.map(([name, why], i) =>
+    card(letter + (i + 1), `<div class="show sheet" style="background-position:${i % 6 * 20}% ${Math.floor(i / 6) / (Math.ceil(unused.length / 6) - 1) * 100}%"></div>`, name, [why]))));
+  add('Not in use: dropped designs', 'Used before, and dropped. Please do not bring these back without asking.', letter => `<table>${dropped.map(([name, why], i) => `<tr><th>${letter}${i + 1}</th><td>${name}</td><td>${why}</td></tr>`).join('')}</table>`);
   return list;
 }
 

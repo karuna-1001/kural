@@ -502,9 +502,10 @@
 
 /* The drawings of web/art have one shape and no colour: here they are mixed into the ground, so the kural comes first */
 /* The colour of the kural's second line, see-through, so that it takes on the ground behind it */
-.picture { stroke: none; fill: var(--second); fill-opacity: .24; }
-.picture.paler { fill-opacity: .16; } /* behind an explanation */
-.picture.border { fill-opacity: .4; }
+.picture { stroke: none; fill: var(--second); fill-opacity: .17; }
+.picture.paler { fill-opacity: .13; }
+.picture.border { fill-opacity: .55; }
+.picture.corner-piece { fill-opacity: .45; }
 
 /* Mirrored. The label moves to the side the art has left */
 .wall[data-flip]:not([data-bg="valluvar"]) .scene { display: block; position: absolute; inset: 0; transform: scaleX(-1); }

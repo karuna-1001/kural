@@ -146,12 +146,12 @@ The header has a theme for the website: as the device is, light, dark, palm leaf
 The wallpaper art is drawn in `web/wallpapers.js`; its colour sets and places are in
 `web/wallpaper.css`. The style guide, at `/style-guide.html`, shows every design element by category, each with a number to
 name it by. It is drawn from the same code, so it is always up to date; a new drawing needs a line in `web/style-guide.js`.
-A wallpaper has one of two arrangements: open, with the words over the whole ground; or a scene, with pale art in the ground
-on one of five plain or gradient grounds, with a dark band for the QR code or without it. In both the kural and its explanation are in the middle, between the names at the top
-and the code. `placedArt` and `spaced` in `web/wallpapers.js` lay out a scene for the website and the server alike. Ten
+A wallpaper has one of two arrangements: open, with the words over the whole ground; or a scene, with a large pale figure behind
+the words, one of five plain or gradient grounds, and a chained border, corners or a divider. In both the kural and its
+explanation are in the middle, between the names at the top and the code. `placedArt` and `spaced` in `web/wallpapers.js` lay out a scene for the website and the server alike. Ten
 kurals on a page, and all on e-ink, are always open. The line drawings in `web/art` were made from pictures free to use with
 `scripts/trace-art.js`, which needs the VectorCraft app and ImageMagick. They have one shape and no
-colour, which the wallpaper gives them; a page loads only the one it shows. Each kural's number picks its mix of art, colours and arrangement, so a
+colour, which the wallpaper gives them; a page loads only the few it shows. Each kural's number picks its mix of art, colours and arrangement, so a
 kural looks the same to everyone. The pulli kolam is worked out from that number too, so each kural has its own. The buttons on the wallpaper are in a bar over it: the kural before and after
 at the left, and at the right a random kural, sharing, filling the window and the settings. Where it fills the window, two
 more use the whole screen and hide the bar. At the top of the settings four named buttons show the whole chapter, the

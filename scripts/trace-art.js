@@ -18,13 +18,21 @@ const drawings = {
   agal: [13, 350, 620, 164, 180], car: [14, 366, 324, 150, 224], medallion: [15, 584, 460, 236, 236],
   annam: [16, 330, 50, 206, 246], doll: [16, 336, 348, 194, 420], dancer: [16, 46, 340, 260, 426], horse: [16, 596, 786, 232, 330],
   olai: [18, 308, 480, 246, 190], star: [20, 308, 84, 248, 250], mandala: [20, 582, 84, 248, 250], statue: [20, 54, 384, 208, 384],
-  'annam-2': [20, 310, 398, 246, 356], 'agal-kolam': [20, 322, 842, 218, 244]
+  'annam-2': [20, 310, 398, 246, 356], 'agal-kolam': [20, 322, 842, 218, 244],
+  'kolam-diamond': [20, 28, 80, 264, 264], 'kolam-square': [13, 76, 340, 192, 204], 'kolam-flower': [13, 580, 332, 220, 220],
+  'kolam-bloom': [17, 298, 504, 266, 268], 'kolam-big': [8, 10, 440, 276, 298], 'mandala-2': [17, 566, 504, 272, 270], paisley: [16, 42, 796, 214, 312],
+  palm: [20, 570, 384, 266, 396], bell: [14, 622, 312, 134, 242], karagam: [16, 570, 286, 270, 492], silambam: [12, 180, 876, 220, 246],
+  'corner-kolam': [21, 80, 588, 446, 446], 'corner-lotus': [21, 626, 582, 450, 456], 'corner-temple': [21, 1166, 588, 444, 446], 'corner-paisley': [17, 570, 800, 266, 292],
+  divider: [21, 86, 1582, 756, 226]
 };
 // Each border: likewise, and the least and most width after which it may repeat. Its file holds one repeat
 const borders = {
   'kolam-net': [10, 0, 204, 864, 118, 100, 114], hanging: [14, 66, 122, 330, 90, 54, 62], elephant: [12, 80, 130, 300, 68, 86, 96],
   'kolam-loop': [11, 480, 104, 318, 94, 56, 66], 'kolam-row': [17, 90, 64, 680, 118, 105, 115], 'temple-lotus': [17, 410, 298, 416, 106, 130, 146],
-  'temple-lotus-2': [19, 44, 334, 780, 76, 98, 112], 'lotus-vine': [19, 44, 206, 780, 76, 170, 195]
+  'temple-lotus-2': [19, 44, 334, 780, 76, 98, 112], 'lotus-vine': [19, 44, 206, 780, 76, 170, 195],
+  braid: [13, 100, 132, 274, 92, 34, 42], steps: [13, 454, 138, 322, 72, 100, 114], 'lotus-band': [14, 462, 126, 326, 72, 42, 54], leaves: [15, 580, 268, 236, 96, 44, 58],
+  thoranam: [6, 24, 40, 790, 136, 255, 290], garland: [8, 24, 96, 800, 100, 195, 215], 'kolam-eight': [19, 44, 64, 770, 90, 50, 60], 'kolam-fine': [7, 20, 46, 820, 90, 75, 130],
+  'lotus-curl': [10, 4, 64, 856, 102, 205, 220], 'lotus-tiles': [9, 4, 142, 856, 72, 64, 78], 'paisley-vine': [6, 24, 198, 790, 104, 125, 145]
 };
 const sheet = (number) => path.join(folder, `n${number}.png`);
 const SMOOTH = ['-colorspace', 'Gray', '-filter', 'Mitchell'], EDGE = ['-blur', '0x1.5', '-level', '25%,95%'];
@@ -40,7 +48,7 @@ async function vector(name, picture, width, view) {
 }
 
 async function drawing(name) {
-  const [number, x, y, w, h] = drawings[name], UP = 6, picture = path.join(work, `${name}.png`);
+  const [number, x, y, w, h] = drawings[name], UP = number === 21 ? 3 : 6, /* that sheet is twice as large */ picture = path.join(work, `${name}.png`);
   execFileSync('magick', [sheet(number), '-crop', `${w}x${h}+${x}+${y}`, '+repage', ...SMOOTH, '-resize', `${UP * 100}%`, ...EDGE, picture]);
   await vector(name, picture, w * UP, [0, 0, w * UP, h * UP]);
 }

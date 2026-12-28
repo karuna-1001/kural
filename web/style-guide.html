@@ -32,8 +32,9 @@
     .show { display: grid; place-items: center; height: 12rem; margin-bottom: .5rem; padding: .75rem; overflow: hidden; background: var(--wall); color: var(--first); }
     .show > svg { max-width: 100%; max-height: 100%; }
     .show .drawing { width: 100%; height: 100%; fill: var(--field); }
-    .pale .show .drawing { fill: var(--second); fill-opacity: .24; }
-    .pale .show .drawing.border { fill-opacity: .4; }
+    .pale .show .drawing { fill: var(--second); fill-opacity: .17; }
+    .pale .show .drawing.border { fill-opacity: .55; }
+    .show.sheet { width: 100%; height: auto; aspect-ratio: 24 / 19; background: #fff url(/style-guide-unused.webp) 0 0 / 600% auto; border: 1px solid var(--line); }
     .paint { display: block; aspect-ratio: 16 / 10; margin-bottom: .5rem; }
     .tones { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: .5rem; }
     .tones span { padding: .7rem .4rem .4rem; font-size: .75rem; line-height: 1.3; }

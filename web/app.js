@@ -1,4 +1,4 @@
-import { flowerDot, kuralOn, layouts, lettering, lookOf, picturesOf, pictures, placedArt, placeIn, places, placesOf, sizes, spaced, tints, wallpapers } from './wallpapers.js';
+import { flowerDot, kuralOn, layouts, lettering, lookOf, picturesOf, pictures, picturesIn, placedArt, placeIn, places, placesOf, sizes, spaced, tints, wallpapers } from './wallpapers.js';
 import { qrPicture } from './qr.js';
 import { meaningOf } from './commentary.js';
 import { drawImage, makePdf, makePptx, makeZip, pngOf } from './export.js';
@@ -242,8 +242,7 @@ async function keepWeek() {
   for (let ahead = 0; ahead < 7; ahead++) { // and the drawings of those days
     const day = new Date();
     day.setDate(day.getDate() + ahead);
-    const { art, alt } = lookFor(todaysNumber(day));
-    urls.push(...picturesOf(art, alt).map(name => `/art/${name}.svg`));
+    urls.push(...picturesIn(lookFor(todaysNumber(day))).map(name => `/art/${name}.svg`));
   }
   for (const url of urls) if (!await caches.match(url)) await fetch(url);
 }
@@ -303,7 +302,7 @@ async function searchPage(params) {
   };
 }
 
-// How a wallpaper looks: { art, tint, flip, alt, layout, place, ground, band, font }. The kural's number decides, so it
+// How a wallpaper looks: { art, tint, flip, alt, layout, place, turn, trim, ground, band, font }. The kural's number decides, so it
 // looks the same to everyone; the shuffle button gives another seed. The reader can fix each of the
 // art, colours, layout and typeface
 const chosenArt = () => wallpapers.map(w => w.id).find(id => id === localStorage.getItem('background'));
@@ -316,9 +315,9 @@ function lookFor(seed) {
     font: chosenFont() === 'random' ? fonts[(seed + Math.floor(seed / wallpapers.length) * 2) % fonts.length] : chosenFont() };
 }
 
-// Gets the drawings of a background that are not here yet, or only that of one arrangement. True if any came
-async function loadPictures(art, alt) {
-  const missing = picturesOf(art, alt).filter(name => !pictures[name]);
+// Gets the drawings of these names that are not here yet. True if any came
+async function loadPictures(names) {
+  const missing = names.filter(name => !pictures[name]);
   await Promise.all(missing.map(async (name) => {
     const response = await fetch(`/art/${name}.svg`).catch(() => {}); // without internet the words stand alone
     if (response?.ok) pictures[name] = await response.text();
@@ -435,22 +434,22 @@ function fitPlaced(wall, look) {
   wall.style.paddingTop = `${top + space.edge}px`;
   wall.style.setProperty('--between', `${space.between}px`);
 
-  // At the right of a wide wallpaper the art can be as high as the second line, where that is short. On a tall one it is
-  // behind the explanation, but never behind the kural
+  // The scenes drawn in wallpapers.js can be as high as the second line at the right of a wide wallpaper, where that is
+  // short. On a tall one they are behind the explanation, but never behind the kural
   const range = document.createRange(), second = [...verseEl.children].at(-1), verseEnd = verseEl.offsetTop + verseEl.offsetHeight;
   range.selectNodeContents(second);
   const tall = side ? Math.min(floor - verseEnd - height * 0.02, height * 0.66) : Math.min(height * 0.36, floor - verseEnd - height * 0.01);
   const beside = side && verseEl.children.length > 1 && {
     taller: Math.min(floor - verseEl.offsetTop - second.offsetTop - height * 0.02, height * 0.66), reach: range.getBoundingClientRect().right - wall.getBoundingClientRect().left
   };
-  scene.innerHTML = `<svg class="placing" viewBox="0 0 ${width} ${height}" aria-hidden="true">${placedArt(look, +wall.dataset.number, { width, height, floor, low: space.edge - height * 0.015, tall, ...beside })}</svg>`;
+  scene.innerHTML = `<svg class="placing" viewBox="0 0 ${width} ${height}" aria-hidden="true">${placedArt(look, +wall.dataset.number, { width, height, floor, low: space.edge - height * 0.015, tall, ...beside, head: title.offsetTop, above: top, verse: verseEl.offsetTop, left: start })}</svg>`;
   return true;
 }
 
 // Shrinks the wallpaper's text until all of it fits inside the padding. If it would get too
 // small to read, as on a phone held sideways, the text scrolls instead
 function fitWall(wall) {
-  const { number, alt } = wall.dataset, look = { art: wall.dataset.bg, alt: alt !== undefined, ground: wall.dataset.ground, band: wall.dataset.band !== undefined };
+  const { number, alt } = wall.dataset, look = { art: wall.dataset.bg, alt: alt !== undefined, ground: wall.dataset.ground, turn: +wall.dataset.turn, trim: wall.dataset.trim, band: wall.dataset.band !== undefined };
   // Ten kurals and a lettering poster have no .verse, and are always open
   const place = wall.querySelector('.verse') ? placeIn({ ...look, place: wall.dataset.place }, wall.clientWidth, wall.clientHeight) : 'open';
   if (place === 'scene' && wall.clientHeight && fitPlaced(wall, look)) return;
@@ -697,7 +696,7 @@ function settingsHtml(subject) {
 // Between the names is a small flower, as at a dot of a kolam. draw.js has the same one
 const dot = `<svg class="dot" viewBox="0 0 12 12" aria-hidden="true">${flowerDot}</svg>`;
 const names = (...parts) => parts.map(esc).join(dot);
-function wallHtml(subject, { art, tint, flip, alt, layout, place, ground, band, font }) {
+function wallHtml(subject, { art, tint, flip, alt, layout, place, turn, trim, ground, band, font }) {
   // In a few greys the second arrangement leaves no clear place for ten kurals, nor these for one
   if (chosenGrey() !== 'colour' && (!subject.kural || ['mandala', 'lotus', 'pond'].includes(art))) alt = false;
   const { kurals, kural = kurals[0] } = subject;
@@ -727,7 +726,7 @@ function wallHtml(subject, { art, tint, flip, alt, layout, place, ground, band, 
     content = `<div class="about"><h1>${esc(nameOf(chapter, lead))} <span>${names(words.paalNames[division.number], nameOf(section, lead))}</span></h1></div>
       <ol class="couplets" lang="ta">${kurals.map(k => `<li><b>${k.number}</b><p>${verse(linesOf(k))}</p></li>`).join('')}</ol>`;
   }
-  return `<div class="${className}" lang="${lead}" data-bg="${art}" data-tint="${tint}" data-place="${place}" data-ground="${ground}"${band ? ' data-band' : ''} data-number="${subject.kural ? kural.number : TOTAL + chapter.number}"${className.includes('detailed') ? ' data-detailed' : ''}${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${font}" data-shadow="${chosenShadow()}">
+  return `<div class="${className}" lang="${lead}" data-bg="${art}" data-tint="${tint}" data-place="${place}" data-ground="${ground}" data-turn="${turn}" data-trim="${trim}"${band ? ' data-band' : ''} data-number="${subject.kural ? kural.number : TOTAL + chapter.number}"${className.includes('detailed') ? ' data-detailed' : ''}${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${font}" data-shadow="${chosenShadow()}">
     <p class="title"${subject.kural ? ' role="heading" aria-level="1"' : ''}>${title}</p>${base}<div class="scene">${wallpapers.find(w => w.id === art).draw(subject.kural ? kural.number : TOTAL + chapter.number, alt)}</div>${content}</div>`;
 }
 
@@ -769,7 +768,7 @@ function wireView(subject) {
     fetchWorks();
     fetchArt();
   };
-  const fetchArt = async () => { if (await loadPictures(look.art, chosenGrey() === 'colour' ? look.alt : undefined) && view.isConnected) redraw(); };
+  const fetchArt = async () => { if (await loadPictures(chosenGrey() === 'colour' ? picturesIn(look) : picturesOf(look.art)) && view.isConnected) redraw(); };
   // Adds the commentary and translations when they come later than the kural
   const fetchWorks = async () => {
     if (!lacksWorks(subject)) return;
@@ -933,9 +932,9 @@ async function makeFiles(subjects, look, width, height, format, name) {
   const workshop = document.querySelector('.workshop');
   const grey = +chosenGrey() || 0;
   const canvases = [];
-  await loadPictures(look.art);
+  await loadPictures([...picturesOf(look.art), ...picturesIn(look)]);
   for (const [i, subject] of subjects.entries()) {
-    const pageLook = { ...look, ...(i % 2 && { flip: !look.flip }), ...((i >> 1) % 2 && { alt: !look.alt }) }; // a set in one style, moving about
+    const pageLook = { ...look, ...(i % 2 && { flip: !look.flip }), ...((i >> 1) % 2 && { alt: !look.alt }), turn: look.turn + (i >> 1) }; // a set in one style, moving about
     let shot = makeShot(subject, pageLook, width, height, workshop);
     if (document.fonts.status === 'loading') {
       await document.fonts.ready;

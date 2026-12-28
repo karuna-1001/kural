@@ -29,8 +29,8 @@ const font = {
 };
 
 // These are browser modules without imports, so they run here once their exports are plain
-const { wallpapers, lookOf, pictures, picturesOf, placedArt, placeIn, places, placesOf, spaced, faded, lettering, layouts, tints, sizes, kuralOn, flowerDot } = new Function(
-  `${web('wallpapers.js').replace(/^export /gm, '')}\nreturn { wallpapers, lookOf, pictures, picturesOf, placedArt, placeIn, places, placesOf, spaced, faded, lettering, layouts, tints, sizes, kuralOn, flowerDot };`)();
+const { wallpapers, lookOf, pictures, picturesOf, allPictures, placedArt, placeIn, places, placesOf, spaced, faded, lettering, layouts, tints, sizes, kuralOn, flowerDot } = new Function(
+  `${web('wallpapers.js').replace(/^export /gm, '')}\nreturn { wallpapers, lookOf, pictures, picturesOf, allPictures, placedArt, placeIn, places, placesOf, spaced, faded, lettering, layouts, tints, sizes, kuralOn, flowerDot };`)();
 for (const file of fs.readdirSync(path.join(__dirname, '../../web/art'))) pictures[path.basename(file, '.svg')] = web(`art/${file}`);
 const { qrPicture } = new Function(`${web('qr.js').replace(/^export /gm, '')}\nreturn { qrPicture };`)();
 const { meaningOf } = new Function(`${web('commentary.js').replace(/^export /gm, '')}\nreturn { meaningOf };`)();
@@ -523,8 +523,8 @@ function drawPlaced({ title, lines, partial, link, small, note, explanation, see
   const ground = vars['--wall'], dark = DARK_WALLS.includes(look.tint);
   const paint = { ...vars, '--band': resolve('var(--figure, var(--field))', vars), '--band-edge': vars['--sun'] };
   const pale = { ...paint, ...Object.fromEntries(faded.filter(name => vars[name]).map(name => [name, blend(resolve(vars[name], vars), 36, ground)])) };
-  return `<style>${paintRules(picturesOf(look.art).length ? paint : pale)}</style><rect width="100%" height="100%" fill="${ground}"/>
-    <g class="wall" data-bg="${look.art}"${look.alt ? ' data-alt=""' : ''}>${placedArt(look, seed, { width: WIDTH, height: HEIGHT, floor, low: space.edge - HEIGHT * 0.015, tall, ...beside })}</g>
+  return `<style>${picturesOf(look.art).length ? paintRules(paint) : `${paintRules(pale)}.picture.picture{fill:${vars['--second']}}`}</style><rect width="100%" height="100%" fill="${ground}"/>
+    <g class="wall" data-bg="${look.art}"${look.alt ? ' data-alt=""' : ''}>${placedArt(look, seed, { width: WIDTH, height: HEIGHT, floor, low: space.edge - HEIGHT * 0.015, tall, ...beside, head: top, above: start, verse: from, left })}</g>
     ${titleAt(vars['--field'], undefined, { left, top, column })}
     ${rows.map(({ text, y, i }) => textAt(text, left, from + y + 0.95 * size, size, vars[i ? '--second' : '--first'])).join('')}
     ${explained ? explanationAt(explained, left, verseEnd + space.between, vars, null) : ''}
@@ -537,4 +537,4 @@ async function drawPicture(subject) {
   return Buffer.from(await png.arrayBuffer());
 }
 
-module.exports = { drawPicture, explain, drawSvg, LINK, tints, sizes, kuralOn, layouts, places, placesOf, picturesOf, arts: wallpapers.map(w => w.id) };
+module.exports = { drawPicture, explain, drawSvg, LINK, tints, sizes, kuralOn, layouts, places, placesOf, allPictures, arts: wallpapers.map(w => w.id) };
