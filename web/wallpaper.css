@@ -502,8 +502,8 @@
 
 /* The drawings of web/art have one shape and no colour: here they are mixed into the ground, so the kural comes first */
 /* The colour of the kural's second line, see-through, so that it takes on the ground behind it */
-.picture { stroke: none; fill: var(--second); fill-opacity: .17; }
-.picture.paler { fill-opacity: .13; }
+.picture { stroke: none; fill: var(--second); fill-opacity: .3; }
+.picture.paler { fill-opacity: .24; }
 .picture.border { fill-opacity: .55; }
 .picture.corner-piece { fill-opacity: .45; }
 
@@ -885,6 +885,10 @@
 :is([data-grey="2"], [data-grey="4"]) .wash { display: none; }
 [data-grey="4"] .wall:is([data-tint="kumkum"], [data-tint="night"]):is([data-bg="mandala"], [data-bg="kumkum"], [data-bg="sandal"], [data-bg="kolam"], [data-bg="letters"]) { --second: #aaa; --line-art: #aaa; }
 [data-grey="16"] .wall:is([data-tint="kumkum"], [data-tint="night"]):is([data-bg="mandala"], [data-bg="kumkum"], [data-bg="sandal"], [data-bg="kolam"], [data-bg="letters"]) { --second: #bbb; --line-art: #999; }
+/* Drawings are dark here, so under an explanation on a tall wallpaper they are small, clear of most of its lines */
+@container (max-aspect-ratio: 3/4) {
+  :is([data-grey="2"], [data-grey="4"], [data-grey="16"]) .wall.wall.detailed .scene.scene .stand.picture { height: min(10cqh, 26cqw); }
+}
 /* With nothing but black and white, the sun is an outline so Valluvar stays clear */
 [data-grey="2"] .art .sun { stroke: #000; stroke-width: 1.5; }
 /* and thin lines are drawn thicker, or they would break up */

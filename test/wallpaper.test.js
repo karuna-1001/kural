@@ -202,12 +202,12 @@ describe('scenes', () => {
     expect(new Set(bodies).size).toBe(places.length);
   });
 
-  test('296 kurals in a row all look different', () => {
+  test('328 kurals in a row all look different', () => {
     const source = require('fs').readFileSync(require('path').join(__dirname, '../web/wallpapers.js'), 'utf8').replace(/^export /gm, '');
     const { mix } = new Function(`${source}; return { mix };`)();
     for (const from of [0, 500, 1034]) {
-      const looks = Array.from({ length: 296 }, (_, i) => mix(from + i));
-      expect(new Set(looks.map(({ art, tint }) => art + tint)).size).toBe(296);
+      const looks = Array.from({ length: 328 }, (_, i) => mix(from + i));
+      expect(new Set(looks.map(({ art, tint }) => art + tint)).size).toBe(328);
       looks.slice(1).forEach((look, i) => expect([look.art === looks[i].art, look.tint === looks[i].tint]).toEqual([false, false]));
     }
   });

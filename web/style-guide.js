@@ -7,61 +7,45 @@ import { qrPicture } from './qr.js';
 // People name these by their number, such as E3, so a number must keep its drawing: add new ones at the end of a group, and new groups at the end
 const drawings = [
   ['Valluvar and people', 'Large and pale, behind the kural.', ['valluvar', 'வள்ளுவர்', 'Valluvar writing'], ['medallion', 'வள்ளுவர் பதக்கம்', 'Valluvar medallion'], ['statue', 'வள்ளுவர் சிலை', 'Valluvar statue'],
-    ['dancer', 'பரதம்', 'Bharatanatyam dancer'], ['karagam', 'கரகாட்டம்', 'Karagam dancer'], ['horse', 'பொய்க்கால் குதிரை', 'Dummy horse dance'], ['silambam', 'சிலம்பம்', 'Silambam'], ['doll', 'கொலு பொம்மை', 'Kolu doll']],
-  ['Animals, birds and trees', 'Large and pale, behind the kural.', ['annam', 'அன்னம்', 'Annam with lotus'], ['annam-2', 'அன்னம்', 'Annam, upright'], ['bull', 'காளை', 'Bull'], ['cart', 'மாட்டு வண்டி', 'Bullock cart'], ['palm', 'பனைமரம்', 'Palmyra palm']],
-  ['Temple, lamps and festivals', 'Large and pale, behind the kural.', ['gopuram', 'கோபுரம்', 'Temple tower'], ['car', 'தேர்', 'Temple car'], ['bell', 'கோயில் மணி', 'Temple bell'], ['vilakku', 'குத்துவிளக்கு', 'Standing lamp'],
+    ['dancer', 'பரதம்', 'Bharatanatyam dancer'], ['karagam', 'கரகாட்டம்', 'Karagam dancer'], ['horse', 'பொய்க்கால் குதிரை', 'Dummy horse dance'], ['silambam', 'சிலம்பம்', 'Silambam'], ['doll', 'கொலு பொம்மை', 'Kolu doll'],
+    ['drummer', 'பறை இசைப்பவர்', 'Drummer'], ['tamil', 'தமிழ்', 'Tamil in a lotus wreath, below the kural'], ['thirukkural', 'திருக்குறள்', 'Thirukkural lettering, below the kural']],
+  ['Animals, birds and trees', 'Large and pale, behind the kural.', ['annam', 'அன்னம்', 'Annam with lotus'], ['annam-2', 'அன்னம்', 'Annam, upright'], ['bull', 'காளை', 'Bull'], ['cart', 'மாட்டு வண்டி', 'Bullock cart'], ['palm', 'பனைமரம்', 'Palmyra palm'],
+    ['clay-horse', 'மண் குதிரை', 'Clay horse'], ['peacock-lotus', 'மயிலும் தாமரையும்', 'Peacocks and lotus'], ['peacock-round', 'இணை மயில்கள்', 'Peacock pair, round'], ['peacock-pair', 'இணை மயில்கள்', 'Peacock pair, simple'],
+    ['banana', 'வாழைமரம்', 'Banana tree'], ['coconut', 'தென்னைமரம்', 'Coconut palm']],
+  ['Temple, festivals and home', 'Large and pale, behind the kural.', ['gopuram', 'கோபுரம்', 'Temple tower'], ['car', 'தேர்', 'Temple car'], ['bell', 'கோயில் மணி', 'Temple bell'], ['vilakku', 'குத்துவிளக்கு', 'Standing lamp'],
     ['agal', 'அகல் விளக்கு', 'Clay lamp'], ['agal-kolam', 'அகலும் கோலமும்', 'Clay lamp on a kolam'], ['pongal', 'பொங்கல்', 'Pongal pot and sugarcane'], ['kalasam', 'கலசம்', 'Kalasam'],
-    ['music', 'நாதசுரமும் தவிலும்', 'Nadaswaram and thavil'], ['olai', 'ஓலைச்சுவடி', 'Palm-leaf book and stylus']],
+    ['music', 'நாதசுரமும் தவிலும்', 'Nadaswaram and thavil'], ['olai', 'ஓலைச்சுவடி', 'Palm-leaf book and stylus'],
+    ['olai-emblem', 'ஓலைச்சுவடிப் பதக்கம்', 'Palm-leaf emblem'], ['offerings', 'தாம்பூலத் தட்டு', 'Plate of offerings'], ['flower-bowl', 'மலர் உருளி', 'Bowl of flowers'], ['stove', 'அடுப்பும் பானையும்', 'Pot on the stove'],
+    ['churn', 'தயிர் மத்து', 'Butter churn'], ['mortar', 'உரல்', 'Mortar'], ['pallanguzhi', 'பல்லாங்குழி', 'Pallanguzhi'], ['fan', 'ஓலை விசிறி', 'Palm-leaf fan']],
   ['Kolams, mandalas and paisley', 'Large and pale, behind the kural.', ['kolam-diamond', 'புள்ளிக் கோலம்', 'Dot kolam, diamond'], ['kolam-square', 'சதுரக் கோலம்', 'Dot kolam, square'], ['kolam-big', 'பெரிய கோலம்', 'Large dot kolam'],
     ['kolam-flower', 'பூக்கோலம்', 'Flower kolam'], ['kolam-bloom', 'தாமரைக் கோலம்', 'Lotus kolam'], ['star', 'நட்சத்திரக் கோலம்', 'Star kolam'], ['mandala', 'மண்டலம்', 'Mandala'], ['mandala-2', 'மண்டலம்', 'Mandala, fuller'], ['paisley', 'மாங்காய்', 'Paisley']],
   ['Borders', 'Each is one small piece, chained along the whole width. Any figure can have any of them, above the QR code, with the dark band or without it. Only the temple bells are at the top: they hang in a row under the names. Bulls, bells and clay lamps are 13 in a row on a desktop, 9 on a square or tablet, and 6 on a phone.',
     ['kolam-row', 'கோல வரிசை', 'Kolam row'], ['kolam-net', 'கோல வலை', 'Kolam net'], ['kolam-loop', 'கோலச் சுழி', 'Kolam loops'], ['kolam-eight', 'இரட்டைச் சுழி', 'Double loops'], ['kolam-fine', 'சிறு கோலம்', 'Fine kolam'],
     ['braid', 'பின்னல்', 'Braid'], ['steps', 'கோபுரப் படி', 'Temple steps'], ['temple-lotus', 'கோபுரத் தாமரை', 'Steps and lotus'], ['temple-lotus-2', 'கோபுரத் தாமரை', 'Steps and lotus, bolder'], ['lotus-vine', 'தாமரைக் கொடி', 'Lotus vine'],
     ['lotus-curl', 'தாமரைச் சுருள்', 'Lotus and curls'], ['lotus-band', 'தாமரைப் பட்டை', 'Lotus and diamonds'], ['lotus-tiles', 'தாமரைச் சேலைக்கரை', 'Lotus sari border'], ['paisley-vine', 'மாங்காய்க் கொடி', 'Paisley vine'],
-    ['leaves', 'இலைக் கொடி', 'Leaves and buds'], ['garland', 'பூமாலை', 'Garland'], ['thoranam', 'மாவிலைத் தோரணம்', 'Mango-leaf thoranam'], ['hanging', 'தொங்கு விளக்கு', 'Hanging lamps'], ['elephant', 'யானை வரிசை', 'Elephants']],
+    ['leaves', 'இலைக் கொடி', 'Leaves and buds'], ['garland', 'பூமாலை', 'Garland'], ['thoranam', 'மாவிலைத் தோரணம்', 'Mango-leaf thoranam'], ['hanging', 'தொங்கு விளக்கு', 'Hanging lamps'], ['elephant', 'யானை வரிசை', 'Elephants'],
+    ['peacock-row', 'மயில் வரிசை', 'Peacock border'], ['peacock-vine', 'மயிலும் கொடியும்', 'Peacock and vine border'], ['temple-band', 'கோபுரப் பட்டை', 'Temple band'], ['music-row', 'மேள வரிசை', 'Music border'],
+    ['twig', 'பூங்கொடி', 'Flower twig, joined to its mirror image'], ['kolam-buds', 'மொட்டுக் கோலம்', 'Kolam with buds'], ['lotus-creeper', 'தாமரைப் படர்கொடி', 'Lotus creeper']],
   ['Corners and divider', 'Corners stand at the right, at the top and the bottom. The divider stands over the kural.', ['corner-kolam', 'கோல மூலை', 'Kolam knot corner'], ['corner-lotus', 'தாமரை மூலை', 'Lotus corner'],
     ['corner-temple', 'கோபுர மூலை', 'Temple steps corner'], ['corner-paisley', 'மாங்காய் மூலை', 'Paisley and kolam corner'], ['divider', 'தாமரைப் பிரிகோடு', 'Lotus divider']]
 ];
 // What is on the picture sheets but not in the wallpapers, in the order of style-guide-unused.webp, six in a row: [name, why].
-// One that is taken into use stays here, with its new number as the reason, so that the others keep theirs
-const unused = [['Peacock border', 'Peacock: you asked to take it out'],
-  ['Peacock and vine border', 'Peacock: you asked to take it out'],
-  ['Peacocks and lotus', 'Peacock: you asked to take it out'],
-  ['Peacock pair, round', 'Peacock: you asked to take it out'],
-  ['Peacock pair, simple', 'Peacock: you asked to take it out'],
-  ['Tamil in a lotus wreath', 'Words behind words are hard to read'],
-  ['Tamil in outline', 'Words behind words are hard to read'],
-  ['Thirukkural lettering', 'Words behind words are hard to read'],
-  ['Scroll', 'Its Tamil letters are not real words'],
+// One that is taken into use becomes null, so that the others keep their numbers
+const unused = [null, null, null, null, null, null, ['Tamil in outline', 'Words behind words are hard to read'],
+  null, ['Scroll', 'Its Tamil letters are not real words'],
   ['Star kolam, six points', 'Looks like an atom symbol'],
-  ['Temple band', 'Too fine; unclear when small'],
-  ['Music border', 'Can be added if you want it'],
-  ['Flower twig', 'Does not repeat evenly'],
-  ['Kolam with buds', 'Can be added if you want it'],
-  ['Lotus creeper', 'The same subject is already in'],
-  ['Small knot corner', 'The same subject is already in'],
+  null, null, null, null, null, ['Small knot corner', 'The same subject is already in'],
   ['Simple paisley', 'The same subject is already in'],
   ['Ganesha', 'A god; your choice'],
-  ['Temple arch with feathers', 'Can be added if you want it'],
-  ['Temple umbrella', 'Can be added if you want it'],
-  ['Incense burner', 'Can be added if you want it'],
-  ['Palm-leaf emblem', 'Can be added if you want it'],
-  ['Clay horse', 'Can be added if you want it'],
-  ['Drummer', 'Can be added if you want it'],
-  ['Banana tree', 'Can be added if you want it'],
-  ['Coconut palm', 'The same subject is already in'],
-  ['Sun and moon', 'Can be added if you want it'],
-  ['Banana-leaf feast', 'Can be added if you want it'],
-  ['Plate of offerings', 'Can be added if you want it'],
-  ['Pot on the stove', 'Can be added if you want it'],
-  ['Coffee tumbler and bowl', 'Can be added if you want it'],
-  ['Butter churn', 'Can be added if you want it'],
-  ['Mortar', 'Can be added if you want it'],
-  ['Grinding stone', 'Can be added if you want it'],
-  ['Bowl of flowers', 'Can be added if you want it'],
-  ['Pallanguzhi', 'Can be added if you want it'],
-  ['Kumkum boxes', 'Can be added if you want it'],
-  ['Palm-leaf fan', 'Can be added if you want it']];
+  ['Temple arch with feathers', 'You left it out'],
+  ['Temple umbrella', 'You left it out'],
+  ['Incense burner', 'You left it out'],
+  null, null, null, null, null, ['Sun and moon', 'You left it out'],
+  ['Banana-leaf feast', 'You left it out'],
+  null, null, ['Coffee tumbler and bowl', 'You left it out'],
+  null, null, ['Grinding stone', 'You left it out'],
+  null, null, ['Kumkum boxes', 'You left it out'],
+  null];
 const roles = { wall: 'Ground', first: 'First line', second: 'Second line', field: 'Small text, band', 'line-art': 'Line art', wash: 'Wash', bloom: 'Flowers', green: 'Leaves', sun: 'Sun, gold' };
 const dropped = [
   ['Side panel', 'Took room and attention from the kural.'], ['Busy border on all sides', 'Looked crowded and old-fashioned.'], ['Traced colour clipart', 'Its lines and colours did not match the wallpaper.'],
@@ -132,12 +116,12 @@ function sections() {
     card(letter + (i + 1), `<div class="tones" data-tint="${id}">${Object.entries(roles).map(([role, name]) => `<span data-role="${role}" style="background:var(--${role})">${name}<br></span>`).join('')}</div>`, both('tints', id)))));
   // A figure that is also a border is shown in both places
   const isFigure = ([file]) => wallpapers.some(({ id }) => figuresOf(id).includes(file)), shared = drawings.flatMap(([, , ...items]) => items).filter(item => isFigure(item) && borders.includes(item[0]));
-  for (const [title, text, ...items] of drawings) add(title, text, letter => cards([...items, ...(title === 'Borders' ? shared : [])].map((item, i) => drawingCard(item, letter + (i + 1), title === 'Borders'))));
+  for (const [title, text, ...items] of drawings) add(title, text, letter => cards((title === 'Borders' ? [...items.slice(0, 19), ...shared, ...items.slice(19)] : items).map((item, i) => drawingCard(item, letter + (i + 1), title === 'Borders'))));
   const open = wallpapers.filter(({ id }) => placesOf(id).includes('open') && id !== 'letters');
   add('Open backgrounds', 'The words stand over the whole ground. a and b are the two arrangements.', letter => cards(open.flatMap(({ id }, i) => [false, true].map(alt =>
     card(`${letter}${i + 1}${alt ? 'b' : 'a'}`, paint(id, 'open', alt), both('backgrounds', id)))), 'wide'));
   const scenes = wallpapers.filter(({ id }) => placesOf(id).includes('scene'));
-  add('Scenes', 'The figure is large and pale behind the words: 17% of the second line’s colour, or 13% on a phone. Borders have 55%, corners 45%.', letter => cards(scenes.flatMap(({ id }, i) => {
+  add('Scenes', 'The figure is large and pale behind the words: 30% of the second line’s colour, or 24% on a phone. Its lines are as fine on every screen, however large the figure is. Borders have 55%, corners 45%.', letter => cards(scenes.flatMap(({ id }, i) => {
     const turns = Math.max(figuresOf(id).length, picturesOf(id).length ? 1 : 2);
     return Array.from({ length: turns }, (_, k) => card(`${letter}${i + 1}${'abcd'[k]}`, paint(id, 'scene', k > 0, `data-turn="${k}" data-plain data-trim="${bordersOf(id) ? bordersOf(id)[k % bordersOf(id).length] : ''}"`), both('backgrounds', id)));
   }), 'wide'));
@@ -168,8 +152,8 @@ function sections() {
     <tr><td>Lettering layouts</td><td>+ ${layouts.length}</td></tr><tr><td>Typefaces</td><td>× ${faces}</td></tr>
     <tr><td>Colour sets</td><td>× ${tints.length}</td></tr><tr><td>Shadows</td><td>× ${shades}</td></tr>
     <tr><th>Looks for each kural</th><th data-count>${count(all)}</th></tr><tr><th>With all 1,330 kurals</th><th>${count(all * 1330)}</th></tr></table>`);
-  add('Not in use: from the picture sheets', `Everything else that is on your line-art sheets. ${allPictures.length} drawings are in use, all shown above. Name a number, such as R12, to add it.`, letter => cards(unused.map(([name, why], i) =>
-    card(letter + (i + 1), `<div class="show sheet" style="background-position:${i % 6 * 20}% ${Math.floor(i / 6) / (Math.ceil(unused.length / 6) - 1) * 100}%"></div>`, name, [why]))));
+  add('Not in use: from the picture sheets', `What is left on your line-art sheets. ${allPictures.length} drawings are in use, all shown above. Name a number, such as R19, to add it.`, letter => cards(unused.map((item, i) => item && ((name, why) =>
+    card(letter + (i + 1), `<div class="show sheet" style="background-position:${i % 6 * 20}% ${Math.floor(i / 6) / (Math.ceil(unused.length / 6) - 1) * 100}%"></div>`, name, [why]))(...item)).filter(Boolean)));
   add('Not in use: dropped designs', 'Used before, and dropped. Please do not bring these back without asking.', letter => `<table>${dropped.map(([name, why], i) => `<tr><th>${letter}${i + 1}</th><td>${name}</td><td>${why}</td></tr>`).join('')}</table>`);
   return list;
 }

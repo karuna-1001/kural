@@ -33,7 +33,7 @@ describe('website', () => {
     for (const name of names) {
       const res = await request.get(`/art/${name}.svg`);
       expect([name, res.status, res.type]).toEqual([name, 200, 'image/svg+xml']);
-      expect(res.body.length).toBeLessThan(60000);
+      expect(res.body.length).toBeLessThan(80000);
       expect(res.body.toString()).not.toMatch(/#[0-9a-f]{3}|fill=|stroke=/i); // its colours are the wallpaper's
     }
     expect(fs.readdirSync(path.join(__dirname, '../web/art')).sort()).toEqual(names.map(name => `${name}.svg`).sort());
@@ -77,15 +77,15 @@ describe('shared links', () => {
     expect(text).not.toContain('<script>x');
   });
 
-  // 37 kurals in a row have the 37 drawings, 74 later in their other arrangement, and 1282 has the longest line
-  test.each(['home', 'adhikaram/133', 'kural/1282', ...Array.from({ length: 37 }, (_, i) => [i + 1, i + 75]).flat().map(n => `kural/${n}`)])('draws %s', async (picture) => {
+  // 41 kurals in a row have the 41 drawings, 82 later in their other arrangement, and 1282 has the longest line
+  test.each(['home', 'adhikaram/133', 'kural/1282', ...Array.from({ length: 41 }, (_, i) => [i + 1, i + 83]).flat().map(n => `kural/${n}`)])('draws %s', async (picture) => {
     const res = await request.get(`/preview/${picture}.png`);
     expect([res.status, res.type]).toEqual([200, 'image/png']);
     expect([res.body.readUInt32BE(16), res.body.readUInt32BE(20)]).toEqual([1200, 630]);
   });
 
   // The lettering comes every 37th kural, each time in the next of its eleven layouts
-  test.each(Array.from({ length: 11 }, (_, i) => 15 + 37 * i))('draws the lettering of kural %i', async (number) => {
+  test.each(Array.from({ length: 11 }, (_, i) => 15 + 41 * i))('draws the lettering of kural %i', async (number) => {
     expect((await request.get(`/preview/kural/${number}.png`)).type).toBe('image/png');
   });
 

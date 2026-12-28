@@ -809,18 +809,19 @@ const arches = () => svg('arch stand one', '-265 -505 530 510', arch()) +
 export const pictures = {};
 // The figures of each art: kurals take them in turn. The first two are for the two arrangements on e-ink
 const figures = {
-  valluvar: ['valluvar', 'medallion'], kumari: ['statue'], gopuram: ['gopuram'], annam: ['annam', 'annam-2'], lamp: ['vilakku', 'agal-kolam', 'bell'], olai: ['olai'],
+  valluvar: ['valluvar', 'medallion'], kumari: ['statue'], gopuram: ['gopuram'], annam: ['annam', 'annam-2'], lamp: ['vilakku', 'agal-kolam', 'bell'], olai: ['olai', 'olai-emblem'],
   mandala: ['mandala', 'star', 'mandala-2', 'kolam-bloom'], kolam: ['kolam-diamond', 'kolam-square', 'kolam-big'], padi: ['kolam-flower', 'kolam-square'],
-  lotus: ['kolam-flower', 'kolam-bloom'], vine: ['paisley'], mango: ['paisley'], palmyra: ['palm'], pongal: ['pongal'], bull: ['bull', 'cart'], kalasam: ['kalasam', 'doll'],
-  music: ['music'], agal: ['agal', 'agal-kolam'], dancer: ['dancer', 'karagam', 'horse', 'silambam'], car: ['car']
+  lotus: ['kolam-flower', 'kolam-bloom'], vine: ['paisley'], mango: ['paisley'], palmyra: ['palm'], pongal: ['pongal'], bull: ['bull', 'cart', 'clay-horse'], kalasam: ['kalasam', 'doll', 'offerings', 'flower-bowl'],
+  music: ['music', 'drummer'], agal: ['agal', 'agal-kolam'], dancer: ['dancer', 'karagam', 'horse', 'silambam'], car: ['car'],
+  peacock: ['peacock-lotus', 'peacock-round', 'peacock-pair'], tamil: ['tamil', 'thirukkural'], home: ['stove', 'churn', 'mortar', 'pallanguzhi', 'fan'], grove: ['banana', 'coconut']
 };
 // Borders, each file one repeat of a chain that can be as long as it needs to be. Some arts have borders of their own
 const ownBorders = {
-  kolam: ['kolam-row', 'kolam-net', 'kolam-eight', 'kolam-fine'], padi: ['kolam-loop', 'steps', 'braid'], lotus: ['temple-lotus', 'temple-lotus-2', 'lotus-curl', 'lotus-tiles'],
-  vine: ['lotus-vine', 'leaves', 'garland'], agal: ['hanging'], elephants: ['elephant']
+  kolam: ['kolam-row', 'kolam-net', 'kolam-eight', 'kolam-fine', 'kolam-buds'], padi: ['kolam-loop', 'steps', 'braid'], lotus: ['temple-lotus', 'temple-lotus-2', 'lotus-curl', 'lotus-tiles', 'lotus-creeper'],
+  vine: ['lotus-vine', 'leaves', 'garland', 'twig'], agal: ['hanging'], elephants: ['elephant'], peacock: ['peacock-row', 'peacock-vine']
 };
 const ROWS = ['bull', 'bell', 'agal']; // figures that are borders too: a few of them in a row, with room between them
-export const borders = [...new Set([...Object.values(ownBorders).flat(), 'lotus-band', 'paisley-vine', 'thoranam', ...ROWS])];
+export const borders = [...new Set([...Object.values(ownBorders).flat(), 'lotus-band', 'paisley-vine', 'thoranam', 'temple-band', 'music-row', ...ROWS])];
 // Two of a kind stand at the right, at the top and at the bottom. The drawings are of the top left corner, but the last
 export const corners = ['corner-kolam', 'corner-lotus', 'corner-temple', 'corner-paisley'];
 export const figuresOf = (art) => figures[art] || [];
@@ -933,7 +934,7 @@ export const wallpapers = [
   { id: 'sungudi', draw: () => cover('dye', ['shade-1', 'shade-3'], false) + ties('one', true) + ties('two', false) },
   { id: 'thanjavur', draw: () => cover('glow', ['shade-1', 'shade-2'], false) + arches() },
   { id: 'mat', draw: () => cover('straw', ['shade-1', 'shade-2']) + matEdge('one', true) + matEdge('two', false) },
-  ...['pongal', 'bull', 'kalasam', 'music', 'agal', 'dancer', 'car', 'elephants'].map(id => ({ id, draw: (number, alt) => picture('stand', plainPicture(id, alt)) })),
+  ...['pongal', 'bull', 'kalasam', 'music', 'agal', 'dancer', 'car', 'elephants', 'peacock', 'tamil', 'home', 'grove'].map(id => ({ id, draw: (number, alt) => picture('stand', plainPicture(id, alt)) })),
   { id: 'lattice', draw: latticeLines }
 ];
 
@@ -943,7 +944,7 @@ export const wallpapers = [
 // the code and the small kural, which many have on a dark band. Each art's places, which its kurals take in turn
 const OPEN = ['open'], SCENE = ['scene'], BOTH = ['open', 'scene'];
 const drawnHere = ['pond', 'hills', 'thinai', 'shapes', 'flora']; // their scenes have no file in web/art
-const onlyScenes = ['annam', 'kumari', 'pongal', 'bull', 'kalasam', 'music', 'agal', 'dancer', 'car', 'elephants'];
+const onlyScenes = ['annam', 'kumari', 'pongal', 'bull', 'kalasam', 'music', 'agal', 'dancer', 'car', 'elephants', 'peacock', 'tamil', 'home', 'grove'];
 export const places = BOTH;
 export const placesOf = (art) => onlyScenes.includes(art) ? SCENE : figures[art] || drawnHere.includes(art) ? BOTH : OPEN;
 // On a tall wallpaper these would be small or end in a straight line above the code, so there they always stand on the band.
@@ -968,8 +969,9 @@ const groundOf = (ground, width, height) => {
   const [start, end] = GROUND[ground], stops = ground === 'glow' ? `<stop class="${end}"/><stop class="ground-1" offset="1"/>` : `<stop class="ground-1" offset=".25"/><stop class="${end}" offset="1"/>`;
   return `<defs>${start}>${stops}</${start.slice(1, 15)}></defs><path fill="url(#ground)" d="M0 0H${n1(width)}V${n1(height)}H0Z"/>`;
 };
-const FINE = { elephant: 1, braid: 1, steps: 1.1, 'kolam-loop': 1.2, 'kolam-eight': 1.2, 'lotus-band': 1.2 }; // borders that are clear when small
-const ROUND = /^(kolam|mandala|star|medallion|paisley)/; // these stand on nothing
+const FINE = { elephant: 1, braid: 1, steps: 1.1, 'kolam-loop': 1.2, 'kolam-eight': 1.2, 'lotus-band': 1.2, 'peacock-row': 2.1, 'peacock-vine': 2.1, 'temple-band': 2.1, 'music-row': 2, 'kolam-buds': 1.7 }; // borders that are clear when small
+const ROUND = /^(kolam|mandala|star|medallion|paisley|olai-emblem|tamil|thiru)/; // these stand on nothing
+const WORDS = /^(tamil|thiru)/; // beside or under the explanation, as words over words are hard to read
 
 // The art of a scene as the content of an <svg> of width by height, the same on the website and in the server's
 // pictures: a large pale figure behind the words, and a trim, which is a border, corners or a divider. floor is the top of
@@ -981,6 +983,15 @@ export function placedArt(look, number, { width, height, floor, low, tall, talle
   const put = (name, className, x, y, scale, [across, down] = [1, 1]) => {
     const [left, top, w, h] = viewOf(name); // x and y are its top left corner, also where it is turned over
     return `<g class="picture ${className}" transform="translate(${n1(x - left * scale * across + (across < 0 ? w * scale : 0))} ${n1(y - top * scale * down + (down < 0 ? h * scale : 0))}) scale(${(scale * across).toFixed(4)} ${(scale * down).toFixed(4)})">${inside(name)}</g>`;
+  };
+  // A drawing's lines are shapes, so they would be thicker the larger it is. Here a mask takes off their edges, so that a
+  // large figure has lines as fine as the screen asks for
+  const fine = (name, className, x, y, scale) => {
+    const [left, top, w, h] = viewOf(name), line = +pictures[name].match(/data-line="(\d+)"/)?.[1] || 0, id = `fine-${name}-${Math.round(scale * 1e4)}`;
+    const off = Math.min(line - Math.max(short * 0.0019, 1.3) / scale, line * 0.7), box = `x="${left}" y="${top}" width="${w}" height="${h}"`;
+    if (off <= 0) return put(name, className, x, y, scale);
+    return `<g class="picture ${className}" transform="translate(${n1(x - left * scale)} ${n1(y - top * scale)}) scale(${scale.toFixed(4)})"><mask id="${id}" maskUnits="userSpaceOnUse" ${box}>${
+      inside(name).replace('<path ', `<path fill="#fff" fill-opacity="1" stroke="#000" stroke-width="${n1(off)}" stroke-linejoin="round" `)}</mask><rect ${box} mask="url(#${id})"/></g>`;
   };
   // One fine row of diamonds along the top of the band
   const size = short * 0.0065, step = size * 5;
@@ -998,16 +1009,16 @@ export function placedArt(look, number, { width, height, floor, low, tall, talle
     const high = Math.min(height * 0.085, each * 0.8 * h / w, hung ? (verse - above) * 0.6 : low * 0.85), scale = high / h, line = short * 0.0022;
     const from = hung ? above + height * 0.012 + line : floor - high - (banded ? short * 0.006 : 0);
     if (!hung || high > short * 0.045) {
-      trims = `<defs><g id="repeat" class="picture border">${inside(trim)}</g></defs>${hung ? `<g class="picture border"><path d="M0 ${n1(from - line)}H${n1(width)}V${n1(from)}H0Z"/></g>` : ''}${range(count).map(i =>
-        `<use href="#repeat" transform="translate(${n1((i + 0.5) * each - (left + w / 2) * scale)} ${n1(from - top * scale)}) scale(${scale.toFixed(4)})"/>`).join('')}`;
+      trims = `<defs><g id="repeat-${trim}" class="picture border">${inside(trim)}</g></defs>${hung ? `<g class="picture border"><path d="M0 ${n1(from - line)}H${n1(width)}V${n1(from)}H0Z"/></g>` : ''}${range(count).map(i =>
+        `<use href="#repeat-${trim}" transform="translate(${n1((i + 0.5) * each - (left + w / 2) * scale)} ${n1(from - top * scale)}) scale(${scale.toFixed(4)})"/>`).join('')}`;
       if (hung) roof = from + high + height * 0.01;
       else foot = from - height * 0.01;
     }
   } else if (view && borders.includes(trim)) {
     const [left, top, w, h] = view, most = Math.min(height * 0.04, width * 0.07) * (FINE[trim] || 1.5);
     const count = Math.ceil(width * h / (w * Math.min(most, low * 0.92))), scale = width / (count * w);
-    trims = `<defs><g id="repeat" class="picture border">${inside(trim)}</g></defs>${range(count).map(i =>
-      `<use href="#repeat" transform="translate(${n1((i * w - left) * scale)} ${n1(floor - (top + h) * scale)}) scale(${scale.toFixed(4)})"/>`).join('')}`;
+    trims = `<defs><g id="repeat-${trim}" class="picture border">${inside(trim)}</g></defs>${range(count).map(i =>
+      `<use href="#repeat-${trim}" transform="translate(${n1((i * w - left) * scale)} ${n1(floor - (top + h) * scale)}) scale(${scale.toFixed(4)})"/>`).join('')}`;
     foot = floor - h * scale - height * 0.01;
   } else if (view && corners.includes(trim)) {
     const [, , w, h] = view, high = wide ? short * 0.21 : Math.min(short * 0.25, height * 0.12), scale = high / h, x = width - w * scale - short * 0.03, turned = trim === 'corner-paisley' ? -1 : 1;
@@ -1024,10 +1035,11 @@ export function placedArt(look, number, { width, height, floor, low, tall, talle
   if (name || !drawnHere.includes(art)) {
     if (!viewOf(name)) return below + trims + band;
     // As large as there is room for, in from the edge. A narrow figure stands further in
-    const [, , w, h] = viewOf(name), room = foot - roof - height * 0.01, high = Math.min(room, width * (wide ? 0.6 : 0.9) * h / w), long = high * w / h;
-    const x = wide ? Math.min(width * 0.94 - long, width * 0.72 - long / 2) : Math.min(width * 0.95 - long, width * 0.6 - long / 2);
+    const [, , w, h] = viewOf(name), words = WORDS.test(name), room = Math.min(foot - roof - height * 0.01, words ? (wide ? tall : low) - (floor - foot) : height), high = Math.min(room, width * (!wide ? 0.9 : words ? 0.42 : 0.6) * h / w), long = high * w / h;
+    if (words && room < height * 0.07) return below + trims + band;
+    const x = words && !wide ? (width - long) / 2 : wide ? Math.min(width * 0.94 - long, width * 0.72 - long / 2) : Math.min(width * 0.95 - long, width * 0.6 - long / 2);
     const y = name === 'bell' ? roof + height * 0.01 : foot - high - (ROUND.test(name) ? (room - high) / 2 : 0);
-    return `${below}${put(name, wide ? 'pale' : 'paler', x, y, high / h)}${trims}${band}`;
+    return `${below}${fine(name, wide ? 'pale' : 'paler', x, y, high / h)}${trims}${band}`;
   }
 
   const pieces = {};
@@ -1097,7 +1109,7 @@ const trimOf = (art, seed) => {
 };
 
 // A whole number gives one mix of art, colours and place, always the same one. Neighbouring
-// numbers differ in art and colours, and 296 in a row are all different. layout is for the lettering
+// numbers differ in art and colours, and 328 in a row are all different. layout is for the lettering
 export const mix = (seed) => {
   const round = Math.floor(seed / wallpapers.length), place = seed + round + Math.floor(seed / (wallpapers.length * tints.length));
   const art = wallpapers[seed % wallpapers.length].id, pick = (salt, count) => scatter(seed, salt) % count;
@@ -1108,7 +1120,7 @@ export const mix = (seed) => {
     alt: (place >> 1) % 2 === 1,
     layout: layouts[round % layouts.length],
     place: placeOf(art, seed),
-    turn: pick(1, 12),
+    turn: pick(1, 60),
     ground: grounds[(seed * 2 + round) % grounds.length],
     band: pick(2, 5) < 2
   };
