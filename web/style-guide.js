@@ -109,6 +109,14 @@ function letteringShow(layout) {
 // Each has an id of its own, as they are all in one page
 const gradient = (ground, id) => `<svg viewBox="0 0 160 100">${groundOf(ground, 160, 100).replace('id="ground"', `id="${id}"`).replace('#ground', `#${id}`)}</svg>`;
 
+const count = (n) => n.toLocaleString('en-IN'), KURALS = 1330;
+main.addEventListener('change', ({ target }) => {
+  const table = target.closest('.counts'), ticked = (name) => table.querySelector(`[name="${name}"]`).checked;
+  if (!table) return;
+  const { looks, times, scenes } = table.dataset;
+  table.querySelector('output').textContent = count((+looks + (ticked('scenes') ? +scenes : 0)) * times * (ticked('kurals') ? KURALS : 1));
+});
+
 function sections() {
   const list = [];
   const add = (title, text, content) => { const letter = String.fromCharCode(65 + list.length); list.push({ letter, key: title, title: say(title), text: say(text, allPictures.length), content: content(letter) }); };
@@ -158,12 +166,15 @@ function sections() {
   const faces = Object.keys(t.fonts).length - 1, shades = Object.keys(t.shadows).length;
   const trimsOf = (id) => bordersOf(id) ? bordersOf(id).length : (picturesOf(id).length ? borders.length : 0) + corners.length + 2; // or the divider, or nothing
   const looks = open.length * 2 + scenes.reduce((sum, { id }) => sum + (picturesOf(id).length ? 2 * Math.max(1, figuresOf(id).length) : 2) * grounds.length * trimsOf(id), 0);
-  const count = (n) => n.toLocaleString('en-IN'), all = (looks + layouts.length) * faces * tints.length * shades;
-  add('How many wallpapers', 'Counted from the code, for one kural in colour. New art, colours or typefaces raise it.', () => `<table>
-    <tr><td>${say('Open backgrounds, in two arrangements')}</td><td>${count(open.length * 2)}</td></tr><tr><td>${say('Scenes: figure × ground × trim × band')}</td><td>${count(looks - open.length * 2)}</td></tr>
+  const plain = open.length * 2, times = faces * tints.length * shades;
+  // Scenes and kurals make the number very large, so they only count when they are ticked
+  const extra = (name, sign, n, text) => `<tr><td><label><input type="checkbox" name="${name}"> ${text}</label></td><td>${sign} ${count(n)}</td></tr>`;
+  add('How many wallpapers', 'Counted from the code, in colour. New art, colours or typefaces raise it.', () => `<table class="counts" data-looks="${plain + layouts.length}" data-times="${times}" data-scenes="${looks - plain}">
+    <tr><td>${say('Open backgrounds, in two arrangements')}</td><td>${count(plain)}</td></tr>
     <tr><td>${say('Lettering layouts')}</td><td>+ ${layouts.length}</td></tr><tr><td>${say('Typefaces')}</td><td>× ${faces}</td></tr>
     <tr><td>${say('Colour sets')}</td><td>× ${tints.length}</td></tr><tr><td>${say('Shadows')}</td><td>× ${shades}</td></tr>
-    <tr><th>${say('Looks for each kural')}</th><th data-count>${count(all)}</th></tr><tr><th>${say('With all 1,330 kurals')}</th><th>${count(all * 1330)}</th></tr></table>`);
+    <tr><th>${say('Total')}</th><th><output>${count((plain + layouts.length) * times)}</output></th></tr>
+    ${extra('scenes', '+', looks - plain, say('Count the scenes too: figure × ground × trim × band'))}${extra('kurals', '×', KURALS, say('Count every kural too'))}</table>`);
   add('Not in use: from the picture sheets', 'What is left on your line-art sheets. {n} drawings are in use, all shown above. Name a number, such as R19, to add it.', letter => cards(unused.map((item, i) => item && ((name, why) =>
     card(letter + (i + 1), `<div class="show sheet" style="background-position:${i % 6 * 20}% ${Math.floor(i / 6) / (Math.ceil(unused.length / 6) - 1) * 100}%"></div>`, say(name), [say(why)]))(...item)).filter(Boolean)));
   add('Not in use: dropped designs', 'Used before, and dropped. Please do not bring these back without asking.', letter => `<table>${dropped.map(([name, why], i) => `<tr><th>${letter}${i + 1}</th><td>${say(name)}</td><td>${say(why)}</td></tr>`).join('')}</table>`);
