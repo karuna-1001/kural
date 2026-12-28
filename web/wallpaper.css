@@ -833,9 +833,10 @@
   --wall: #fff; --patch: #fff; --first: #000; --second: #555; --field: #000; --line-art: #555; --figure: #000; --sun: #fff; --cast: none; background: #fff;
   &::before, &::after { content: none; }
   .extras cite { opacity: 1; }
-  .picture { fill-opacity: 1; }
   .couplets b { color: var(--first); }
 }
+/* Not inside the rule above, as src/preview/draw.js would take it for every picture */
+:is([data-grey="4"], [data-grey="16"]) .wall .picture { fill-opacity: 1; }
 
 /* In a saved picture the number and the names are smaller beside the kural than on the page */
 .shot .title, .shot .whole { font-size: clamp(.95rem, 1.6cqw, 1.6rem); }

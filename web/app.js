@@ -366,8 +366,9 @@ const themes = ['auto', 'light', 'dark', 'palm', 'midnight'];
 const chosenTheme = () => themes.find(id => id === localStorage.getItem('theme')) || themes[0];
 function showTheme() {
   document.documentElement.dataset.theme = chosenTheme();
-  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--bar').trim();
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.querySelector('.top')).backgroundColor;
 }
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', showTheme);
 // Which verse is large at the top: the Tamil, or Pope's English with the Tamil under it
 const leads = ['ta', 'en'];
 const chosenLead = () => leads.find(l => l === localStorage.getItem('lead')) || leads[0];

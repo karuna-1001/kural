@@ -203,6 +203,12 @@ describe('scenes', () => {
     expect(drawSvg({ ...drawing, art: 'elephants', grey: true, width: 1200, height: 675 })).toContain('repeat-elephant');
   });
 
+  test('the figure behind the words is pale in colour pictures', async () => {
+    const [, rules] = drawSvg({ ...await subject(37), art: 'tamil', place: 'scene', width: 1200, height: 750 }).match(/<style>([\s\S]*?)<\/style>/);
+    const strengths = [...rules.matchAll(/(?:^|\})\s*\.picture\s*\{[^}]*fill-opacity:\s*([\d.]+)/g)].map(m => m[1]);
+    expect(strengths).toEqual(['.3']);
+  });
+
   test('the API gives a picture for each place', async () => {
     const bodies = [];
     for (const place of places) {
