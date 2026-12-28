@@ -1,4 +1,4 @@
-import { flowerDot, kuralOn, layouts, lettering, lookOf, onEink, picturesOf, pictures, picturesIn, placedArt, placeIn, places, placesOf, sizes, spaced, tints, wallpapers } from './wallpapers.js';
+import { bigger, runsOf, flowerDot, kuralOn, layouts, lettering, lookOf, onEink, picturesOf, pictures, picturesIn, placedArt, placeIn, places, placesOf, sizes, spaced, tints, wallpapers } from './wallpapers.js';
 import { qrPicture } from './qr.js';
 import { meaningOf } from './commentary.js';
 import { drawImage, makePdf, makePptx, makeZip, pngOf } from './export.js';
@@ -123,6 +123,21 @@ function kuralList(kurals, { current, query = '', showChapter = false } = {}) {
   }).join('')}</ol>`;
 }
 
+// The rows a line of the kural takes, also where some of its words are bigger: at each, the text is back at the left
+function rowsIn(line) {
+  const range = document.createRange(), texts = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+  let rows = 0, x = Infinity;
+  while (texts.nextNode()) {
+    range.selectNodeContents(texts.currentNode);
+    for (const { left, width } of range.getClientRects()) {
+      if (!width) continue;
+      if (left <= x) rows += 1;
+      x = left;
+    }
+  }
+  return rows;
+}
+
 // A kural keeps its two lines, so a long one gets smaller letters instead of wrapping
 function fitVerse(wall) {
   const poster = wall.querySelector('.poster');
@@ -136,7 +151,7 @@ function fitVerse(wall) {
   }
   // Where the lines wrap, letters a little smaller if that saves a line of the kural from a third row
   const usual = parseFloat(getComputedStyle(verseEl).fontSize);
-  const long = (line) => { const { paddingTop, lineHeight } = getComputedStyle(line); return line.offsetHeight - parseFloat(paddingTop) > parseFloat(lineHeight) * 2.5; };
+  const long = (line) => rowsIn(line) > 2;
   for (let em = usual; em > usual * 0.7 && [...verseEl.children].some(long); em *= 0.96) verseEl.style.fontSize = `${em * 0.96}px`;
 }
 
@@ -331,7 +346,7 @@ const faces = { block: [1, 2], round: [3, 5], steps: [4, 1], big: [5, 3], slant:
   first: [3, 1], middle: [1, 5], last: [2, 3], ribbon: [5, 1], paper: [3, 4], loops: [4, 5] };
 function fitPoster(poster) {
   const lines = JSON.parse(poster.dataset.lines);
-  const words = [...new Set(lines.join(' ').split(' '))];
+  const words = [...new Set(lines.join(' ').replaceAll('*', '').split(' '))];
   const pair = faces[poster.dataset.layout];
   poster.innerHTML = pair.map(f => `<b class="row f${f}" style="visibility:hidden;font-size:400px">${
     [...words, '&nbsp;'].map(word => `<span>${word === '&nbsp;' ? word : esc(word)}</span>`).join('')}</b>`).join('');
@@ -378,11 +393,13 @@ const chosenExtras = () => (localStorage.getItem('extras') ?? { ta: 'parimelazha
 const extraText = (text) => esc(meaningOf(text)).replace(/\n/g, '<br>');
 
 const popeOf = (kural) => kural.translations.en.find(w => w.translator_id === 'gupope');
-function extrasHtml(kural) {
+// lead: the language of the large words. partial: the chosen words, when only those are large. Pope's whole verse is under them then
+function extrasHtml(kural, lead, partial) {
   if (!kural.translations) return ''; // not here yet
-  const chosen = chosenExtras(), english = chosenLead() === 'en';
-  const tamil = english ? `<p class="under" lang="ta">${verse(linesOf(kural))}</p><p><cite>${texts.en.leads.by} ${esc(popeOf(kural).author)}, ${popeOf(kural).year}</cite></p>` : '';
-  return tamil + extras.filter(e => chosen.includes(e.id) && !(english && e.id === 'gupope')).map(({ id, lang }) => {
+  const chosen = chosenExtras(), english = lead === 'en';
+  const under = partial ? `<p class="under all" lang="en">${partial.whole}</p>` : `<p class="under" lang="ta">${verse(linesOf(kural))}</p>`;
+  const verses = english ? `${under}<p><cite>${texts.en.leads.by} ${esc(popeOf(kural).author)}, ${popeOf(kural).year}</cite></p>` : '';
+  return verses + extras.filter(e => chosen.includes(e.id) && !(english && e.id === 'gupope')).map(({ id, lang }) => {
     const work = (lang === 'ta' ? kural.tamil_interpretations : kural.translations[lang]).find(w => w.translator_id === id);
     return !work ? '' : `<p lang="${lang}">${extraText(work.text)} <cite>${esc(work.author)}</cite></p>`;
   }).join('');
@@ -542,15 +559,16 @@ document.fonts.addEventListener('loadingdone', fitAll);
 /* ---------- Only some words of a kural ---------- */
 
 // ?words=1-2 has the first two words large and the whole kural small. A letter before the numbers says
-// which text they count in, as each has its own words: t the traditional spelling, e Pope's English
+// which text they count in, as each has its own words: t the traditional spelling, e Pope's English.
+// With &whole=1 the other words are there too, in their usual size: part.whole
 const textFor = () => chosenLead() === 'en' ? 'e' : form === 'traditional' ? 't' : '';
 const linesIn = (kural, which) => which === 'e' ? kural.translations && popeOf(kural).text.split('\n').map(line => line.trim())
   : linesOf(kural, which === 't' ? 'traditional' : 'easy');
 function readPart(params) {
   const [, which, from, to = from] = (params.get('words') || '').match(/^([te]?)([1-9]\d?)(?:-([1-9]\d?))?$/) || [];
-  return from && +from <= +to ? { which, from: +from, to: +to } : null;
+  return from && +from <= +to ? { which, from: +from, to: +to, whole: params.get('whole') === '1' } : null;
 }
-const partQuery = (part) => part ? `?words=${part.which}${part.from}${part.to > part.from ? `-${part.to}` : ''}` : '';
+const partQuery = (part) => part ? `?words=${part.which}${part.from}${part.to > part.from ? `-${part.to}` : ''}${part.whole ? '&whole=1' : ''}` : '';
 // The kural's lines, each a list of { word, number, strong }; strong words are the chosen ones
 function wordsOf(kural, which, part) {
   let number = 0;
@@ -559,24 +577,30 @@ function wordsOf(kural, which, part) {
     return { word, number, strong: !!part && number >= part.from && number <= part.to };
   }));
 }
-// The large words and the small lines, or nothing when no words are chosen
+// The chosen words, the small lines, and the lines with a star before the chosen words for lettering() and
+// mixedVerse(). Nothing when no words are chosen
 function chosenWords({ kural, part }) {
   const lines = part && wordsOf(kural, part.which, part);
   const large = lines?.map(words => words.filter(w => w.strong).map(w => w.word).join(' ')).filter(Boolean);
   if (!large?.length) return null;
-  return { large, whole: lines.map(words => `<span>${words.map(({ word, strong }) => strong ? `<b>${esc(word)}</b>` : esc(word)).join(' ')}</span>`).join('') };
+  return { large, mixed: lines.map(words => words.map(({ word, strong }) => strong ? `*${word}` : word).join(' ')), whole: lines.map(words => `<span>${words.map(({ word, strong }) => strong ? `<b>${esc(word)}</b>` : esc(word)).join(' ')}</span>`).join('') };
 }
+const mixedVerse = (lines) => lines.map(line => `<span>${runsOf(line).map(({ text, strong }) =>
+  strong ? `<b style="font-size:${bigger}em">${esc(text)}</b>` : esc(text)).join(' ')}</span>`).join('');
+// Kept for the next words that are chosen. A link has its own
+const chosenWhole = () => localStorage.getItem('whole') === 'on';
 // The words as buttons, for the settings
 function wordsHtml({ kural, part }) {
   const which = part ? part.which : textFor(), lines = wordsOf(kural, which, part) || [];
   return `<legend>${t.words}</legend><p>${t.wordsHint}</p>${lines.map(words => `<div lang="${which === 'e' ? 'en' : 'ta'}">${words.map(({ word, number, strong }) =>
     `<button type="button" data-word="${number}" aria-pressed="${strong}">${esc(word)}</button>`).join('')}</div>`).join('')}
-    <button type="button" class="whole-kural" data-word="0"${part ? '' : ' hidden'}>${t.wholeKural}</button>`;
+    <button type="button" class="whole-kural" data-word="0"${part ? '' : ' hidden'}>${t.wholeKural}</button>
+    <label${part ? '' : ' hidden'}><input type="checkbox" name="whole" value="on"${(part ? part.whole : chosenWhole()) ? ' checked' : ''}><span>${t.otherWords}</span></label>`;
 }
 // A press outside the chosen words adds all up to there; inside, it leaves only that word, and then none
 function pressWord(part, number, which) {
   if (!number) return null;
-  if (!part) return { which, from: number, to: number };
+  if (!part) return { which, from: number, to: number, whole: chosenWhole() };
   if (number < part.from) return { ...part, from: number };
   if (number > part.to) return { ...part, to: number };
   return part.from === part.to ? null : { ...part, from: number, to: number };
@@ -590,14 +614,16 @@ function qrHtml(subject) {
   const { size, content } = qrPicture(addressOf(subject) + (subject.part ? '&qr' : '?qr'));
   return `<svg class="qr" viewBox="0 0 ${size} ${size}" role="img" aria-label="${t.qr}">${content}</svg>`;
 }
-// Beside the code the kural is small: whole when only some words are large, or else in its other spelling,
-// which is the traditional one unless that is large already, with a note of what that is. English words have both under them
+// Beside the code the Tamil kural is small: whole when only some of its words are on the wallpaper, or else in its other
+// spelling, which is the traditional one unless that is large already, with a note of what that is
 const chosenSmall = () => localStorage.getItem('small') !== '';
 function smallHtml({ kural, part }, chosen, lead) {
-  const english = part?.which === 'e', rows = chosen ? [`<p lang="${english ? 'en' : 'ta'}">${chosen.whole}</p>`] : [];
-  const other = form === 'easy' ? 'traditional' : 'easy';
-  if (kural && chosenSmall() && (!chosen || english)) rows.push(`<p lang="ta">${verse(linesOf(kural, other))}</p><p class="note" lang="${lead}">${texts[lead].forms[other]}</p>`);
-  return rows.join('');
+  const english = part?.which === 'e';
+  if (chosen && !part.whole && !english) return `<p lang="ta">${chosen.whole}</p>`;
+  if (!kural || !chosenSmall()) return '';
+  const large = chosen && !english ? (part.which === 't' ? 'traditional' : 'easy') : form; // a link can have the other form
+  const other = large === 'easy' ? 'traditional' : 'easy';
+  return `<p lang="ta">${verse(linesOf(kural, other))}</p><p class="note" lang="${lead}">${texts[lead].forms[other]}</p>`;
 }
 
 /* ---------- The wallpaper, in the reader or filling the window ---------- */
@@ -636,11 +662,11 @@ const tileToggle = (name, label, on) => tile(name, label, `data-toggle="${name}"
 const hasMeaning = () => chosenExtras().some(Boolean);
 
 // It is disabled, not taken away, where there is no explanation, so that the other buttons stay in place:
-// for ten kurals, for chosen words, and until the API answers
+// for ten kurals, and until the API answers
 function showMeaningToggle() {
   const button = main.querySelector('[data-toggle="meaning"]');
   if (!button) return;
-  button.disabled = !document.documentElement.dataset.api || !!main.querySelector('.stage :is(.decade, .partial)');
+  button.disabled = !document.documentElement.dataset.api || !!main.querySelector('.stage .decade');
   button.ariaPressed = !button.disabled && hasMeaning();
 }
 
@@ -703,7 +729,7 @@ function wallHtml(subject, look) {
   let { art, tint, flip, alt, layout, place, turn, trim, ground, band, font } = shownLook(look);
   const { kurals, kural = kurals[0] } = subject;
   const { chapter, section, division } = kural;
-  const chosen = subject.kural && chosenWords(subject);
+  const chosen = subject.kural && chosenWords(subject), partial = subject.part?.whole ? null : chosen;
   const lead = chosen ? (subject.part.which === 'e' ? 'en' : 'ta') : subject.kural?.translations ? chosenLead() : 'ta', words = texts[lead];
   const small = smallHtml(subject, chosen, lead);
   if (small || chosenQr()) flip = ['lotus', 'valluvar'].includes(art); // the art stands at the right, clear of the code
@@ -713,14 +739,14 @@ function wallHtml(subject, look) {
   else if (art === 'none') place = 'scene';
   let className = 'wall', content, title;
   if (subject.kural) {
-    const added = chosen ? '' : extrasHtml(kural);
-    if (added || (chosen && art !== 'letters')) className += ' detailed';
-    if (chosen) className += ' partial';
+    const added = extrasHtml(kural, lead, partial);
+    if (added || (partial && art !== 'letters')) className += ' detailed';
+    if (partial) className += ' partial';
     const day = subject.today?.toLocaleDateString(lead === 'en' ? 'en-IN' : 'ta', { day: 'numeric', month: 'long' });
     // In one row, or in two where that is too wide
     title = `<span>${names(words.paalNames[division.number], nameOf(section, lead))}</span>${dot}<span>${names(nameOf(chapter, lead), `${words.kural} ${kural.number}`)}</span>${day ? `<small>${words.today}, ${day}</small>` : ''}`;
-    const large = chosen ? chosen.large : lead === 'en' ? popeOf(kural).text.split('\n').map(line => line.trim()) : linesOf(kural);
-    content = `${art === 'letters' ? `<p class="poster" lang="${lead}" data-layout="${layout}" data-lines="${esc(JSON.stringify(large))}"></p>` : `<p class="verse${large.length === 1 ? ' single' : ''}" lang="${lead}">${verse(large)}</p>`}
+    const large = partial ? chosen.large : chosen ? chosen.mixed : lead === 'en' ? popeOf(kural).text.split('\n').map(line => line.trim()) : linesOf(kural);
+    content = `${art === 'letters' ? `<p class="poster" lang="${lead}" data-layout="${layout}" data-lines="${esc(JSON.stringify(large))}"></p>` : `<p class="verse${large.length === 1 ? ' single' : ''}" lang="${lead}">${chosen && !partial ? mixedVerse(large) : verse(large)}</p>`}
       <div class="about"><div class="extras">${added}</div></div>`;
   } else {
     className += ' decade';
@@ -806,9 +832,10 @@ function wireView(subject) {
     const link = view.querySelector('[data-open], [data-close]'), where = new URL(link.href);
     link.href = where.pathname + partQuery(part);
     if (location.pathname !== '/') history.replaceState(null, '', location.pathname + partQuery(part)); // tomorrow / has another kural
-    const box = settingsForm.querySelector('.words'), focused = document.activeElement?.dataset?.word;
+    const box = settingsForm.querySelector('.words'), focused = document.activeElement?.dataset?.word, onBox = document.activeElement?.name === 'whole';
     box.innerHTML = wordsHtml(subject);
     if (focused !== undefined) (box.querySelector(`[data-word="${focused}"]:not([hidden])`) || box.querySelector('[data-word]')).focus();
+    else if (onBox) box.querySelector('[name="whole"]').focus();
   };
   settingsForm.addEventListener('click', ({ target }) => {
     const button = target.closest('[data-word]');
@@ -818,6 +845,7 @@ function wireView(subject) {
   });
   settingsForm.addEventListener('change', ({ target, currentTarget }) => {
     localStorage.setItem(target.name, new FormData(currentTarget).getAll(target.name).join(' '));
+    if (target.name === 'whole') choose({ ...subject.part, whole: target.checked });
     // The usual explanation follows the language
     if (target.name === 'lead') currentTarget.querySelectorAll('[name="extras"]').forEach(box => { box.checked = chosenExtras().includes(box.value); });
     // Not every background has every arrangement. What was chosen last stays

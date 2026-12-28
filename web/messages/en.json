@@ -95,7 +95,8 @@
     "rings": "Loops and washes"
   },
   "words": "Large words",
-  "wordsHint": "Tap a word, then another to take all between. The whole kural stays below in small letters.",
+  "wordsHint": "Tap a word, then another to take all between.",
+  "otherWords": "Show the other words too, in normal size",
   "wholeKural": "Whole kural large",
   "qr": "QR code",
   "place": "Arrangement",

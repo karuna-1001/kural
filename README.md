@@ -163,11 +163,13 @@ The 1886 English translations can be there too, or G.U. Pope's English verse in 
 
 Every wallpaper has a QR code that opens its kural or chapter on the website: at the bottom left, or in the
 top right corner where there are ten kurals. Beside a kural's code the kural is
-small in its traditional spelling with a line that says so, or whole when only some of its words are large. The code holds only the
+small in its traditional spelling with a line that says so, or whole when only some of its words are on the wallpaper. The code holds only the
 address, with `?qr` at its end: who scans it first sees only the filled wallpaper, and the arrow in its corner brings
 the buttons. `web/qr.js` makes it without a library. With `?words=1-2` after a kural's address only its
 first two words are large, and the whole kural is small at the bottom; `t` before the numbers counts
-in the traditional spelling and `e` in Pope's English.
+in the traditional spelling and `e` in Pope's English. With `?words=1-2&whole=1`, a checkbox in the settings, the whole kural
+keeps its place and those words are bigger than the others. Both can have the explanations. The whole of Pope's verse stands
+under its chosen words, as only Tamil is beside the code.
 
 When a link is shared, WhatsApp and others show the kural's wallpaper with its title. The server
 draws that picture at `/preview/kural/{number}.png` and `/preview/adhikaram/{number}.png`
@@ -250,6 +252,8 @@ Returns a PNG picture of a kural with its number, chapter, iyal, paal and one ex
 | `colour` | `sandal`, `turmeric`, `leaf`, `indigo`, `dusk`, `palm`, `kumkum`, `night`, `lotus`, `sea`, `terracotta`, `violet`, `pearl`, `peacock`, `emerald`, `granite`, or `grey` for e-ink: black on white in 16 greys, with nothing behind the words |
 | `background` | Any art of the website, such as `lotus` or `gopuram`. The full list is in `/api-docs` |
 | `place` | `open` or `scene`: where the art is. Not every background has both. In grey pictures this and `layout` change nothing, and `background` only changes the border |
+| `words` | Only these words large, such as `2` or `1-2`, with the whole kural small at the bottom. There is an explanation only if `explanation` is given |
+| `whole` | `1`, together with `words`: the whole kural in its place, with those words bigger than the others |
 | `explanation` | `parimelazhagar` (default, Tamil), `drewlazarus` (English meaning), `gupope` (English verse) or `none` |
 | `small` | `none` leaves out the kural in its traditional spelling, small beside the QR code |
 | `download` | `1` to save the file instead of showing it |

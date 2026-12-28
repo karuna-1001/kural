@@ -31,7 +31,7 @@ describe('GET /api/wallpaper', () => {
 
   test.each(['kural=0', 'kural=1331', 'kural=x', 'kural=1&kural=2', 'size=huge', 'width=500', 'size=phone&width=500&height=500', 'width=100&height=100',
     'width=3841&height=2000', 'width=3000&height=3000', 'width=2000&height=300', 'colour=pink', 'background=cat', 'colour=grey&colour=leaf', 'explanation=muva',
-    'words=0', 'words=2-', 'words=a', 'layout=star', 'layout=big&background=lotus', 'place=left', 'place=panel', 'place=scene&background=silk', 'place=open&background=pongal', 'place=scene&layout=big', 'qr=1', 'small=1'
+    'words=0', 'words=2-', 'words=a', 'whole=1', 'words=1&whole=2', 'layout=star', 'layout=big&background=lotus', 'place=left', 'place=panel', 'place=scene&background=silk', 'place=open&background=pongal', 'place=scene&layout=big', 'qr=1', 'small=1'
   ])('refuses %s', async (query) => {
     const res = await get(`?${query}`);
     expect([res.status, res.body.error]).toEqual([400, 'Validation failed']);
@@ -258,4 +258,83 @@ test('a line under the small kural says that it is the traditional form', async 
   const without = drawSvg({ ...drawing, small, ...size }), having = drawSvg({ ...drawing, small, note: forms.traditional, ...size });
   expect(texts(having)).toBeGreaterThan(texts(without));
   expect(having).not.toMatch(/NaN|undefined|Infinity/);
+});
+
+describe('some words bigger than the others', () => {
+  const { drawSvg, layouts } = require('../src/preview/draw');
+  const { cardFor } = require('../src/preview/cards');
+  const { explanationOf } = require('../src/preview/explanations');
+  const source = require('fs').readFileSync(require('path').join(__dirname, '../web/wallpapers.js'), 'utf8').replace(/^export /gm, '');
+  const { bigger, lettering, runsOf } = new Function(`${source}; return { bigger, lettering, runsOf };`)();
+  const starred = (lines, from, to = from) => {
+    let count = 0;
+    return lines.map(line => line.split(' ').map(word => ++count >= from && count <= to ? `*${word}` : word).join(' '));
+  };
+  const shaped = 'kural=1&width=400&height=600';
+
+  test('the API has them with the usual explanation, another or none', async () => {
+    const answers = await Promise.all(['', '&words=2', '&words=2&whole=1', '&words=2&whole=1&explanation=parimelazhagar', '&words=2&whole=1&explanation=gupope', '&words=2&whole=1&explanation=none']
+      .map(more => get(`?${shaped}${more}`)));
+    expect(answers.map(res => res.status)).toEqual(Array(6).fill(200));
+    const [usual, part, whole, his, english, none] = answers.map(({ body }) => body.toString('base64'));
+    expect(whole).toBe(his);
+    expect(new Set([usual, part, whole, english, none]).size).toBe(5);
+  });
+
+  test('with only some words there is an explanation when it is asked for', async () => {
+    const [plain, none, tamil, english] = await Promise.all(['', '&explanation=none', '&explanation=parimelazhagar', '&explanation=drewlazarus']
+      .map(async more => (await get(`?${shaped}&words=1-2${more}`)).body.toString('base64')));
+    expect(plain).toBe(none); // as before explanations could be had with words
+    expect(new Set([plain, tamil, english]).size).toBe(3);
+  });
+
+  test('refuses words the kural does not have', async () => {
+    const res = await get('?kural=1&words=8&whole=1');
+    expect([res.status, res.body.error]).toEqual([400, 'words must be from 1 to 7 for this kural']);
+  });
+
+  test('a line is parted where the size changes', () => {
+    expect(runsOf('a *b *c d')).toEqual([{ text: 'a', strong: false }, { text: 'b c', strong: true }, { text: 'd', strong: false }]);
+  });
+
+  // The rows of the kural, as { y, size, from, to } for each run of letters in one size
+  const runsIn = (svg) => [...svg.matchAll(/<g fill="[^"]+"><g font-size="([\d.]+)">(.*?)<\/g><\/g>/g)].map(([, size, letters]) => {
+    const spots = [...letters.matchAll(/x="([\d.-]+)" y="([\d.-]+)"/g)];
+    return { size: +size, y: +spots[0][2], from: +spots[0][1], to: +spots.at(-1)[1] };
+  });
+  test.each([[1920, 1080], [1170, 2532], [1080, 1080], [1072, 1448], [1500, 500]])('in every kural they stand on the line of the others, inside a picture of %i by %i', async (width, height) => {
+    const WIDTH = width * 630 / Math.min(width, height);
+    for (let number = 1 + width % 5; number <= 1330; number += 5) {
+      const { drawing } = await cardFor('kural', String(number)), count = drawing.lines.join(' ').split(' ').length;
+      const from = 1 + number % count, to = Math.min(count, from + number % 3), lines = starred(drawing.lines, from, to);
+      for (const explanation of [undefined, explanationOf(number, 'parimelazhagar')]) for (const place of ['open', 'scene']) {
+        const svg = drawSvg({ ...drawing, lines, explanation, art: place === 'scene' ? 'tamil' : 'mandala', place, width, height });
+        expect(svg).not.toMatch(/NaN|undefined|Infinity|\*/);
+        const runs = runsIn(svg), large = Math.max(...runs.map(run => run.size));
+        const kural = runs.filter(({ size }) => [large, large / bigger].some(own => Math.abs(own - size) < 0.01));
+        const rows = Map.groupBy(kural, run => run.y);
+        for (const row of rows.values()) row.reduce((before, run) => {
+          expect(run.from).toBeGreaterThan(before.to);
+          return run;
+        });
+        for (const run of kural) expect([number, run.from >= 0 && run.to + run.size * 0.3 < WIDTH]).toEqual([number, true]);
+        const heights = [...rows].sort(([a], [b]) => a - b).map(([y, row]) => ({ y, size: Math.max(...row.map(run => run.size)) }));
+        heights.slice(1).forEach(({ y, size }, i) => expect(y - heights[i].y).toBeGreaterThan(size * 0.9));
+      }
+    }
+  }, 30000);
+
+  test.each(layouts)('the lettering layout %s has them larger, and every word in its order', async (layout) => {
+    const width = (text) => text.length * 0.5;
+    for (let number = 1; number <= 1330; number += 11) {
+      const { drawing: { lines } } = await cardFor('kural', String(number)), count = lines.join(' ').split(' ').length;
+      const from = 1 + number % count, to = Math.min(count, from + number % 3);
+      const { texts } = lettering(layout, starred(lines, from, to), width, { width: 900, height: 700 });
+      expect(texts.map(({ text }) => text).join(' ')).toBe(lines.join(' '));
+      let at = 0;
+      const sizes = texts.map(({ text, size }) => ({ size, strong: (at += text.split(' ').length) >= from && at <= to }));
+      const rest = sizes.filter(({ strong }) => !strong).map(({ size }) => size), chosen = sizes.filter(({ strong }) => strong).map(({ size }) => size);
+      if (rest.length) expect(Math.min(...chosen) / Math.max(...rest)).toBeGreaterThan(bigger - 0.01);
+    }
+  });
 });

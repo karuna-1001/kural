@@ -141,7 +141,8 @@ body:not(:has(.stage .poster)) .layouts, body:is(:has(.stage .poster), :has(.vie
 .words button { min-height: 2.5rem; padding: 0 .6rem; font: 600 1rem var(--kural); color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
 .words button:hover { background: var(--hover); }
 .words button[aria-pressed="true"] { background: var(--turmeric); border-color: var(--turmeric); color: #18211d; }
-body:has(.stage .partial) .meanings { display: none; }
+/* A display of its own would show it when it is hidden */
+.settings .words label[hidden] { display: none; }
 .settings legend { padding: 0; font-weight: 600; font-size: .92rem; }
 .settings fieldset label { display: flex; align-items: center; gap: .5rem; min-height: 2.25rem; font-size: .92rem; line-height: 1.4; cursor: pointer; }
 .settings input { width: 1.1rem; height: 1.1rem; margin: 0; flex: none; accent-color: light-dark(#1d6142, #7fcfa5); }
