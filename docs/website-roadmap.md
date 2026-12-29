@@ -15,22 +15,22 @@ Ideas agreed for the website's interface. The rest of the roadmap is in [TODO.md
 
 ## 1. Three modes
 
-- [ ] Shared parts: mode switch, header, themes, and a state that outlives a page
-- [ ] Wall
-- [ ] Workshop, with room for the well-known phrases
-- [ ] Book, with the 133 adhikarams and the search
-- [ ] Check on phone, tablet and computer, in both languages and all themes, with the keyboard, on e-ink, offline and with old links
+- [x] Shared parts: mode switch, header, themes, and a state that outlives a page
+- [x] Wall
+- [x] Workshop, with room for the well-known phrases
+- [x] Book, with the 133 adhikarams and the search
+- [x] Check on phone, tablet and computer, in both languages and all themes, with the keyboard, on e-ink, offline and with old links
 
 ## 2. Autoplay on the Wall
 
-- [ ] Play, pause, previous, next and stop. The buttons fade while it plays
-- [ ] Order: one after another, random, or the ten of this adhikaram
-- [ ] How long each kural stays: 15 seconds, 30 seconds or 1 minute
-- [ ] Gentle movement: the first line, then the second, then the explanation; the picture drifts slowly. Never letter by letter, as that breaks how Tamil letters join. None on e-ink, or where the device asks for less movement
-- [ ] Calm sounds: tanpura, rain, stream, bell or none, with their own volume. First try to make them in the browser, which needs no files or licences and works offline
-- [ ] Stop after 15 minutes, 30 minutes, 1 hour or never, with the sound fading out
-- [ ] Keep the screen on while it plays, where the browser allows it
-- [ ] The choices are remembered
+- [x] Play, pause, previous, next and stop. The buttons fade while it plays
+- [x] Order: one after another, random, or the ten of this adhikaram
+- [x] How long each kural stays: 15 seconds, 30 seconds or 1 minute
+- [x] Gentle movement: the first line, then the second, then the explanation; the picture drifts slowly. Never letter by letter, as that breaks how Tamil letters join. None on e-ink, or where the device asks for less movement
+- [x] Calm sounds: tanpura, rain, stream, bell or none, with their own volume. They are made in the browser, which needs no files or licences and works offline
+- [x] Stop after 15 minutes, 30 minutes, 1 hour or never, with the sound fading out
+- [x] Keep the screen on while it plays, where the browser allows it
+- [x] The choices are remembered
 
 ## 3. Well-known phrases
 
