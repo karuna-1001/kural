@@ -190,9 +190,10 @@ body:is(.on-wall, .edit, .filled, .playing) .foot { display: none; }
 /* The corner to drag */
 .handle { position: absolute; right: -1.1rem; bottom: -1.1rem; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; cursor: nwse-resize; touch-action: none; }
 .handle::before { content: ""; position: absolute; inset: .75rem; border-radius: 50%; background: var(--turmeric); border: 2px solid #18211d; box-shadow: 0 0 0 2px #fff; }
-.sizes { display: flex; flex-wrap: wrap; gap: .4rem; min-width: 0; margin: 0; padding: .25rem 0; border: 0; }
+.sizes { display: flex; flex-wrap: wrap; gap: .4rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.export legend { padding: 0; margin-bottom: .4rem; font-weight: 600; line-height: 1.4; }
 .sizes:not(.all-sizes) .extra:not(:has(:checked)) { display: none; }
-.sizes button { min-height: 2.75rem; padding: .3rem .8rem; font-size: .9rem; font-weight: 600; background: none; border: 0; border-radius: 8px; text-decoration: underline; text-underline-offset: .3em; }
+.sizes button { min-height: 2.75rem; padding: .3rem .4rem; font-size: .9rem; font-weight: 600; background: none; border: 0; border-radius: 8px; text-decoration: underline; text-underline-offset: .3em; }
 .sizes button:hover { background: var(--hover); }
 .sizes label { flex: none; position: relative; display: grid; justify-items: center; align-content: center; gap: .2rem; min-width: 5rem; padding: .4rem .6rem; font-size: .85rem; line-height: 1.35; text-align: center; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
 .sizes label:hover { background: var(--hover); }
@@ -203,7 +204,7 @@ body:is(.on-wall, .edit, .filled, .playing) .foot { display: none; }
 .custom label { display: flex; align-items: center; gap: .5rem; font-size: .9rem; }
 .custom input { width: 100%; min-width: 0; height: 2.75rem; padding: 0 .6rem; background: var(--ground); border: 1px solid var(--edge-line); border-radius: 8px; }
 .custom[hidden] { display: none; }
-.making { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.making { display: flex; flex-wrap: wrap; gap: .5rem; min-width: 0; margin: 1rem 0 0; padding: 0; border: 0; }
 .making select { flex: 1 1 9rem; min-width: 0; }
 .finish { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .finish .act:not(.main) { box-shadow: inset 0 0 0 1px var(--edge-line); }
@@ -288,13 +289,26 @@ body:is(.on-wall, .edit, .filled, .playing) .foot { display: none; }
 .bench .export { grid-area: size; min-width: 0; padding: .3rem 1.25rem .8rem; background: var(--bench); }
 .bench .export :is(.sizes label:not(:has(:checked)), select, .custom input) { background: var(--ground); }
 @media (min-width: 56rem) and (min-height: 32.01rem) {
-  /* Over the whole width: the sizes and what to save, and under them what to do with it */
-  #panel-size { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
-  #panel-size .sizes { flex: 0 1 auto; }
-  #panel-size .making { flex: 1 1 19rem; margin: 0; }
-  #panel-size .custom { margin: 0; }
-  #panel-size .finish { flex: 1 1 100%; }
-  #panel-size .state { flex: 1 1 8rem; min-height: 0; }
+  /* Three parts over the whole width, with a line between them: the size, what to save, and what to do with it */
+  .bench .export { padding-block: .9rem 1rem; border-top: 1px solid var(--edge-line); }
+  #panel-size { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, 17rem) auto; }
+  #panel-size .sizing { padding-right: 1.25rem; border-right: 1px solid var(--edge-line); }
+  #panel-size .making { flex-direction: column; flex-wrap: nowrap; margin: 0; padding-inline: 1.25rem; }
+  #panel-size .making select { flex: none; }
+  /* The state stands where the other parts have their heading */
+  #panel-size .finish { display: grid; grid-template-columns: auto auto; align-content: start; gap: .5rem; padding-left: 1.25rem; border-left: 1px solid var(--edge-line); }
+  #panel-size .finish .act { justify-content: center; }
+  #panel-size .finish:has([data-send]) .main, #panel-size .state { grid-column: 1 / -1; }
+  #panel-size .state { order: -1; width: 0; min-width: 100%; min-height: 1.3rem; margin: 0; line-height: 1.4; }
+}
+@media (min-width: 56rem) and (max-width: 75rem) and (min-height: 32.01rem) {
+  /* A small window: the sizes in a row of their own, with "more" beside their heading */
+  #panel-size { grid-template-columns: minmax(0, 1fr) auto; row-gap: .8rem; }
+  #panel-size .sizing { grid-column: 1 / -1; position: relative; padding: 0 0 .8rem; border-right: 0; border-bottom: 1px solid var(--edge-line); }
+  #panel-size .sizes { gap: .3rem; }
+  #panel-size .sizes button { position: absolute; top: -.7rem; right: 0; }
+  #panel-size .sizes label { padding-inline: .5rem; }
+  #panel-size .making { padding-left: 0; }
 }
 .bench .export .state { color: var(--ink); }
 .bench .export .act:not(.main) { background: var(--ground); }
@@ -414,9 +428,8 @@ mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-
   .tabs { justify-content: space-between; padding-inline: 1rem; }
   .bench :is(.settings, .export) { grid-area: panel; padding: .8rem 1rem; background: var(--ground); overflow-y: auto; }
   .bench .export:has([data-off]), .bench:has(.export .panel:not([data-off])) .settings { display: none; }
-  .bench .finish { margin-top: .8rem; }
+  .bench .finish { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
   .bench .finish .act { flex: 1 1 40%; }
-  .bench .finish .main { order: -1; }
 }
 @media (max-width: 40rem) {
   .top { grid-template-columns: minmax(0, 1fr) auto; padding: .2rem .6rem .4rem 1rem; }

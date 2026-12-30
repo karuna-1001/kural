@@ -1054,7 +1054,7 @@ function benchHtml(subject) {
         <fieldset class="switches">${tickHtml('form', 'traditional', t.traditional, form === 'traditional')}${ten ? '' : tickHtml('small', 'on', t.small, chosenSmall())}${tickHtml('qr', 'on', t.qr, chosenQr())}</fieldset>
         ${choiceHtml('grey', t.eink, { colour: t.colour, 4: '4 (2-bit)', 16: '16 (4-bit)' }, ['colour', ...greys], chosenGrey())}`)}
     </form>
-    <form class="export">${panel('size', `${exportHtml(subject)}<div class="finish">${act('shuffle', t.newLook, 'data-shuffle')}${act('reset', t.reset, `data-reset title="${t.resetHint}"`)}${finishHtml()}</div>`)}</form></div>`;
+    <form class="export">${panel('size', `${exportHtml(subject)}<div class="finish">${finishHtml()}${act('shuffle', t.newLook, 'data-shuffle')}${act('reset', t.reset, `data-reset title="${t.resetHint}"`)}</div>`)}</form></div>`;
 }
 
 // The drawing of a background by itself, for its button. Only those that come into sight are drawn
@@ -1261,13 +1261,13 @@ function exportHtml(subject) {
     return `<label${popular.includes(id) ? '' : ' class="extra"'}${w ? ` title="${w} × ${h}"` : ''}><input type="radio" name="size" value="${id}"${id === chosenSize ? ' checked' : ''}><svg viewBox="0 0 26 26" aria-hidden="true">${w
       ? `<rect x="${13 - a / 2}" y="${13 - b / 2}" width="${a}" height="${b}" rx="1.5"/>` : '<path d="M3 9V3h6M23 17v6h-6M3 3l20 20"/>'}</svg>${t.sizes[id]}</label>`;
   };
-  return `<fieldset class="sizes"><legend class="sr">${t.size}</legend>${popular.map(id => sizeChoice(id, all[id])).join('')}${Object.keys(all).filter(id => !popular.includes(id)).map(id => sizeChoice(id, all[id])).join('')}${sizeChoice('custom')}
+  return `<div class="sizing"><fieldset class="sizes"><legend>${t.size}</legend>${popular.map(id => sizeChoice(id, all[id])).join('')}${Object.keys(all).filter(id => !popular.includes(id)).map(id => sizeChoice(id, all[id])).join('')}${sizeChoice('custom')}
       <button type="button" data-sizes aria-expanded="false">${t.moreSizes}</button></fieldset>
     <div class="custom">${['width', 'height'].map((side, i) =>
-      `<label>${t[side]}<input name="${side}" type="number" inputmode="numeric" min="${MIN_SIDE}" max="${MAX_SIDE}" value="${esc(saved[side] || [1080, 1080][i])}"></label>`).join('')}</div>
-    <div class="making"><select name="what" aria-label="${t.what}">${kural ? option('one', nameOfOne(subject)) : ''}
+      `<label>${t[side]}<input name="${side}" type="number" inputmode="numeric" min="${MIN_SIDE}" max="${MAX_SIDE}" value="${esc(saved[side] || [1080, 1080][i])}"></label>`).join('')}</div></div>
+    <fieldset class="making"><legend>${t.whatToSave}</legend><select name="what" aria-label="${t.what}">${kural ? option('one', nameOfOne(subject)) : ''}
       ${option('together', fill(t.together, { n: nameOf(chapter) }), kural ? '' : 'together')}${option('separate', fill(t.separate, { n: nameOf(chapter) }))}</select>
-      <select name="format" aria-label="${t.format}">${['png', 'pdf', 'pptx'].map(f => option(f, t.formats[f], saved.format)).join('')}</select></div>`;
+      <select name="format" aria-label="${t.format}">${['png', 'pdf', 'pptx'].map(f => option(f, t.formats[f], saved.format)).join('')}</select></fieldset>`;
 }
 
 async function copyText({ kural, kurals, part }) {
