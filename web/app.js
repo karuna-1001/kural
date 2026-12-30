@@ -158,16 +158,16 @@ function fitVerse(wall) {
 }
 
 // The letters of a list are as large as its longest line allows, so that no line wraps
-const SMALLEST = 12, LARGEST = 22;
+const SMALLEST = 12, LARGEST = 22, LARGEST_OF_DAY = 38;
 function fitLists() {
-  for (const list of main.querySelectorAll('.kurals')) {
+  for (const list of main.querySelectorAll('.kurals, .day')) {
     list.style.setProperty('--letters', '16px');
     const range = document.createRange(), lines = [...list.querySelectorAll('.lines')];
     const longest = Math.max(...lines.flatMap(l => [...l.children]).map(line => {
       range.selectNodeContents(line);
       return range.getBoundingClientRect().width;
     }));
-    if (longest) list.style.setProperty('--letters', `${Math.max(SMALLEST, Math.min(LARGEST, 16 * (lines[0].clientWidth - 1) / longest))}px`);
+    if (longest) list.style.setProperty('--letters', `${Math.max(SMALLEST, Math.min(list.matches('.day') ? LARGEST_OF_DAY : LARGEST, 16 * (lines[0].clientWidth - 1) / longest))}px`);
   }
 }
 addEventListener('resize', fitLists);
@@ -203,8 +203,11 @@ function showModes() {
   }
   document.querySelector('.menu [data-fill]').href = place.kurals ? filledAddress(place) : '/wallpaper';
 }
+let kuralBefore; // to come back to after seeing all ten
+const kuralIn = (kurals) => (kurals.find(k => k.number === kuralBefore) || kurals[0]).number;
 function goTo(subject) {
   place = subject;
+  if (subject.kural) kuralBefore = subject.kural.number;
   showModes();
 }
 
@@ -224,26 +227,28 @@ async function kuralPage(subject, title = nameOfPage(subject)) {
 
 /* ---------- The book ---------- */
 
-// All 133 chapters. small: in the column beside a chapter
-const contentsHtml = (current) => divisions.map(d => `<section class="part" id="part-${d.number}" data-paal="${d.number}"><h2>${t.paalNames[d.number]}</h2>
+// All 133 chapters, in the column beside a chapter or, on a small screen, in a window of their own
+const contentsHtml = (current) => divisions.map(d => `<section class="part" data-paal="${d.number}"><h2>${t.paalNames[d.number]}</h2>
   ${d.sections.map(sec => `<h3>${esc(nameOf(sec))}</h3><ol>${sec.chapters.map(c =>
     `<li><a href="/adhikaram/${c.number}?mode=read"${c.number === current ? ' aria-current="true"' : ''}><b>${c.number}</b> <span>${esc(nameOf(c))}</span></a></li>`).join('')}</ol>`).join('')}</section>`).join('');
 
-function contentsPage() {
-  const today = subjectOf(todaysNumber()).kural;
-  return {
-    title: `${t.modes.read}: ${t.contents}`,
-    layout: 'read',
-    html: `<div class="contents wrap"><h1>${t.contents}</h1>
-      <p class="today"><a href="/kural/${today.number}?mode=read">${t.today}: <span lang="ta">${esc(linesOf(today)[0])}</span></a></p>
-      <div class="paals jump">${divisions.map(d => `<button type="button" data-paal="${d.number}">${t.paals[d.number]}</button>`).join('')}</div>
-      <div class="parts">${contentsHtml()}</div></div>`,
-    ready() {
-      main.querySelector('.jump').addEventListener('click', ({ target }) => {
-        if (target.dataset.paal) main.querySelector(`#part-${target.dataset.paal}`).scrollIntoView();
-      });
-    }
-  };
+function openContents(chapter) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'sheet contents';
+  dialog.setAttribute('aria-labelledby', 'contents');
+  dialog.innerHTML = `<header><h2 id="contents">${t.contents}</h2>${iconButton('close', t.close, 'data-shut')}</header>
+    <div class="paals">${divisions.map(d => `<button type="button" data-paal="${d.number}">${t.paals[d.number]}</button>`).join('')}</div>
+    <nav class="parts">${contentsHtml(chapter.number)}</nav>`;
+  main.querySelector('.book').append(dialog);
+  dialog.showModal();
+  const parts = dialog.querySelector('.parts');
+  const goTo = (element, above) => { parts.scrollTop += element.getBoundingClientRect().top - parts.getBoundingClientRect().top - above; };
+  goTo(parts.querySelector('[aria-current]'), parts.clientHeight / 2);
+  dialog.addEventListener('click', ({ target }) => {
+    if (target === dialog || target.closest('[data-shut]')) dialog.close();
+    else if (target.closest('button')) goTo(parts.querySelector(`[data-paal="${target.dataset.paal}"]`), 0);
+  });
+  dialog.addEventListener('close', () => dialog.remove());
 }
 
 // Under an open kural: its commentary and translations, and ways to the other modes
@@ -255,26 +260,30 @@ const readingHtml = (kural) => `<div class="reading">${!kural.translations ? `<p
     <button type="button" class="act" data-copy>${icons.copy}<span>${t.copy}</span></button></p></div>`;
 
 let readBefore; // the chapter on show, so that opening another of its kurals does not move the page
+// The book opens with the kural of the day (home), large and with its meanings, and its chapter below it
 function chapterPage(subject) {
-  const { kurals, kural } = subject, { chapter, section, division } = kurals[0], last = TOTAL / PER_CHAPTER;
-  const list = () => kuralList(kurals, { current: kural?.number, reading: readingHtml });
-  const link = (n) => `/adhikaram/${n}?mode=read`, stays = readBefore === chapter.number;
-  const other = language === 'en' ? chapter.name : chapter.translation;
+  const { kurals, kural, home, today } = subject, { chapter, section, division } = kurals[0], last = TOTAL / PER_CHAPTER;
+  const list = () => kuralList(kurals, { current: home ? null : kural?.number, reading: readingHtml });
+  const day = () => home ? `<h1>${t.today}</h1><p class="quiet">${today.toLocaleDateString(`${language}-IN`, { day: 'numeric', month: 'long' })}, ${t.kural} ${kural.number}</p>
+    <p class="lines" lang="ta">${verse(linesOf(kural))}</p>${readingHtml(kural)}` : '';
+  const link = (n) => `/adhikaram/${n}?mode=read`, stays = !home && readBefore === chapter.number;
+  const other = language === 'en' ? chapter.name : chapter.translation, title = home ? 'h2' : 'h1';
   return {
-    title: nameOfPage(subject),
+    title: home ? `${t.modes.read}: ${t.today}` : nameOfPage(subject),
     layout: 'read',
     stays,
     html: `<div class="book" data-paal="${division.number}"><nav class="rail" aria-label="${t.contents}">${contentsHtml(chapter.number)}</nav>
-      <article class="chapter"><p class="to-all"><a href="/?mode=read">${icons.prev}<span>${t.allAdhikarams}</span></a></p>
-        <div class="heading"><div><p>${esc(t.paalNames[division.number])}, ${esc(nameOf(section))}</p><h1>${chapter.number}. ${esc(nameOf(chapter))}</h1><p lang="${language === 'en' ? 'ta' : 'en'}">${esc(other)}</p></div>
+      <article class="chapter"><p class="to-all"><button type="button" class="act" data-contents>${icons.menu}<span>${t.allAdhikarams}</span></button></p>
+        ${home ? `<section class="day">${day()}</section>` : ''}
+        <div class="heading"><div><p>${esc(t.paalNames[division.number])}, ${esc(nameOf(section))}</p><${title}>${chapter.number}. ${esc(nameOf(chapter))}</${title}><p lang="${language === 'en' ? 'ta' : 'en'}">${esc(other)}</p></div>
           <div class="turn">${iconLink('prev', link(chapter.number - 1), t.previousAdhikaram, chapter.number > 1, 'rel="prev"')}${iconLink('next', link(chapter.number + 1), t.nextAdhikaram, chapter.number < last, 'rel="next"')}</div></div>
         <label class="switch"><span>${t.traditional}</span><input type="checkbox" name="form"${form === 'traditional' ? ' checked' : ''}></label>
         <div class="ten">${list()}</div></article>
       <aside class="beside"><div class="view" data-grey="${chosenGrey()}"><div class="hold"><div class="stage"></div></div></div>
         <p class="onward"><a class="act" href="${pathOf(subject)}">${icons.wall}<span>${t.seeOnWall}</span></a><a class="act" href="${pathOf(subject)}?mode=edit">${icons.gear}<span>${t.change}</span></a></p></aside></div>`,
     ready() {
-      readBefore = chapter.number;
-      const stage = main.querySelector('.beside .stage'), ten = main.querySelector('.ten'), rail = main.querySelector('.rail');
+      readBefore = home ? null : chapter.number;
+      const stage = main.querySelector('.beside .stage'), article = main.querySelector('.chapter'), rail = main.querySelector('.rail');
       const look = lookKeeper(subject, stage, (now) => {
         stage.innerHTML = wallHtml(subject, now);
         fitWall(stage.firstElementChild);
@@ -286,24 +295,25 @@ function chapterPage(subject) {
       const here = rail.querySelector('[aria-current]');
       rail.scrollTop += here.getBoundingClientRect().top - rail.getBoundingClientRect().top - rail.clientHeight / 2;
       const redrawList = () => {
-        ten.innerHTML = list();
+        article.querySelector('.ten').innerHTML = list();
+        if (home) article.querySelector('.day').innerHTML = day();
         fitLists();
       };
-      ten.addEventListener('click', async ({ target }) => {
+      article.addEventListener('click', async ({ target }) => {
+        if (target.closest('[data-contents]')) return openContents(chapter);
         const button = target.closest('[data-copy]');
         if (button) status.textContent = button.querySelector('span').textContent = await copyText(subject);
       });
-      main.querySelector('.switch input').addEventListener('change', ({ target }) => {
+      article.querySelector('.switch input').addEventListener('change', ({ target }) => {
         form = target.checked ? 'traditional' : 'easy';
         localStorage.setItem('form', target.checked ? form : '');
         redrawList();
         look.redraw();
       });
-      const open = main.querySelector('.ten [aria-current]');
-      open?.closest('li').scrollIntoView({ block: 'nearest' });
+      article.querySelector('.ten [aria-current]')?.closest('li').scrollIntoView({ block: 'nearest' });
       if (kural && !kural.translations) {
         loadWorks(kurals).then(redrawList, () => {
-          const waiting = ten.querySelector('.reading .quiet');
+          const waiting = article.querySelector('.reading .quiet');
           if (waiting) waiting.textContent = t.worksMissing;
         });
       }
@@ -313,10 +323,10 @@ function chapterPage(subject) {
 
 let dayShown; // the date on the home page, or null on any other page
 const homePage = () => {
-  if (mode === 'read') return contentsPage();
   const today = new Date(), subject = { ...subjectOf(todaysNumber(today)), today, home: true };
-  if (mode === 'wall') dayShown = today.toDateString();
+  if (mode !== 'edit') dayShown = today.toDateString();
   goTo(subject);
+  if (mode === 'read') return chapterPage(subject);
   return kuralPage(subject, t.siteName);
 };
 // A home page left open, or an app brought back, turns to the new day's kural
@@ -333,6 +343,11 @@ async function keepWeek() {
   const worker = navigator.serviceWorker;
   await worker.register('/sw.js');
   if (!worker.controller) await new Promise(done => worker.addEventListener('controllerchange', done, { once: true }));
+  for (let ahead = 0; ahead < 7; ahead++) { // the typefaces of the coming week
+    const day = new Date();
+    day.setDate(day.getDate() + ahead);
+    await loadFont(lookFor(todaysNumber(day)).font);
+  }
   const urls = ['/kurals.json', ...performance.getEntriesByType('resource').map(r => r.name).filter(url => /^https:\/\/(fonts\.|cdn\.jsdelivr\.net\/)/.test(url))];
   for (let ahead = 0; ahead < 7 && wantsWorks(); ahead++) {
     const day = new Date();
@@ -411,15 +426,34 @@ async function searchPage(params) {
 // How a wallpaper looks: { art, tint, flip, alt, layout, place, turn, trim, ground, band, font }. The kural's number decides, so it
 // looks the same to everyone; the shuffle button gives another seed. The reader can fix each of the
 // art, colours, layout and typeface
-const chosenArt = () => wallpapers.map(w => w.id).find(id => id === localStorage.getItem('background'));
-const chosenTint = () => tints.find(id => id === localStorage.getItem('tint'));
-const chosenLayout = () => layouts.find(id => id === localStorage.getItem('layout'));
-const chosenPlace = () => places.find(id => id === localStorage.getItem('place'));
-let shuffled; // { of, seed }: the last new look, which stays with its kural in every mode
+/* Every kural and chapter has a look of its own. What is changed about one in the workshop, or with a new look, is kept for that one
+   alone, until the browser is closed. made: { its number: { seed, tint, font … } } */
+const parts = ['background', 'place', 'layout', 'tint', 'font', 'shadow'];
+for (const name of parts) localStorage.removeItem(name); // they once held for all kurals
+let made = JSON.parse(sessionStorage.getItem('made') || '{}');
+function make(of, changes) {
+  if (changes) made[of] = changes; else delete made[of];
+  sessionStorage.setItem('made', JSON.stringify(made));
+}
 const seedOf = ({ kural, kurals }) => kural ? kural.number : TOTAL + kurals[0].chapter.number;
-function lookFor(seed) {
-  return { ...lookOf(seed, { art: chosenArt(), tint: chosenTint(), layout: chosenLayout(), place: chosenPlace() }),
-    font: chosenFont() === 'random' ? fonts[(seed + Math.floor(seed / wallpapers.length) * 2) % fonts.length] : chosenFont() };
+const chosenOf = (of) => {
+  const pick = (name, ids) => ids.find(id => id === made[of]?.[name]);
+  return { art: pick('background', wallpapers.map(w => w.id)), place: pick('place', places), layout: pick('layout', layouts), tint: pick('tint', tints),
+    font: pick('font', fonts), shadow: pick('shadow', shadows) || shadows[0] };
+};
+// of: the number of a kural, or 1330 and that of a chapter
+function lookFor(of) {
+  const seed = made[of]?.seed ?? of, { art, place, layout, tint, font, shadow } = chosenOf(of);
+  return { ...lookOf(seed, { art, tint, layout, place }), shadow, font: font || fonts[(seed + Math.floor(seed / wallpapers.length) * 2) % fonts.length] };
+}
+// The letters are measured, so an unusual typeface comes before its kural where there is time
+function loadFont(font) {
+  const probe = document.createElement('i');
+  probe.dataset.font = font;
+  document.body.append(probe);
+  const family = getComputedStyle(probe).getPropertyValue('--kural');
+  probe.remove();
+  return document.fonts.load(`700 1em ${family}`, 'குறள்').catch(() => {});
 }
 
 // Gets the drawings of these names that are not here yet. True if any came
@@ -465,9 +499,7 @@ const chosenGrey = () => greys.find(g => g === localStorage.getItem('grey')?.rep
 
 // The typefaces are named in wallpaper.css, and loaded only when one is on screen
 const fonts = ['anek', 'serif', 'catamaran', 'baloo', 'arima', 'kavivanar', 'tiro', 'coiny', 'hind', 'karla', 'azhagu', 'thendral', 'katagami', 'thimir', 'turtle'];
-const chosenFont = () => ['random', ...fonts].find(f => f === localStorage.getItem('font')) || fonts[0];
 const shadows = ['none', 'soft', 'solid', 'glow'];
-const chosenShadow = () => shadows.find(s => s === localStorage.getItem('shadow')) || shadows[0];
 // The website's own colours. Wallpapers keep theirs
 const themes = ['auto', 'light', 'dark', 'palm', 'midnight'];
 const chosenTheme = () => themes.find(id => id === localStorage.getItem('theme')) || themes[0];
@@ -738,6 +770,9 @@ const icons = {
   window: icon('<path d="M3 4h18v13H3zM8 21h8M9.5 8l5 5M14.5 8l-5 5"/>'),
   wall: icon('<path d="M4 4h16v16H4zM7.5 10h9M7.5 14h5"/>'),
   book: icon('<path d="M12 6.5C9.5 4.6 6.3 4.2 3 4.6v13.6c3.3-.4 6.5 0 9 1.9 2.5-1.9 5.7-2.3 9-1.9V4.6c-3.3-.4-6.5 0-9 1.9zM12 6.5v13.6"/>'),
+  ten: icon('<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>'),
+  one: icon('<path d="M4 10h16M4 14h10"/>'),
+  reset: icon('<path d="M4 4v6h6M4.6 10a8 8 0 1 1-.4 4.5"/>'),
   save: icon('<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M4 20h16"/>'),
   copy: icon('<path d="M9 8h11v12H9zM15 8V4H4v12h5"/>'),
   play: icon('<path fill="currentColor" d="M7 4.5v15l12-7.5z"/>'),
@@ -775,12 +810,11 @@ const barButton = () => iconButton(barHidden() ? 'show' : 'hide', barHidden() ? 
 
 // Keeps how the wallpaper of a page looks, and has draw(look) show it again when a drawing or an explanation comes later
 function lookKeeper(subject, element, draw, onWorks) {
-  const usual = seedOf(subject);
+  const of = seedOf(subject);
   const keep = {
-    seed: shuffled?.of === usual ? shuffled.seed : usual,
     // After a setting has changed
     renew() {
-      keep.look = lookFor(keep.seed);
+      keep.look = lookFor(of);
       keep.redraw();
     },
     redraw() {
@@ -790,17 +824,15 @@ function lookKeeper(subject, element, draw, onWorks) {
     },
     // Another background, typeface and colours at every press, and any layout. None stays fixed
     shuffle() {
-      for (const name of ['background', 'place', 'layout', 'font', 'tint']) localStorage.setItem(name, 'random');
       const before = keep.look;
-      while (['art', 'tint', 'font'].some(part => keep.look[part] === before[part])) {
-        keep.seed = Math.floor(Math.random() * 10000);
-        keep.look = lookFor(keep.seed);
-      }
-      shuffled = { of: usual, seed: keep.seed };
+      do {
+        make(of, { seed: Math.floor(Math.random() * 10000), shadow: before.shadow });
+        keep.look = lookFor(of);
+      } while (['art', 'tint', 'font'].some(part => keep.look[part] === before[part]));
       keep.redraw();
     }
   };
-  keep.look = lookFor(keep.seed);
+  keep.look = lookFor(of);
   const fetchArt = async () => { if (await loadPictures(picturesIn(shownLook(keep.look))) && element.isConnected) keep.redraw(); };
   // Adds the commentary and translations when they come later than the kural
   const fetchWorks = async () => {
@@ -830,7 +862,7 @@ const names = (...parts) => parts.map(esc).join(dot);
 const artOf = (art, number, alt) => wallpapers.find(w => w.id === art)?.draw(number, alt) || '';
 const shownLook = (look) => chosenGrey() === 'colour' ? look : onEink(look);
 function wallHtml(subject, look) {
-  let { art, tint, flip, alt, layout, place, turn, trim, ground, band, font } = shownLook(look);
+  let { art, tint, flip, alt, layout, place, turn, trim, ground, band, font, shadow } = shownLook(look);
   const { kurals, kural = kurals[0] } = subject;
   const { chapter, section, division } = kural;
   const chosen = subject.kural && chosenWords(subject), partial = subject.part?.whole ? null : chosen;
@@ -858,7 +890,7 @@ function wallHtml(subject, look) {
     content = `<div class="about"><h1>${esc(nameOf(chapter, lead))} <span>${names(words.paalNames[division.number], nameOf(section, lead))}</span></h1></div>
       <ol class="couplets" lang="ta">${kurals.map(k => `<li><b>${k.number}</b><p>${verse(linesOf(k))}</p></li>`).join('')}</ol>`;
   }
-  return `<div class="${className}" lang="${lead}" data-bg="${art}" data-tint="${tint}" data-place="${place}" data-ground="${ground}" data-turn="${turn}" data-trim="${trim}"${band ? ' data-band' : ''} data-number="${subject.kural ? kural.number : TOTAL + chapter.number}"${className.includes('detailed') ? ' data-detailed' : ''}${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${font}" data-shadow="${chosenShadow()}">
+  return `<div class="${className}" lang="${lead}" data-bg="${art}" data-tint="${tint}" data-place="${place}" data-ground="${ground}" data-turn="${turn}" data-trim="${trim}"${band ? ' data-band' : ''} data-number="${subject.kural ? kural.number : TOTAL + chapter.number}"${className.includes('detailed') ? ' data-detailed' : ''}${flip ? ' data-flip' : ''}${alt ? ' data-alt' : ''} data-paal="${division.number}" data-font="${font}" data-shadow="${shadow}">
     <p class="title"${subject.kural ? ' role="heading" aria-level="1"' : ''}>${title}</p>${base}<div class="scene">${artOf(art, subject.kural ? kural.number : TOTAL + chapter.number, alt)}</div>${content}</div>`;
 }
 
@@ -888,17 +920,18 @@ function viewHtml(subject, filled) {
       </div>
     </div></section>`;
   return `<section class="view" data-grey="${chosenGrey()}">
-    <div class="hold"><div class="stage"></div></div>
     <div class="dock">
       <div class="group turn">${turn}</div>
       <a class="act" href="${another}">${icons.random}<span>${anotherName}</span></a>
+      ${kural ? `<a class="act" href="/adhikaram/${kurals[0].chapter.number}">${icons.ten}<span>${t.tenKurals}</span></a>` : `<a class="act" href="/kural/${kuralIn(kurals)}">${icons.one}<span>${t.oneKural}</span></a>`}
       <div class="group acts">
         ${act('shuffle', t.newLook, 'data-shuffle')}
         <a class="act wide" href="${filledAddress(subject)}">${icons.fill}<span>${t.fillScreen}</span></a>
         ${act('play', t.play.play, 'data-play-all')}
         ${act('save', t.save, `data-share title="${t.shareOrSave}"`, 'main')}
       </div>
-    </div></section>`;
+    </div>
+    <div class="hold"><div class="stage"></div></div></section>`;
 }
 
 function wireView(subject) {
@@ -947,7 +980,7 @@ function playFrom(number, chosen) {
   const root = main.querySelector('.view'), walls = root.querySelector('.walls');
   const getReady = async (next) => {
     const subject = subjectOf(next);
-    await Promise.all([loadPictures(picturesIn(shownLook(lookFor(next)))), wantsWorks() && Promise.race([loadWorks(subject.kurals).catch(() => {}), pause(4000)])]);
+    await Promise.all([loadPictures(picturesIn(shownLook(lookFor(next)))), Promise.race([loadFont(lookFor(next).font), pause(4000)]), wantsWorks() && Promise.race([loadWorks(subject.kurals).catch(() => {}), pause(4000)])]);
     return subject;
   };
   stageSize.disconnect();
@@ -982,7 +1015,7 @@ const pill = (name, id, label, chosen) => `<label class="pill"><input type="radi
 const choiceHtml = (name, label, names, options, chosen, className = '') =>
   `<fieldset class="choice ${className}"><legend>${label}</legend>${options.map(id => pill(name, id, names[id], chosen)).join('')}</fieldset>`;
 // Choices that are seen and not read. The name of the one on show is beside the heading
-const pictured = (name, label, names, options, chosen, picture, className) => `<fieldset class="choice pictured ${className}"><legend>${label}: <output data-name="${name}"></output></legend>
+const pictured = (name, label, names, options, chosen, picture, className = '') => `<fieldset class="choice pictured ${className}"><legend>${label}: <output data-name="${name}"></output></legend>
   <div class="shelf">${options.map(id => `<label title="${names[id]}" data-id="${id}"><input type="radio" name="${name}" value="${id}"${id === chosen ? ' checked' : ''} aria-label="${names[id]}">${picture(id)}</label>`).join('')}</div></fieldset>`;
 const tickHtml = (name, value, label, checked) =>
   `<label class="switch"><span>${label}</span><input type="checkbox" name="${name}" value="${value}"${checked ? ' checked' : ''}></label>`;
@@ -990,29 +1023,34 @@ const tickHtml = (name, value, label, checked) =>
 function benchHtml(subject) {
   const { kurals, kural } = subject, ten = !kural, chapter = kurals[0].chapter, any = ['random'], anyIcon = `<i class="any">${icons.shuffle}</i>`;
   const number = kural ? kural.number : chapter.number, last = kural ? TOTAL : TOTAL / PER_CHAPTER, base = kural ? '/kural' : '/adhikaram';
-  const tabs = [...(ten ? [] : ['words']), 'look', 'text', 'size'], open = tabs.includes(sessionStorage.getItem('tab')) ? sessionStorage.getItem('tab') : tabs[0];
-  const panel = (id, content) => `<div class="panel" role="tabpanel" id="panel-${id}" aria-labelledby="tab-${id}" data-panel="${id}"${id === open ? '' : ' data-off'}>${content}</div>`;
-  const lastKural = (kurals.find(k => k.number === kuralBefore) || kurals[0]).number;
+  const tabs = [...(ten ? [] : ['words']), 'look', 'general', 'size'], looks = ['colours', 'background', 'font'];
+  const openOf = (ids, key) => ids.includes(sessionStorage.getItem(key)) ? sessionStorage.getItem(key) : ids[0], open = openOf(tabs, 'tab'), openLook = openOf(looks, 'look');
+  const panel = (id, content) => `<div class="panel" role="tabpanel" id="panel-${id}" aria-labelledby="tab-${id}"${id === open || id === openLook ? '' : ' data-off'}>${content}</div>`;
+  const tabsHtml = (ids, names, chosen, label, className = '') => `<div class="tabs ${className}" role="tablist" aria-label="${label}">${ids.map(id =>
+    `<button type="button" role="tab" id="tab-${id}" data-tab="${id}" aria-controls="panel-${id}" aria-selected="${id === chosen}"${id === chosen ? '' : ' tabindex="-1"'}>${names[id]}</button>`).join('')}</div>`;
+  const own = chosenOf(seedOf(subject));
   return `<div class="bench" data-grey="${chosenGrey()}">
     <div class="room"><div class="group turn">${iconLink('prev', `${base}/${number - 1}?mode=edit`, kural ? t.previousKural : t.previousAdhikaram, number > 1, 'rel="prev"')}<b>${number}</b>
       ${iconLink('next', `${base}/${number + 1}?mode=edit`, kural ? t.nextKural : t.nextAdhikaram, number < last, 'rel="next"')}</div>
-      <nav class="which" aria-label="${t.what}"><a href="/kural/${ten ? lastKural : number}${ten ? '?mode=edit' : queryOf(subject.part, 'edit')}"${ten ? '' : ' aria-current="page"'}>${t.oneKural}</a><a href="/adhikaram/${chapter.number}?mode=edit"${ten ? ' aria-current="page"' : ''}>${t.tenKurals}</a></nav>
+      <nav class="which" aria-label="${t.what}"><a href="/kural/${ten ? kuralIn(kurals) : number}${ten ? '?mode=edit' : queryOf(subject.part, 'edit')}"${ten ? '' : ' aria-current="page"'}>${t.oneKural}</a><a href="/adhikaram/${chapter.number}?mode=edit"${ten ? ' aria-current="page"' : ''}>${t.tenKurals}</a></nav>
       ${previewHtml()}</div>
-    <div class="tabs" role="tablist" aria-label="${t.settings}">${tabs.map(id => `<button type="button" role="tab" id="tab-${id}" data-tab="${id}" aria-controls="panel-${id}" aria-selected="${id === open}"${id === open ? '' : ' tabindex="-1"'}>${t.tabs[id]}</button>`).join('')}</div>
+    ${tabsHtml(tabs, t.tabs, open, t.settings)}
     <form class="settings">
       ${ten ? '' : panel('words', `<div class="with-api">${choiceHtml('lead', t.lead, t.leads, leads, chosenLead())}</div><fieldset class="words">${wordsHtml(subject)}</fieldset>`)}
-      ${panel('look', `${pictured('tint', t.colours, t.tints, any.concat(tints), chosenTint() || 'random', id => id === 'random' ? anyIcon : `<i class="swatch" data-tint="${id}"></i>`, 'paints')}
-        ${pictured('background', t.background, t.backgrounds, any.concat(wallpapers.map(w => w.id)), chosenArt() || 'random', id => id === 'random' ? anyIcon : '<i class="sample"></i>', 'paints backgrounds')}
-        ${pictured('font', t.font, t.fonts, any.concat(fonts), chosenFont(), id => id === 'random' ? anyIcon : `<i class="face" data-font="${id}" lang="ta">குறள்</i>`, 'faces')}
-        ${ten ? '' : choiceHtml('place', t.place, t.places, any.concat(places), chosenPlace() || 'random', 'places')}
-        ${choiceHtml('layout', t.layout, t.layouts, any.concat(layouts), chosenLayout() || 'random', 'layouts')}
-        ${choiceHtml('shadow', t.shadow, t.shadows, shadows, chosenShadow(), 'shadows')}
+      ${panel('look', `${tabsHtml(looks, t, openLook, t.tabs.look, 'inner')}
+        ${panel('colours', pictured('tint', t.colours, t.tints, any.concat(tints), own.tint || 'random', id => id === 'random' ? anyIcon : `<i class="swatch" data-tint="${id}"></i>`))}
+        ${panel('background', pictured('background', t.background, t.backgrounds, any.concat(wallpapers.map(w => w.id)), own.art || 'random', id => id === 'random' ? anyIcon : '<i class="sample"></i>', 'backgrounds'))}
+        ${panel('font', pictured('font', t.font, t.fonts, any.concat(fonts), own.font || 'random', id => id === 'random' ? anyIcon : `<i class="face" data-font="${id}" lang="ta">குறள்</i>`, 'faces'))}`)}
+      ${panel('general', `<h3>${ten ? t.forThese : t.forThis}</h3>
+        ${ten ? '' : choiceHtml('place', t.place, t.places, any.concat(places), own.place || 'random', 'places')}
+        ${choiceHtml('layout', t.layout, t.layouts, any.concat(layouts), own.layout || 'random', 'layouts')}
+        ${choiceHtml('shadow', t.shadow, t.shadows, shadows, own.shadow, 'shadows')}
+        <h3>${t.forAll}</h3>
+        ${ten ? '' : `<fieldset class="with-api switches"><legend>${t.explanation}</legend>${extras.map(({ id }) => tickHtml('extras', id, t.extras[id], chosenExtras().includes(id))).join('')}</fieldset>`}
+        <fieldset class="switches">${tickHtml('form', 'traditional', t.traditional, form === 'traditional')}${ten ? '' : tickHtml('small', 'on', t.small, chosenSmall())}${tickHtml('qr', 'on', t.qr, chosenQr())}</fieldset>
         ${choiceHtml('grey', t.eink, { colour: t.colour, 4: '4 (2-bit)', 16: '16 (4-bit)' }, ['colour', ...greys], chosenGrey())}`)}
-      ${panel('text', `${ten ? '' : `<fieldset class="with-api switches"><legend>${t.explanation}</legend>${extras.map(({ id }) => tickHtml('extras', id, t.extras[id], chosenExtras().includes(id))).join('')}</fieldset>`}
-        <fieldset class="switches">${tickHtml('form', 'traditional', t.traditional, form === 'traditional')}${ten ? '' : tickHtml('small', 'on', t.small, chosenSmall())}${tickHtml('qr', 'on', t.qr, chosenQr())}</fieldset>`)}
     </form>
-    <form class="export">${panel('size', exportHtml(subject))}</form>
-    <div class="finish">${act('shuffle', t.newLook, 'data-shuffle')}${finishHtml()}</div></div>`;
+    <form class="export">${panel('size', `${exportHtml(subject)}<div class="finish">${act('shuffle', t.newLook, 'data-shuffle')}${act('reset', t.reset, `data-reset title="${t.resetHint}"`)}${finishHtml()}</div>`)}</form></div>`;
 }
 
 // The drawing of a background by itself, for its button. Only those that come into sight are drawn
@@ -1025,10 +1063,8 @@ async function drawTiny(label) {
     : `<i class="scene">${artOf(art, 1, false)}</i>`}</i></i>`;
 }
 
-let kuralBefore; // to come back to after seeing all ten
 function wireBench(subject) {
   const bench = main.querySelector('.bench'), form = bench.querySelector('.settings'), { kural } = subject;
-  if (kural) kuralBefore = kural.number;
   stageSize.disconnect();
   tintBars();
 
@@ -1066,14 +1102,17 @@ function wireBench(subject) {
   });
   form.addEventListener('change', ({ target }) => {
     const { elements } = form;
-    localStorage.setItem(target.name, new FormData(form).getAll(target.name).join(' '));
+    const of = seedOf(subject), change = (name, value) => make(of, { ...made[of], [name]: value });
+    if (parts.includes(target.name)) change(target.name, target.value);
+    else localStorage.setItem(target.name, new FormData(form).getAll(target.name).join(' '));
     if (target.name === 'whole') choose({ ...subject.part, whole: target.checked });
     // The usual explanation follows the language
     if (target.name === 'lead') form.querySelectorAll('[name="extras"]').forEach(box => { box.checked = chosenExtras().includes(box.value); });
     // Not every background has every arrangement. What was chosen last stays
     const other = { background: 'place', place: 'background' }[target.name];
-    if (other && elements[other] && chosenArt() && chosenPlace() && !placesOf(chosenArt()).includes(chosenPlace())) {
-      localStorage.setItem(other, 'random');
+    const { art, place: placed } = chosenOf(of);
+    if (other && elements[other] && art && placed && !placesOf(art).includes(placed)) {
+      change(other, 'random');
       elements[other].value = 'random';
     }
     if (target.name === 'form') spelling(target.checked);
@@ -1085,31 +1124,46 @@ function wireBench(subject) {
     for (const name of ['background', 'place', 'layout', 'font', 'tint']) if (form.elements[name]) form.elements[name].value = 'random'; // ten kurals have no place
   });
 
-  // The tabs: a press, or the arrow keys on them
-  const tabs = [...bench.querySelectorAll('[role="tab"]')];
-  const openTab = (tab) => {
-    for (const each of tabs) {
-      each.ariaSelected = each === tab;
-      each.tabIndex = each === tab ? 0 : -1;
-      bench.querySelector(`#panel-${each.dataset.tab}`).toggleAttribute('data-off', each !== tab);
-    }
-    sessionStorage.setItem('tab', tab.dataset.tab);
-    if (tab.dataset.tab === 'look') showChosen();
+  // Everything as it was before anything was chosen
+  bench.querySelector('[data-reset]').addEventListener('click', async () => {
+    make(seedOf(subject), null);
+    for (const name of ['lead', 'extras', 'form', 'small', 'qr', 'grey', 'whole']) localStorage.removeItem(name);
+    spelling(false);
+    place = { ...place, part: null };
+    history.replaceState(null, '', addressIn('edit', place));
+    await show({ keepScroll: true });
+    main.querySelector('[data-reset]')?.focus();
+    status.textContent = t.resetDone;
+  });
+
+  // The tabs, and those inside the look: a press, or the arrow keys on them
+  const showChosen = () => {
+    const chosen = [...form.querySelectorAll('.shelf :checked')].find(input => input.offsetParent);
+    if (chosen) form.scrollTop += chosen.getBoundingClientRect().bottom + 20 - Math.max(form.getBoundingClientRect().bottom, chosen.getBoundingClientRect().bottom + 20);
   };
-  bench.querySelector('.tabs').addEventListener('click', ({ target }) => { if (target.matches('[role="tab"]')) openTab(target); });
-  bench.querySelector('.tabs').addEventListener('keydown', (event) => {
-    const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key], at = tabs.indexOf(document.activeElement);
-    if (!by || at < 0) return;
-    event.preventDefault();
-    const inSight = tabs.filter(tab => tab.offsetParent);
-    const next = inSight[(inSight.indexOf(tabs[at]) + by + inSight.length) % inSight.length];
-    next.focus();
-    openTab(next);
-  });
-  const showChosen = () => bench.querySelectorAll('.shelf').forEach(strip => {
-    const chosen = strip.querySelector(':checked').parentElement;
-    strip.scrollLeft = chosen.offsetLeft - strip.clientWidth / 2;
-  });
+  for (const [list, key] of [['.tabs:not(.inner)', 'tab'], ['.inner', 'look']]) {
+    const row = bench.querySelector(list), tabs = [...row.children];
+    const openTab = (tab) => {
+      for (const each of tabs) {
+        each.ariaSelected = each === tab;
+        each.tabIndex = each === tab ? 0 : -1;
+        bench.querySelector(`#panel-${each.dataset.tab}`).toggleAttribute('data-off', each !== tab);
+      }
+      sessionStorage.setItem(key, tab.dataset.tab);
+      form.scrollTop = 0;
+      showChosen();
+    };
+    row.addEventListener('click', ({ target }) => { if (target.matches('[role="tab"]')) openTab(target); });
+    row.addEventListener('keydown', (event) => {
+      const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      if (!by) return;
+      event.preventDefault();
+      const inSight = tabs.filter(tab => tab.offsetParent);
+      const next = inSight[(inSight.indexOf(document.activeElement) + by + inSight.length) % inSight.length];
+      next.focus();
+      openTab(next);
+    });
+  }
   const sight = new IntersectionObserver(entries => entries.forEach(({ isIntersecting, target }) => {
     if (!isIntersecting) return;
     sight.unobserve(target);
@@ -1186,11 +1240,12 @@ function saveFile(file) {
 }
 
 const previewHtml = () => `<div class="preview"><div class="frame"><div></div><button type="button" class="handle" title="${t.dragSize}" aria-label="${t.dragSize}"></button></div><output></output></div>`;
-const finishHtml = () => `${act('save', t.save, 'data-save', 'main')}${act('share', t.share, 'data-send')}${act('copy', t.copy, 'data-copy')}<p class="state" role="status"></p>`;
+const finishHtml = () => `${act('save', t.save, 'data-save', 'main')}${navigator.canShare ? act('share', t.share, 'data-send') : ''}${act('copy', t.copy, 'data-copy')}<p class="state" role="status"></p>`;
 const screenSize = () => [screen.width, screen.height].map(side => Math.min(MAX_SIDE, Math.round(side * devicePixelRatio)));
 const savedShare = () => Object.fromEntries(new URLSearchParams(localStorage.getItem('share') || ''));
 const nameOfOne = ({ kural, part }) => `${t.kural} ${kural.number}${part && chosenWords({ kural, part }) ? `: ${esc(chosenWords({ kural, part }).large.join(' '))}` : ''}`;
 
+const popular = ['screen', 'story', 'square', 'tall', 'phone', 'computer']; // the other sizes come with a press
 // The sizes, what is on the picture, and the type of file
 function exportHtml(subject) {
   const { kural, kurals } = subject, chapter = kurals[0].chapter, saved = savedShare(), all = { screen: screenSize(), ...sizes };
@@ -1199,10 +1254,11 @@ function exportHtml(subject) {
   const chosenSize = saved.size === 'custom' || all[saved.size] ? saved.size : 'story';
   const sizeChoice = (id, [w, h] = []) => {
     const part = 22 / Math.max(w, h), [a, b] = [w * part, h * part];
-    return `<label${w ? ` title="${w} × ${h}"` : ''}><input type="radio" name="size" value="${id}"${id === chosenSize ? ' checked' : ''}><svg viewBox="0 0 26 26" aria-hidden="true">${w
+    return `<label${popular.includes(id) ? '' : ' class="extra"'}${w ? ` title="${w} × ${h}"` : ''}><input type="radio" name="size" value="${id}"${id === chosenSize ? ' checked' : ''}><svg viewBox="0 0 26 26" aria-hidden="true">${w
       ? `<rect x="${13 - a / 2}" y="${13 - b / 2}" width="${a}" height="${b}" rx="1.5"/>` : '<path d="M3 9V3h6M23 17v6h-6M3 3l20 20"/>'}</svg>${t.sizes[id]}</label>`;
   };
-  return `<fieldset class="sizes"><legend class="sr">${t.size}</legend>${Object.entries(all).map(([id, sides]) => sizeChoice(id, sides)).join('')}${sizeChoice('custom')}</fieldset>
+  return `<fieldset class="sizes"><legend class="sr">${t.size}</legend>${popular.map(id => sizeChoice(id, all[id])).join('')}${Object.keys(all).filter(id => !popular.includes(id)).map(id => sizeChoice(id, all[id])).join('')}${sizeChoice('custom')}
+      <button type="button" data-sizes aria-expanded="false">${t.moreSizes}</button></fieldset>
     <div class="custom">${['width', 'height'].map((side, i) =>
       `<label>${t[side]}<input name="${side}" type="number" inputmode="numeric" min="${MIN_SIDE}" max="${MAX_SIDE}" value="${esc(saved[side] || [1080, 1080][i])}"></label>`).join('')}</div>
     <div class="making"><select name="what" aria-label="${t.what}">${kural ? option('one', nameOfOne(subject)) : ''}
@@ -1244,7 +1300,8 @@ function wireExport(root, subject, lookNow, wait) {
     localStorage.setItem('share', new URLSearchParams({ size, format, width, height }));
     root.querySelector('.custom').hidden = size !== 'custom';
     files = [];
-    save.disabled = send.disabled = true;
+    save.disabled = true;
+    if (send) send.disabled = true;
     clearTimeout(timer);
     const [w, h] = size === 'custom' ? [+width, +height] : all[size];
     if (![w, h].every(side => Number.isInteger(side) && side >= MIN_SIDE && side <= MAX_SIDE)) {
@@ -1275,8 +1332,9 @@ function wireExport(root, subject, lookNow, wait) {
         if (mine !== turn || !made) return;
         files = made;
         save.disabled = false;
-        send.disabled = !navigator.canShare?.({ files });
-        state.textContent = send.disabled ? t.saveThenPost : t.ready;
+        const canSend = !!navigator.canShare?.({ files });
+        if (send) send.disabled = !canSend;
+        state.textContent = canSend ? t.ready : t.saveThenPost;
       } catch (err) {
         console.error(err);
         if (mine === turn) state.textContent = t.exportFailed;
@@ -1320,11 +1378,16 @@ function wireExport(root, subject, lookNow, wait) {
     const zip = await makeZip(files.map(file => [file.name, file]));
     saveFile(new File([zip], files[0].name.replace(/-\d+\.png$/, '.zip')));
   });
-  send.addEventListener('click', () => navigator.share({ files, text: addressOf(subject) }).catch((err) => {
+  // Opens the share menu of the phone or computer. Not every browser has one
+  send?.addEventListener('click', () => navigator.share({ files, text: addressOf(subject) }).catch((err) => {
     if (err.name !== 'AbortError') state.textContent = t.exportFailed;
   }));
   copy.addEventListener('click', async () => { state.textContent = await copyText(subject); });
   controls.addEventListener('submit', (event) => event.preventDefault());
+  controls.querySelector('[data-sizes]').addEventListener('click', ({ target }) => {
+    target.ariaExpanded = target.parentElement.classList.toggle('all-sizes');
+    target.textContent = target.ariaExpanded === 'true' ? t.fewerSizes : t.moreSizes;
+  });
   return {
     prepare,
     // Other words are chosen
@@ -1353,8 +1416,6 @@ function openShare(subject, look) {
     dialog.remove();
   });
   dialog.addEventListener('click', ({ target }) => { if (target === dialog) dialog.close(); });
-  const chosen = dialog.querySelector('.sizes :checked').parentElement;
-  chosen.parentElement.scrollLeft = chosen.offsetLeft - chosen.parentElement.clientWidth / 2;
   files.prepare();
 }
 

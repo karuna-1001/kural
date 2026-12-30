@@ -71,7 +71,7 @@ span.icon svg { opacity: .35; }
 
 /* ---------- The bar at the top ---------- */
 
-/* On the wall this bar and the one below have the colours of the wallpaper (data-tint), unless a theme is chosen */
+/* On the wall this bar and the one under it have the colours of the wallpaper (data-tint), unless a theme is chosen */
 :is(.top, .dock) { --back: var(--bar); --front: var(--ink); --well: var(--ground); background: var(--back); color: var(--front); }
 :is(.top, .dock)[data-tint] { --back: var(--wall); --front: var(--field); --well: color-mix(in srgb, var(--field) 9%, var(--wall)); }
 :is(.top, .dock) :focus-visible { outline-color: var(--front); }
@@ -116,10 +116,10 @@ select { height: 2.75rem; padding: 0 .6rem; font: 400 1rem var(--text); color: v
 body:is(.on-wall, .edit) { display: grid; grid-template-rows: auto minmax(0, 1fr); height: max(100svh, 21rem); }
 body:is(.on-wall, .edit, .filled, .playing) .foot { display: none; }
 .on-wall :is(main, .view) { min-height: 0; height: 100%; }
-.on-wall .view { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.on-wall .view { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .hold { position: relative; min-height: 0; }
 .stage { height: 100%; }
-.dock { display: flex; align-items: center; gap: .25rem; min-height: 3.6rem; padding: .35rem 1rem; }
+.dock { display: flex; align-items: center; gap: .25rem; min-height: 3.4rem; padding: .25rem 1rem; border-top: 1px solid color-mix(in srgb, var(--front) 18%, transparent); }
 .dock .acts { margin-inline-start: auto; gap: .25rem; }
 .dock .main, .dock .main:hover { background: var(--front); color: var(--back); }
 .dock .main:hover { opacity: .88; }
@@ -190,7 +190,10 @@ body:is(.on-wall, .edit, .filled, .playing) .foot { display: none; }
 /* The corner to drag */
 .handle { position: absolute; right: -1.1rem; bottom: -1.1rem; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; cursor: nwse-resize; touch-action: none; }
 .handle::before { content: ""; position: absolute; inset: .75rem; border-radius: 50%; background: var(--turmeric); border: 2px solid #18211d; box-shadow: 0 0 0 2px #fff; }
-.sizes { display: flex; gap: .4rem; min-width: 0; margin: 0; padding: .25rem .25rem .5rem; border: 0; overflow-x: auto; scrollbar-width: thin; position: relative; }
+.sizes { display: flex; flex-wrap: wrap; gap: .4rem; min-width: 0; margin: 0; padding: .25rem 0; border: 0; }
+.sizes:not(.all-sizes) .extra:not(:has(:checked)) { display: none; }
+.sizes button { min-height: 2.75rem; padding: .3rem .8rem; font-size: .9rem; font-weight: 600; background: none; border: 0; border-radius: 8px; text-decoration: underline; text-underline-offset: .3em; }
+.sizes button:hover { background: var(--hover); }
 .sizes label { flex: none; position: relative; display: grid; justify-items: center; align-content: center; gap: .2rem; min-width: 5rem; padding: .4rem .6rem; font-size: .85rem; line-height: 1.35; text-align: center; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
 .sizes label:hover { background: var(--hover); }
 .sizes label:has(:checked) { background: var(--on); border-color: var(--on); color: var(--on-ink); }
@@ -212,7 +215,6 @@ body:is(.on-wall, .edit, .filled, .playing) .foot { display: none; }
 .inside .preview { grid-area: view; }
 .inside .export { grid-area: form; overflow: auto; }
 .inside .finish { grid-area: finish; }
-.inside .sizes { flex-wrap: wrap; }
 
 /* A .shot is a wallpaper being made into a picture */
 .shot { transform-origin: 0 0; font: 1rem/1.7 var(--text); }
@@ -231,17 +233,17 @@ body:is(.on-wall, .edit, .filled, .playing) .foot { display: none; }
 :is(.pill, .sizes label, .shelf label):has(:focus-visible) { outline: 3px solid var(--turmeric); outline-offset: 2px; border-radius: 8px; }
 .asking .choice { margin-bottom: .55rem; }
 
-/* Pictures of what can be chosen, in rows that move sideways */
-.shelf { position: relative; display: flex; gap: .55rem; padding: .3rem .3rem .6rem; margin-inline: -.3rem; overflow-x: auto; scrollbar-width: thin; }
+/* Pictures of what can be chosen */
+.shelf { display: flex; flex-wrap: wrap; gap: .7rem; padding: .3rem; margin-inline: -.3rem; }
 .shelf label { position: relative; flex: none; cursor: pointer; border-radius: 8px; }
 .shelf i { display: block; font-style: normal; }
 .shelf label:has(:checked) > i { box-shadow: 0 0 0 2px var(--ground), 0 0 0 5px var(--on); }
 .any { display: grid !important; place-items: center; border: 1px dashed var(--edge-line); }
 .any svg { width: 1.4rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
-.shelf :is(.swatch, .any) { width: 2.6rem; height: 2.6rem; border-radius: 50%; }
+.shelf :is(.swatch, .any) { width: 3.2rem; height: 3.2rem; border-radius: 50%; }
 .swatch { background: linear-gradient(135deg, var(--wall) 50%, var(--first) 50%); border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); }
-.backgrounds .shelf { display: grid; grid: repeat(2, auto) / auto-flow auto; justify-content: start; }
-.backgrounds .shelf > label > i { width: 4.4rem; height: 5.6rem; border-radius: 6px; overflow: hidden; background: var(--wall); }
+.backgrounds .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.4rem, 1fr)); }
+.backgrounds .shelf > label > i { width: 100%; height: auto; aspect-ratio: 3 / 4; border-radius: 6px; overflow: hidden; background: var(--wall); }
 .backgrounds .any { background: none !important; }
 .sample .stage { display: block; width: 100%; height: 100%; }
 .sample .wall { display: block; padding: 0; }
@@ -270,7 +272,7 @@ body:is(.on-wall, .edit, .filled, .playing) .foot { display: none; }
 
 /* ---------- The workshop ---------- */
 
-.bench { display: grid; min-height: 0; height: 100%; grid-template: "room tabs" auto "room panel" minmax(0, 1fr) "size panel" auto "size finish" auto / minmax(0, 1fr) clamp(22rem, 30vw, 27rem); }
+.bench { display: grid; min-height: 0; height: 100%; grid-template: "room tabs" auto "room panel" minmax(0, 1fr) "size panel" auto / minmax(0, 1fr) clamp(22rem, 30vw, 27rem); }
 .room { grid-area: room; display: grid; grid-template: "turn which" auto "view view" minmax(0, 1fr) / auto auto; justify-content: space-between; min-height: 0; gap: .5rem; padding: .6rem 1.25rem .8rem; background: var(--bench); }
 .room .preview { grid-area: view; width: calc(100vw - clamp(22rem, 30vw, 27rem) - 2.5rem); }
 .room .preview output { color: var(--ink); }
@@ -285,13 +287,21 @@ body:is(.on-wall, .edit, .filled, .playing) .foot { display: none; }
 .bench .settings { grid-area: panel; min-height: 0; overflow-y: auto; padding: 1rem 1.25rem; }
 .bench .export { grid-area: size; min-width: 0; padding: .3rem 1.25rem .8rem; background: var(--bench); }
 .bench .export :is(.sizes label:not(:has(:checked)), select, .custom input) { background: var(--ground); }
-.bench .finish { grid-area: finish; padding: .8rem 1.25rem .6rem; border-top: 1px solid var(--line); }
-.bench .finish .main { flex: 1 1 100%; order: -1; }
-.bench .finish .act { flex: 1 1 auto; padding-inline: .6rem; }
-.bench .finish .act:not(.main) { font-size: .92rem; }
+@media (min-width: 56rem) and (min-height: 32.01rem) {
+  #panel-size .state { flex: 1 1 8rem; min-height: 0; }
+  #panel-size .finish { margin-top: .5rem; }
+}
+.bench .export .state { color: var(--ink); }
+.bench .export .act:not(.main) { background: var(--ground); }
+.bench .finish .main { flex: 0 1 8rem; }
+.bench .inner { justify-content: stretch; gap: .35rem; margin-bottom: 1rem; padding: .25rem; border: 0; border-radius: 10px; background: var(--chosen); }
+.inner button, .inner [aria-selected="true"] { flex: 1 1 auto; min-height: 2.4rem; padding: .2rem .5rem; border: 0; border-radius: 7px; font: 600 1rem/1.25 var(--text); color: var(--ink); }
+.inner button:hover { background: var(--hover); }
+.inner [aria-selected="true"], .inner [aria-selected="true"]:hover { background: var(--on); color: var(--on-ink); }
 .settings .panel[data-off] { display: none; }
 /* Layouts are for the lettering alone. On e-ink there are no backgrounds, colours or shadows */
-.bench:not(:has(.shot .poster)) .layouts, .bench:is(:has(.shot .poster), :not([data-grey="colour"])) .places, .bench:not([data-grey="colour"]) :is(.shadows, .paints) { display: none; }
+.bench:not(:has(.shot .poster)) .layouts, .bench:is(:has(.shot .poster), :not([data-grey="colour"])) .places, .bench:not([data-grey="colour"]) :is(.shadows, .inner, #panel-colours, #panel-background) { display: none; }
+.bench:not([data-grey="colour"]) #panel-font { display: block; }
 @media (min-width: 56rem) { #tab-size { display: none; } }
 
 /* ---------- The book ---------- */
@@ -304,33 +314,38 @@ body:is(.on-wall, .edit, .filled, .playing) .foot { display: none; }
 .beside .hold { aspect-ratio: 3 / 4; }
 .onward { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .7rem; }
 .onward .act { box-shadow: inset 0 0 0 1px var(--edge-line); }
-.to-all { display: none; margin-bottom: .6rem; }
-.to-all a { display: inline-flex; align-items: center; gap: .2rem; min-height: 2.75rem; padding-inline-end: .6rem; font-weight: 600; text-decoration: none; }
-.to-all svg { width: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2; }
+.to-all { display: none; margin-block: .3rem 1rem; }
+.to-all .act { box-shadow: inset 0 0 0 1px var(--edge-line); }
 .heading { display: flex; justify-content: space-between; align-items: end; gap: 1rem; }
 .heading .turn { display: flex; flex: none; }
 .heading p { color: var(--quiet); line-height: 1.5; }
-.heading h1 { font: 700 clamp(2rem, 4.2vw, 3.2rem)/1.3 var(--plain); color: var(--accent); text-wrap: balance; }
+.heading :is(h1, h2) { font: 700 clamp(2rem, 4.2vw, 3.2rem)/1.3 var(--plain); color: var(--accent); text-wrap: balance; }
 .chapter > .switch { justify-content: flex-end; margin-top: .4rem; font-size: .95rem; }
 
+/* The kural of the day */
+.day { margin-bottom: 2.5rem; padding-bottom: 2rem; border-bottom: 1px solid var(--line); }
+.day h1 { font: 700 1.5rem/1.4 var(--plain); color: var(--accent); }
+.day .lines { margin-block: 1rem; font-weight: 700; line-height: 1.5; }
+.day .reading { padding-inline: 0; font-size: 1.08rem; }
+
+.day + .heading h2 { font-size: 1.7rem; }
+.panel h3 { margin-bottom: .7rem; font: 700 1.1rem/1.4 var(--plain); color: var(--accent); }
+.switches ~ .choice, .switches + h3 { margin-top: 1.4rem; }
+.panel h3:not(:first-child) { padding-top: 1rem; border-top: 1px solid var(--line); }
+
 /* The contents */
-.contents { padding-top: 2rem; max-width: 84rem; }
-.contents h1, .found h1 { font: 700 clamp(1.8rem, 3.4vw, 2.6rem)/1.35 var(--plain); }
-.today a { text-underline-offset: .3em; text-decoration-color: var(--edge-line); }
-.parts { display: grid; grid-template-columns: minmax(0, 38fr) minmax(0, 70fr) minmax(0, 25fr); gap: 2rem 3rem; margin-top: 1.5rem; }
-.part h2 { font: 700 1.5rem/1.4 var(--plain); color: var(--accent); }
+.part h2 { font: 700 1.25rem/1.4 var(--plain); color: var(--accent); }
 .part h3 { margin-top: 1rem; font-size: .95rem; font-weight: 600; color: var(--quiet); }
 .part li a { display: grid; grid-template-columns: 2.4rem 1fr; align-items: baseline; padding: .32rem .4rem; border-radius: 6px; font: 500 1.08rem/1.45 var(--plain); text-decoration: none; }
 .part li a:hover { background: var(--hover); }
 .part li b { font-weight: 500; color: var(--accent); font-variant-numeric: tabular-nums; }
 .part [aria-current] { background: var(--chosen); box-shadow: inset 4px 0 var(--accent); font-weight: 700; }
-.parts .part h2 { padding-top: .5rem; border-top: 6px solid var(--accent); }
-.parts [data-paal="1"] ol { columns: 2; }
-.parts [data-paal="2"] ol { columns: 3; }
-.parts li { break-inside: avoid; }
 .rail .part { padding: 0 .75rem 1.5rem 0; }
-.rail .part h2 { font-size: 1.25rem; }
-.paals.jump { display: none; }
+.contents[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr); height: calc(100svh - 2rem); }
+.contents .paals { display: grid; grid-template-columns: repeat(3, 1fr); margin-block: .3rem .8rem; }
+.parts { overflow-y: auto; }
+.parts .part { padding-bottom: 1.5rem; }
+.parts li a { padding-block: .5rem; }
 
 /* Lists of kurals: the number at the left, then two lines that never wrap. app.js sets --letters, so that the longest fits */
 .kurals li { border-bottom: 1px solid var(--line); }
@@ -352,6 +367,7 @@ mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-
 
 /* What a search found */
 .found { max-width: 48rem; padding-top: 2rem; }
+.found h1 { font: 700 clamp(1.8rem, 3.4vw, 2.6rem)/1.35 var(--plain); }
 .paals { display: flex; flex-wrap: wrap; gap: .4rem; margin-block: 1rem; }
 .paals button { min-height: 2.75rem; padding: .3rem 1.1rem; background: transparent; border: 1px solid var(--edge-line); color: var(--accent); border-radius: 8px; font-weight: 600; }
 .paals button:hover { background: var(--hover); }
@@ -372,10 +388,6 @@ mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-
   .book { grid-template-columns: 15rem minmax(0, 44rem); }
   .beside { display: none; }
 }
-@media (max-width: 75rem) {
-  .parts { grid-template-columns: minmax(0, 1fr); }
-  .parts [data-paal] ol { columns: 16rem; }
-}
 /* The search is behind its icon, and the modes have a row of their own */
 @media (max-width: 68rem) {
   .top { grid-template-columns: auto minmax(0, 1fr) auto; }
@@ -386,37 +398,38 @@ mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-
   .modes { justify-self: center; }
 }
 @media (max-width: 56rem) {
+  .dock .act.wide { display: none; } /* it is also in the menu */
   .book { grid-template-columns: minmax(0, 44rem); }
   .rail { display: none; }
   .to-all { display: block; }
   /* The workshop: the wallpaper at the top, what is chosen below it */
-  .bench { grid-template: "room" minmax(0, 58fr) "tabs" auto "panel" minmax(0, 42fr) "finish" auto / minmax(0, 1fr); }
+  .bench { grid-template: "room" minmax(0, 58fr) "tabs" auto "panel" minmax(0, 42fr) / minmax(0, 1fr); }
   .room { padding: .3rem .75rem .5rem; }
   .room .preview { width: calc(100vw - 1.5rem); }
   .tabs { justify-content: space-between; padding-inline: 1rem; }
   .bench :is(.settings, .export) { grid-area: panel; padding: .8rem 1rem; background: var(--ground); overflow-y: auto; }
   .bench .export:has([data-off]), .bench:has(.export .panel:not([data-off])) .settings { display: none; }
-  .bench .sizes { flex-wrap: wrap; }
-  .bench .finish { flex-wrap: nowrap; padding: .5rem .75rem; }
-  .bench .finish .main { order: 0; flex: 1.4 1 0; }
-  .bench .finish .act { flex-direction: column; flex: 1 1 0; gap: .15rem; min-height: 3.2rem; padding: .3rem .1rem; font-size: .8rem; box-shadow: none; }
-  .bench .state { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
+  .bench .finish { margin-top: .8rem; }
+  .bench .finish .act { flex: 1 1 40%; }
+  .bench .finish .main { order: -1; }
 }
 @media (max-width: 40rem) {
   .top { grid-template-columns: minmax(0, 1fr) auto; padding: .2rem .6rem .4rem 1rem; }
   .name { font-size: 1.3rem; }
   .tools { grid-area: 1 / 2; }
   .modes { grid-area: 2 / 1 / auto / -1; justify-self: stretch; }
-  .modes a { flex: 1 1 0; min-width: 0; padding: 0 .3rem; }
+  .modes a { flex: 1 1 auto; min-width: 0; padding: 0 .3rem; }
   .searching { grid-area: 3 / 1 / auto / -1; }
   .wrap { width: calc(100% - 2rem); }
   /* The names stand under the icons */
-  .dock { gap: 0; padding: .25rem .4rem calc(.25rem + env(safe-area-inset-bottom)); }
+  .dock { gap: 0; padding: .25rem .4rem .25rem; }
   .dock .turn b { display: none; }
-  .dock .turn .icon { width: 2.5rem; }
-  .dock .acts { flex: 4 1 0; gap: 0; margin: 0; }
-  .dock .act { flex-direction: column; flex: 1 1 0; min-width: 0; gap: .15rem; min-height: 3.2rem; padding: .3rem .1rem; font-size: .78rem; }
-  .dock .acts { flex: 3 1 0; }
+  .dock .turn .icon { width: 2.1rem; }
+  .dock { padding-inline: .2rem; }
+  .dock .acts { gap: 0; margin: 0; }
+  .dock .act { flex-direction: column; flex: 1 1 0; min-width: 0; gap: .15rem; min-height: 3.2rem; padding: .3rem .1rem; font-size: .72rem; }
+  .dock .acts { flex: 3.2 1 0; }
+  .dock .main { margin-inline-start: .1rem; }
   .dock .act.wide { display: none; }
   .room .turn b { min-width: 2em; }
   .room .turn .icon { width: 2.25rem; }
@@ -428,9 +441,10 @@ mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-
   .volume input { width: 4.5rem; }
   .sheet { width: 100vw; max-height: calc(100svh - 2rem); margin: auto 0 0; border-radius: 18px 18px 0 0; padding: .7rem 1rem 1rem; }
   .share { height: calc(100svh - 2rem); }
-  .inside { grid-template: "head" auto "view" minmax(8rem, 1fr) "form" auto "finish" auto / minmax(0, 1fr); gap: .5rem; }
-  .inside .sizes { flex-wrap: nowrap; }
-  .inside .export { overflow: visible; }
+  .inside { grid-template: "head" auto "view" minmax(9rem, 1fr) "form" minmax(0, auto) "finish" auto / minmax(0, 1fr); gap: .5rem; }
+  .inside .sizes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .inside .sizes label { min-width: 0; padding-inline: .2rem; }
+  .inside .sizes button { grid-column: 1 / -1; min-height: 2.25rem; }
   .inside .finish .act { padding-inline: .7rem; }
   .book { padding-inline: .5rem; }
   .chapter { padding-top: .5rem; }
@@ -438,27 +452,28 @@ mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-
   .kurals a:not(.act) { grid-template-columns: 2.7rem minmax(0, 1fr); }
   .lines { font-stretch: 78%; }
   .reading { padding-inline: 3.2rem .75rem; }
-  .contents, .found { padding-top: 1rem; }
-  .parts [data-paal] ol { columns: 1; }
-  .paals.jump { display: grid; grid-template-columns: repeat(3, 1fr); }
-  .part { scroll-margin-top: 7rem; }
+  .found { padding-top: 1rem; }
   .paals button { padding-inline: .8rem; }
-  .part li a { padding-block: .5rem; }
+}
+@media (max-width: 40rem) {
+  .inner button, .inner [aria-selected="true"] { padding-inline: .2rem; font-size: .92rem; }
 }
 /* The narrowest phones */
 @media (max-width: 23rem) {
+  .inner button, .inner [aria-selected="true"] { padding-inline: 0; font-size: .82rem; }
   .mark, .modes svg, .room .turn b { display: none; }
   .which a { padding: 0 .35rem; font-size: .85rem; }
   .tabs { gap: .7rem; padding-inline: .75rem; }
   .tabs button { font-size: 1rem; }
   .dock .turn .icon { width: 2rem; }
-  .dock .act { font-size: .7rem; }
+  .dock .act { font-size: .68rem; }
+  .dock .turn + .act { display: none; } /* the arrows and the search are left */
 }
 /* A phone on its side: the bars are lower, and the workshop has its settings beside the wallpaper */
 @media (max-height: 32rem) and (min-width: 34rem) {
   .top { padding-block: .1rem; }
   .dock { min-height: 0; padding-block: .1rem; }
-  .bench { grid-template: "room tabs" auto "room panel" minmax(0, 1fr) "room finish" auto / minmax(0, 2fr) minmax(0, 3fr); }
+  .bench { grid-template: "room tabs" auto "room panel" minmax(0, 1fr) / minmax(0, 2fr) minmax(0, 3fr); }
   .bench :is(.settings, .export) { grid-area: panel; padding: .6rem 1rem; background: var(--ground); overflow-y: auto; }
   .bench .export:has([data-off]), .bench:has(.export .panel:not([data-off])) .settings { display: none; }
   #tab-size { display: block; }
@@ -467,10 +482,6 @@ mark { background: var(--turmeric); color: #18211d; border-radius: 3px; padding-
   .room .preview output { display: none; }
   .tabs { justify-content: flex-start; }
   .tabs button { min-height: 2.4rem; }
-  .bench .finish { flex-wrap: nowrap; padding: .25rem .75rem; }
-  .bench .finish .act { flex-direction: row; min-height: 2.6rem; }
-  .bench .finish .main { flex: 1 1 auto; order: 0; }
-  .bench .state { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
   .inside { grid-template: "view head" auto "view form" minmax(0, 1fr) "view finish" auto / 1fr 2fr; }
 }
 @media (prefers-reduced-motion: reduce) {

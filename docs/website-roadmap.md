@@ -4,9 +4,9 @@ Ideas agreed for the website's interface. The rest of the roadmap is in [TODO.md
 
 ## Decisions
 
-- One website with three modes, chosen with a switch that is always in the same place. The kural, its look and the chosen words stay when the mode changes.
-  - **சுவர் (Wall)**, the usual one: see a kural, save it, share it.
-  - **பட்டறை (Workshop)**: change the wallpaper.
+- One website with three modes, chosen with a switch that is always in the same place. The kural, its look and the chosen words stay when the mode changes. A look changed in Design belongs to that kural alone, until the browser is closed; all others keep their own.
+  - **சித்திரம் (Picture; Wall in the code)**, the usual one: see a kural, save it, share it.
+  - **வடிவமைப்பு (Design; edit in the code)**: change the wallpaper.
   - **நூல் (Book)**: read, and later listen.
 - `/` is always the Wall with today's kural. The mode is a parameter (`/kural/391?mode=edit`, `?mode=read`), so old links, QR codes and link pictures stay as they are and the static host needs no new pages.
 - Autoplay belongs to the Wall and is not a mode of its own. Listening and songs begin in the Book; they become a fourth mode, கேள் (Listen), only if they grow large.
@@ -18,7 +18,7 @@ Ideas agreed for the website's interface. The rest of the roadmap is in [TODO.md
 - [x] Shared parts: mode switch, header, themes, and a state that outlives a page
 - [x] Wall
 - [x] Workshop, with room for the well-known phrases
-- [x] Book, with the 133 adhikarams and the search
+- [x] Book, opening with the kural of the day, with the 133 adhikarams and the search
 - [x] Check on phone, tablet and computer, in both languages and all themes, with the keyboard, on e-ink, offline and with old links
 
 ## 2. Autoplay on the Wall
