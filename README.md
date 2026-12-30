@@ -2,6 +2,7 @@
 
 A modern, open-source API for the ancient Tamil literature Thirukkural (திருக்குறள்), consisting of 1330 couplets.
 
+📖 **Website**: https://kural-psi.vercel.app
 🌐 **Live API**: https://kural-api-43sh.onrender.com
 📚 **Documentation**: https://kural-api-43sh.onrender.com/api-docs
 
@@ -11,9 +12,18 @@ A modern, open-source API for the ancient Tamil literature Thirukkural (தி�
 data/
   ├── divisions.yml      # The three main divisions (பால் - paal)
   ├── sections.yml       # Sections within divisions (இயல் - iyal)
-  ├── chapters.yml      # Chapters within sections (அதிகாரம் - adhikaram)
-  └── couplets/         # Individual couplets (குறள் - kural)
-      └── *.yml         # Couplet files (0001.yml to 1330.yml)
+  ├── chapters.yml       # Chapters within sections (அதிகாரம் - adhikaram)
+  ├── couplets.yml       # All 1330 couplets (குறள் - kural), words split for easy reading
+  ├── couplets-traditional.yml   # The same couplets in their traditional joined form
+  ├── couplets-text-notes.md     # Where the text comes from, and what was corrected
+  └── translations/      # One file per translation or commentary
+      ├── en/            # English
+      ├── hi/            # Hindi
+      └── ta/            # Tamil commentaries
+scripts/                 # Build the database and the website
+src/                     # The API, and the pictures drawn on the server
+web/                     # The website
+test/                    # Tests
 ```
 
 ## Hierarchical Organization
@@ -40,17 +50,15 @@ data/
    - Two lines per couplet
    - Total of 1330 couplets
    - Rich metadata including:
-     - Original Tamil text
-     - Tamil explanation
-     - Multiple translations
-     - Traditional interpretations
-     - Keywords for search
+     - Tamil text, in easy-reading and traditional forms
+     - Translations
+     - Tamil commentaries
 
 ## Features
 
 - **Comprehensive Data Structure**
   - Complete hierarchical organization
-  - Original Tamil text with diacritics
+  - Tamil text in two forms
   - Multiple translations and interpretations
   - Rich metadata and cross-references
 
@@ -97,15 +105,15 @@ Rate Limit: 1000 requests per hour per IP address.
 
 ### Prerequisites
 
-- Node.js (v14 or higher)
+- Node.js (v18 or higher)
 - npm
 
 ### Installation
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/yourusername/thirukkural-api.git
-cd thirukkural-api
+git clone https://github.com/karuna-1001/kural.git
+cd kural
 ```
 
 2. Install dependencies:
@@ -223,6 +231,8 @@ Search couplets with multiple filter options:
 - `page`: Page number for pagination
 - `limit`: Results per page (max 100)
 
+This and the two endpoints above also take `translators`: only these translations and commentaries, by id, such as `gupope,parimelazhagar`.
+
 ### 4. Get All Chapters
 ```http
 GET /api/chapters
@@ -250,6 +260,19 @@ Without `colour` or `background`, the kural has the same look as on the website.
 colours, which keeps most of them under 200 KB. Each is drawn once and kept in memory while there is room; browsers may
 keep it too, except a random one. Each visitor can ask for 100 an hour. When too many are being drawn, the answer is 503.
 
+### 6. Get All Translators
+```http
+GET /api/translators?lang=en
+```
+Returns the translators and commentators by language, each with the `id` that `translators` takes. `lang` is `en`, `hi` or `ta`; without it, all are returned.
+
+| `id` | Work | Couplets |
+|---|---|---|
+| `parimelazhagar` | Parimelazhagar's commentary (Tamil) | 1–1330 |
+| `gupope` | G.U. Pope's verse, 1886 (English) | 1–1330 |
+| `drewlazarus` | W.H. Drew and John Lazarus's prose, 1886 (English) | 1–1330 |
+| `pssundaram`, `chakravarti`, `varadarasan` | Samples (English, Hindi, Tamil) | 1–2 |
+
 ## Data Structure
 
 ### Couplet Object
@@ -264,16 +287,18 @@ keep it too, except a random one. Each visitor can ask for 100 an hour. When too
     "அகர முதல வெழுத்தெல்லா மாதி",
     "பகவன் முதற்றே யுலகு"
   ],
-  "tamil_explanation": "string",
   "division": {
     "number": 1,
     "name": "அறத்துப்பால்",
     "translation": "Book of Virtue",
     "transliteration": "Araththuppaal"
   },
+  "section": { "number": 1, "name": "பாயிரவியல்", "translation": "Introduction", "transliteration": "Paayiraviyal" },
+  "chapter": { "number": 1, "name": "கடவுள் வாழ்த்து", "translation": "The Praise of God", "transliteration": "Kadavul Vaazhthu" },
   "translations": {
     "en": [
       {
+        "translator_id": "gupope",
         "text": "string",
         "explanation": "string",
         "author": "string",
@@ -283,14 +308,15 @@ keep it too, except a random one. Each visitor can ask for 100 an hour. When too
   },
   "tamil_interpretations": [
     {
+      "translator_id": "parimelazhagar",
       "text": "string",
       "author": "string",
       "year": 0
     }
-  ],
-  "keywords": ["string"]
+  ]
 }
 ```
+`division`, `section` and `chapter` also have a `description` and the ranges they cover. `explanation` can be empty.
 
 ## Development
 
@@ -306,21 +332,22 @@ npm run build:db
 
 ### Code Style
 ```bash
-npm run lint
 npm run format
 ```
+`npm run lint` does not work yet, as there is no ESLint configuration.
 
 ## Contributing
 
 1. Fork the repository
 2. Create your feature branch
 3. Add couplet data or code improvements
-4. Run tests and linting
+4. Run the tests
 5. Submit a pull request
 
 ## License
 
-This project is licensed under the ISC License.
+The code is licensed under the ISC License. The texts have their own sources and licences, named in
+`data/couplets-text-notes.md` and at the top of the files in `data/translations/`. The three sample files name none yet.
 
 ## Acknowledgments
 
