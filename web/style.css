@@ -272,7 +272,7 @@ body:is(.on-wall, .edit, .filled, .playing) .foot { display: none; }
 
 /* ---------- The workshop ---------- */
 
-.bench { display: grid; min-height: 0; height: 100%; grid-template: "room tabs" auto "room panel" minmax(0, 1fr) "size panel" auto / minmax(0, 1fr) clamp(22rem, 30vw, 27rem); }
+.bench { display: grid; min-height: 0; height: 100%; grid-template: "room tabs" auto "room panel" minmax(0, 1fr) "size size" auto / minmax(0, 1fr) clamp(22rem, 30vw, 27rem); }
 .room { grid-area: room; display: grid; grid-template: "turn which" auto "view view" minmax(0, 1fr) / auto auto; justify-content: space-between; min-height: 0; gap: .5rem; padding: .6rem 1.25rem .8rem; background: var(--bench); }
 .room .preview { grid-area: view; width: calc(100vw - clamp(22rem, 30vw, 27rem) - 2.5rem); }
 .room .preview output { color: var(--ink); }
@@ -288,8 +288,13 @@ body:is(.on-wall, .edit, .filled, .playing) .foot { display: none; }
 .bench .export { grid-area: size; min-width: 0; padding: .3rem 1.25rem .8rem; background: var(--bench); }
 .bench .export :is(.sizes label:not(:has(:checked)), select, .custom input) { background: var(--ground); }
 @media (min-width: 56rem) and (min-height: 32.01rem) {
+  /* Over the whole width: the sizes and what to save, and under them what to do with it */
+  #panel-size { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
+  #panel-size .sizes { flex: 0 1 auto; }
+  #panel-size .making { flex: 1 1 19rem; margin: 0; }
+  #panel-size .custom { margin: 0; }
+  #panel-size .finish { flex: 1 1 100%; }
   #panel-size .state { flex: 1 1 8rem; min-height: 0; }
-  #panel-size .finish { margin-top: .5rem; }
 }
 .bench .export .state { color: var(--ink); }
 .bench .export .act:not(.main) { background: var(--ground); }

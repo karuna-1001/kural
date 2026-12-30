@@ -4,7 +4,7 @@ Ideas agreed for the website's interface. The rest of the roadmap is in [TODO.md
 
 ## Decisions
 
-- One website with three modes, chosen with a switch that is always in the same place. The kural, its look and the chosen words stay when the mode changes. A look changed in Design belongs to that kural alone, until the browser is closed; all others keep their own.
+- One website with three modes, chosen with a switch that is always in the same place. The kural and the chosen words stay when the mode changes. What is chosen in Design stays in Design, for that kural alone, until the browser is closed; the Picture always has its own look.
   - **சித்திரம் (Picture; Wall in the code)**, the usual one: see a kural, save it, share it.
   - **வடிவமைப்பு (Design; edit in the code)**: change the wallpaper.
   - **நூல் (Book)**: read, and later listen.

@@ -426,8 +426,9 @@ async function searchPage(params) {
 // How a wallpaper looks: { art, tint, flip, alt, layout, place, turn, trim, ground, band, font }. The kural's number decides, so it
 // looks the same to everyone; the shuffle button gives another seed. The reader can fix each of the
 // art, colours, layout and typeface
-/* Every kural and chapter has a look of its own. What is changed about one in the workshop, or with a new look, is kept for that one
-   alone, until the browser is closed. made: { its number: { seed, tint, font … } } */
+/* Every kural and chapter has a look of its own, and a new look is another one by chance. What is chosen in the design stays there:
+   it is kept for that kural until the browser is closed, and the wall and the book do not show it.
+   made: { its number: { seed, tint, font … } } */
 const parts = ['background', 'place', 'layout', 'tint', 'font', 'shadow'];
 for (const name of parts) localStorage.removeItem(name); // they once held for all kurals
 let made = JSON.parse(sessionStorage.getItem('made') || '{}');
@@ -436,14 +437,16 @@ function make(of, changes) {
   sessionStorage.setItem('made', JSON.stringify(made));
 }
 const seedOf = ({ kural, kurals }) => kural ? kural.number : TOTAL + kurals[0].chapter.number;
+const shuffled = {}; // { its number: the seed of its last new look }
+const seedNow = (of) => (mode === 'edit' ? made[of]?.seed : null) ?? shuffled[of] ?? of;
 const chosenOf = (of) => {
-  const pick = (name, ids) => ids.find(id => id === made[of]?.[name]);
+  const pick = (name, ids) => mode === 'edit' ? ids.find(id => id === made[of]?.[name]) : null;
   return { art: pick('background', wallpapers.map(w => w.id)), place: pick('place', places), layout: pick('layout', layouts), tint: pick('tint', tints),
     font: pick('font', fonts), shadow: pick('shadow', shadows) || shadows[0] };
 };
 // of: the number of a kural, or 1330 and that of a chapter
 function lookFor(of) {
-  const seed = made[of]?.seed ?? of, { art, place, layout, tint, font, shadow } = chosenOf(of);
+  const seed = seedNow(of), { art, place, layout, tint, font, shadow } = chosenOf(of);
   return { ...lookOf(seed, { art, tint, layout, place }), shadow, font: font || fonts[(seed + Math.floor(seed / wallpapers.length) * 2) % fonts.length] };
 }
 // The letters are measured, so an unusual typeface comes before its kural where there is time
@@ -826,7 +829,8 @@ function lookKeeper(subject, element, draw, onWorks) {
     shuffle() {
       const before = keep.look;
       do {
-        make(of, { seed: Math.floor(Math.random() * 10000), shadow: before.shadow });
+        const seed = Math.floor(Math.random() * 10000);
+        if (mode === 'edit') make(of, { seed, shadow: before.shadow }); else shuffled[of] = seed;
         keep.look = lookFor(of);
       } while (['art', 'tint', 'font'].some(part => keep.look[part] === before[part]));
       keep.redraw();
@@ -1102,7 +1106,7 @@ function wireBench(subject) {
   });
   form.addEventListener('change', ({ target }) => {
     const { elements } = form;
-    const of = seedOf(subject), change = (name, value) => make(of, { ...made[of], [name]: value });
+    const of = seedOf(subject), change = (name, value) => make(of, { seed: seedNow(of), ...made[of], [name]: value });
     if (parts.includes(target.name)) change(target.name, target.value);
     else localStorage.setItem(target.name, new FormData(form).getAll(target.name).join(' '));
     if (target.name === 'whole') choose({ ...subject.part, whole: target.checked });
