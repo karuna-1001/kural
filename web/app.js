@@ -1053,8 +1053,9 @@ function benchHtml(subject) {
         ${ten ? '' : `<fieldset class="with-api switches"><legend>${t.explanation}</legend>${extras.map(({ id }) => tickHtml('extras', id, t.extras[id], chosenExtras().includes(id))).join('')}</fieldset>`}
         <fieldset class="switches">${tickHtml('form', 'traditional', t.traditional, form === 'traditional')}${ten ? '' : tickHtml('small', 'on', t.small, chosenSmall())}${tickHtml('qr', 'on', t.qr, chosenQr())}</fieldset>
         ${choiceHtml('grey', t.eink, { colour: t.colour, 4: '4 (2-bit)', 16: '16 (4-bit)' }, ['colour', ...greys], chosenGrey())}`)}
+      <div class="undo">${act('reset', t.reset, `data-reset title="${t.resetHint}"`)}<p role="status"></p></div>
     </form>
-    <form class="export">${panel('size', `${exportHtml(subject)}<div class="finish">${finishHtml()}${act('shuffle', t.newLook, 'data-shuffle')}${act('reset', t.reset, `data-reset title="${t.resetHint}"`)}</div>`)}</form></div>`;
+    <form class="export">${panel('size', `${exportHtml(subject)}<div class="finish">${finishHtml()}${act('shuffle', t.newLook, 'data-shuffle')}</div>`)}</form></div>`;
 }
 
 // The drawing of a background by itself, for its button. Only those that come into sight are drawn
@@ -1137,13 +1138,14 @@ function wireBench(subject) {
     history.replaceState(null, '', addressIn('edit', place));
     await show({ keepScroll: true });
     main.querySelector('[data-reset]')?.focus();
-    status.textContent = t.resetDone;
+    main.querySelector('.undo p').textContent = t.resetDone;
   });
 
   // The tabs, and those inside the look: a press, or the arrow keys on them
   const showChosen = () => {
+    const edge = form.getBoundingClientRect().bottom - form.querySelector('.undo').offsetHeight;
     const chosen = [...form.querySelectorAll('.shelf :checked')].find(input => input.offsetParent);
-    if (chosen) form.scrollTop += chosen.getBoundingClientRect().bottom + 20 - Math.max(form.getBoundingClientRect().bottom, chosen.getBoundingClientRect().bottom + 20);
+    if (chosen) form.scrollTop += chosen.getBoundingClientRect().bottom + 20 - Math.max(edge, chosen.getBoundingClientRect().bottom + 20);
   };
   for (const [list, key] of [['.tabs:not(.inner)', 'tab'], ['.inner', 'look']]) {
     const row = bench.querySelector(list), tabs = [...row.children];
