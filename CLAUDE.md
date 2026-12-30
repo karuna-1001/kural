@@ -15,7 +15,7 @@ The Thirukkural, a Tamil classic of 1330 couplets, as a read-only REST API (Expr
 
 ## Roadmap
 
-Planned work and agreed design decisions (target data layout, licensing rules, monorepo shape, Tamil-first UI) are in `TODO.md`. Read it before starting new work, follow its Decisions section, and tick items off as they land.
+Planned work and agreed design decisions (target data layout, licensing rules, monorepo shape, Tamil-first UI) are in `TODO.md`. Read it before starting new work, follow its Decisions section, and tick items off as they land. The website's own plans (listening, songs, protecting the work) are in `docs/website-roadmap.md`.
 
 ## Commands
 
@@ -47,7 +47,7 @@ In the output, `ta` works go into `tamil_interpretations[]` and the others into 
 
 **Runtime:** `src/server.js` sets up CORS, the rate limits, Swagger, the routers in `src/routes/` and the error handlers. Query logic lives in the routers; shared input checks live in `src/middleware/validators.js`. Only `couplets.js` and `translators.js` use the database. `chapters.js` and `src/book.js` read the YAML at startup.
 
-**Website:** `web/app.js` draws every page in the browser. The kurals and hierarchy come from `/kurals.json` (`src/book.js`), so reading and wallpapers work without the API; search, commentary and translations need it. The server gives every address the same HTML with its own title and preview tags (`src/routes/website.js`, `src/preview/page.js`); `scripts/build-web.js` writes the same pages as files. Interface text goes in `web/messages/ta.json` and `en.json`, never in the code. `web/sw.js` lists the files kept for offline use: add new website files there.
+**Website:** `web/app.js` draws every page in the browser. It has three modes, chosen by `?mode=`: none is the picture (`wall` in the code), `edit` the design and `read` the book. What is chosen in the design stays there. Autoplay is in `web/play.js`, its music in `web/sounds.js` and `web/sounds/`. The kurals and hierarchy come from `/kurals.json` (`src/book.js`), so reading and wallpapers work without the API; search, commentary and translations need it. The server gives every address the same HTML with its own title and preview tags (`src/routes/website.js`, `src/preview/page.js`); `scripts/build-web.js` writes the same pages as files. Interface text goes in `web/messages/ta.json` and `en.json`, never in the code. `web/sw.js` lists the files kept for offline use: add new website files there.
 
 **Pictures drawn on the server** (link previews at `/preview/…` and `/api/wallpaper`): `src/preview/draw.js` loads `web/wallpapers.js`, `qr.js`, `commentary.js` and `png.js` by stripping `export`, and reads `web/wallpaper.css` with its own small parser. Keep those modules free of imports, and check the server's pictures after changing them or the CSS. The drawing library can crash, so `src/preview/pictures.js` runs it in a helper process, one picture at a time.
 
