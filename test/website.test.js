@@ -152,6 +152,29 @@ test('the Tamil and English interface have the same texts, with the same blanks 
   expect(outline(require('../web/messages/en.json'))).toEqual(outline(require('../web/messages/ta.json')));
 });
 
+describe('autoplay', () => {
+  const source = ['sounds.js', 'play.js'].map(file => fs.readFileSync(path.join(__dirname, '../web', file), 'utf8').replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
+  const { followerOf, soundNames } = new Function(`${source}; return { followerOf, soundNames };`)();
+
+  test('goes to the next kural, round the chapter, or to any other', () => {
+    expect([1, 1330].map(n => followerOf(n, 'next'))).toEqual([2, 1]);
+    expect([391, 400, 1330].map(n => followerOf(n, 'chapter'))).toEqual([392, 391, 1321]);
+    const any = Array.from({ length: 1329 }, (_, i) => followerOf(5, 'random', () => i / 1329 + 1e-9));
+    expect(new Set(any).size).toBe(1329);
+    expect(any).not.toContain(5);
+  });
+
+  test('has a small file for every piece of music', () => {
+    const music = soundNames.filter(name => !['rain', 'stream', 'none'].includes(name));
+    expect(music.length).toBeGreaterThan(0);
+    for (const name of music) expect(fs.statSync(path.join(__dirname, `../web/sounds/${name}.mp3`)).size).toBeLessThan(600 * 1024);
+  });
+
+  test('has a name in both languages for every sound', () => {
+    for (const lang of ['ta', 'en']) expect(Object.keys(require(`../web/messages/${lang}.json`).play.sounds).sort()).toEqual([...soundNames].sort());
+  });
+});
+
 test('GET /api/chapters nests all 133 chapters in order', async () => {
   const { body } = await request.get('/api/chapters');
   expect(body.divisions).toHaveLength(3);

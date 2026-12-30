@@ -55,39 +55,50 @@ const validate = [
     return true;
   }),
   query('words').optional().custom(value => typeof value === 'string' && /^[1-9]\d?(-[1-9]\d?)?$/.test(value)).withMessage('words must be a number or a range, such as 1-2'),
+  choice('whole', ['1']),
+  query('whole').custom((_, { req }) => {
+    if (req.query.whole !== undefined && req.query.words === undefined) throw new Error('whole is for the kural around words');
+    return true;
+  }),
   choice('qr', ['none']),
   choice('small', ['none']),
   choice('download', ['1']),
   handleValidationErrors
 ];
 
-// Only the words from..to are large. The whole kural is small, at the bottom
-function chooseWords(drawing, [from, to = from]) {
+// Only the words from..to are large, and the whole kural is small, at the bottom. With whole, all the words
+// are in their place, and from..to bigger than the others
+function chooseWords(drawing, [from, to = from], whole) {
   let count = 0;
-  const whole = drawing.lines.map(line => line.split(' ').map(word => ({ word, strong: ++count >= from && count <= to })));
+  const lines = drawing.lines.map(line => line.split(' ').map(word => ({ word, strong: ++count >= from && count <= to })));
   if (from > to || to > count) return `words must be from 1 to ${count} for this kural`;
-  drawing.lines = whole.map(words => words.filter(({ strong }) => strong).map(({ word }) => word).join(' ')).filter(Boolean);
-  drawing.small = whole;
+  if (whole) {
+    drawing.lines = lines.map(words => words.map(({ word, strong }) => strong ? `*${word}` : word).join(' '));
+    return;
+  }
+  drawing.lines = lines.map(words => words.filter(({ strong }) => strong).map(({ word }) => word).join(' ')).filter(Boolean);
+  drawing.small = lines;
   drawing.partial = true;
 }
 
 router.get('/', limiter, validate, async (req, res) => {
-  const { kural, size = 'computer', colour, background, explanation = 'parimelazhagar', layout, place, words, qr, small, download, ...sides } = matchedData(req);
+  const { kural, size = 'computer', colour, background, layout, place, words, whole, explanation = words && !whole ? 'none' : 'parimelazhagar', qr, small, download, ...sides } = matchedData(req);
   const now = Math.floor(Date.now() / 1000) + INDIA, today = new Date(now * 1000);
   const number = kural === 'random' ? 1 + Math.floor(Math.random() * TOTAL)
     : kural === 'today' ? kuralOn(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()) : +kural;
   const [width, height] = sides.width ? [sides.width, sides.height] : sizes[size];
   const { drawing } = await cardFor('kural', String(number));
   if (words) {
-    const problem = chooseWords(drawing, words.split('-').map(Number));
+    const problem = chooseWords(drawing, words.split('-').map(Number), whole);
     if (problem) return res.status(400).json({ success: false, error: problem });
-  } else if (explanation !== 'none') drawing.explanation = explanationOf(number, explanation);
+  }
+  if (explanation !== 'none') drawing.explanation = explanationOf(number, explanation);
   const site = process.env.SITE_URL ? new URL(process.env.SITE_URL).origin : `${req.protocol}://${req.get('host')}`;
-  if (!words && small !== 'none') {
+  if ((!words || whole) && small !== 'none') {
     drawing.small = kurals.get(number).tamil_traditional.map(line => [{ word: line }]);
     drawing.note = forms.traditional;
   }
-  if (qr !== 'none') drawing.link = `${site}/kural/${number}?${words ? `words=${words}&` : ''}qr`; // see welcomeScan in web/app.js
+  if (qr !== 'none') drawing.link = `${site}/kural/${number}?${words ? `words=${words}&${whole ? 'whole=1&' : ''}` : ''}qr`; // see welcomeScan in web/app.js
   const png = await pictureOf({ ...drawing, width, height, art: background || (layout && 'letters'), layout, place, ...(colour === 'grey' ? { grey: true } : { tint: colour }) });
   res.set('Cache-Control', kural === 'random' ? 'no-store' : `public, max-age=${kural === 'today' ? DAY - now % DAY : 7 * DAY}`);
   res.set('Content-Disposition', `${download ? 'attachment' : 'inline'}; filename="kural-${number}-${width}x${height}${colour ? `-${colour}` : ''}.png"`);

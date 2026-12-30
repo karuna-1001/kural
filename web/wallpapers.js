@@ -328,6 +328,16 @@ const swirlRule = (y) => place(500, n1(y), 1, dotted(-500, -140) + dotted(140, 5
 const lineRule = (y) => `<path d="M0 ${n1(y)}H1000"/>`;
 const beadRule = (y) => place(500, n1(y), 1, '<path d="M-486 0H-60M60 0H486M-40 0L0 -13L40 0L0 13Z"/><circle cx="-493" cy="0" r="7"/><circle cx="493" cy="0" r="7"/><circle class="solid" cx="-60" cy="0" r="6"/><circle class="solid" cx="60" cy="0" r="6"/><circle class="solid" cx="0" cy="0" r="5"/>');
 
+// In a kural's lines a star before a word says that it is to be bigger than the others: "கற்க *கசடறக் கற்பவை".
+// runsOf parts such a line where the size changes, into { text, strong }
+export const bigger = 1.5; // times the size of the other words
+export const runsOf = (line) => line.split(' ').reduce((runs, word) => {
+  const strong = word.startsWith('*'), text = strong ? word.slice(1) : word, last = runs.at(-1);
+  if (last?.strong === strong) last.text += ` ${text}`;
+  else runs.push({ text, strong });
+  return runs;
+}, []);
+
 // Every way to share out words, in order, over rows
 const groupings = ([first, ...rest]) => rest.length
   ? groupings(rest).flatMap(([row, ...rows]) => [[first, row, ...rows], [`${first} ${row}`, ...rows]]) : [[first]];
@@ -353,14 +363,27 @@ function fewGroupings(words) {
     [...around(words.slice(0, longest)), words[longest], ...around(words.slice(longest + 1))]];
 }
 const waysOf = (words) => words.length > 5 ? fewGroupings(words) : groupings(words);
-// Each row is { text, line }: which line of the kural its words are from
-const rowsOf = (lines) => lines.map((words, line) => waysOf(words.split(' ')).map(rows => rows.map(text => ({ text, line }))))
-  .reduce((a, b) => a.flatMap(x => b.map(y => [...x, ...y])));
+// Each row is { text, line, strong }: which line of the kural its words are from, and whether they are to be bigger.
+// Words to be bigger have rows of their own
+const combined = (lists) => lists.reduce((a, b) => a.flatMap(x => b.map(y => [...x, ...y])));
+const waysOfRun = (words) => words.length > 3 ? [1, 2, 3].map(count => evenRows(words, count)) : groupings(words);
+const rowsOf = (lines) => combined(lines.map((words, line) => {
+  const runs = runsOf(words), mixed = lines.some(other => other.includes('*'));
+  return combined(runs.map(({ text, strong }) => (mixed ? waysOfRun : waysOf)(text.split(' ')).map(rows => rows.map(row => ({ text: row, line, strong })))));
+}));
+// The rows that are not to be bigger all have one size, well below those that are. strong: for each row, or
+// nothing where all words are alike
+const calm = (sizes, strong) => {
+  if (!strong) return sizes;
+  const rest = Math.min(...sizes.filter((_, i) => !strong[i]), Math.min(...sizes.filter((_, i) => strong[i])) / bigger);
+  return sizes.map((size, i) => strong[i] ? size : rest);
+};
 
 // Whether row i is one word, long enough to lead the others
-const standsAlone = (rows, width, i) => !rows[i].includes(' ') && width(rows[i], i) > 0.9;
-// The row that is one of the longest words, or -1
-function longestAlone(rows, width) {
+const standsAlone = (rows, width, i, strong) => strong ? strong[i] : !rows[i].includes(' ') && width(rows[i], i) > 0.9;
+// The row that is one of the longest words, or that has the words to be bigger, or -1
+function longestAlone(rows, width, strong) {
+  if (strong) return strong.indexOf(true) === strong.lastIndexOf(true) ? strong.indexOf(true) : -1;
   const lengths = rows.map((text, i) => standsAlone(rows, width, i) ? width(text, i) : 0);
   const chief = lengths.indexOf(Math.max(...lengths));
   const longest = Math.max(...rows.join(' ').split(' ').map(word => width(word, chief)));
@@ -369,19 +392,21 @@ function longestAlone(rows, width) {
 
 // Each layout lays out one choice of rows on a board 1000 wide. width(words, i) is how wide the words
 // of row i are in letters of size 1, and lineOf(i) its line of the kural. Texts have the left and top of
-// their row. A chief is the big word, and texts that are on something have the colour of the ground
+// their row. A chief is the big word, and texts that are on something have the colour of the ground.
+// strong says which rows are to be bigger, see calm
 const arrange = {
   // Every row as wide as the board. A short row stops growing and gets dots on both sides
-  block(rows, width) {
+  block(rows, width, lineOf, strong) {
     const natural = rows.map((text, i) => 1000 / width(text, i));
     const most = Math.min(Math.min(...natural) * 2.1, 340);
+    const sizes = calm(natural.map(size => size < most * 1.15 ? size : most), strong); // nearly wide enough is made so
     let y = 75, art = swirlRule(37);
     const texts = rows.map((text, i) => {
       if (i) {
         art += (i % 2 ? beadRule : lineRule)(y + 19);
         y += 38;
       }
-      const size = natural[i] < most * 1.15 ? natural[i] : most; // nearly wide enough is made so
+      const size = sizes[i];
       const x = (1000 - width(text, i) * size) / 2, top = y;
       if (x > 60) art += dotted(0, x - 30, y + size * ROW / 2) + `<g transform="translate(1000 0) scale(-1 1)">${dotted(0, x - 30, y + size * ROW / 2)}</g>`;
       y += size * ROW;
@@ -391,7 +416,7 @@ const arrange = {
   },
 
   // Rows as wide as a circle is at their height
-  round(rows, width) {
+  round(rows, width, lineOf, strong) {
     const R = 415;
     let sizes = rows.map(() => 100);
     for (let turn = 0; turn < 40; turn++) {
@@ -403,6 +428,7 @@ const arrange = {
         const chord = 2 * Math.sqrt(Math.max(R * R * 0.02, R * R - far * far));
         return size * 0.6 + Math.min(chord / width(rows[i], i), 300) * 0.4;
       });
+      sizes = calm(sizes, strong);
     }
     let y = 500 - sizes.reduce((sum, size) => sum + size * ROW, 0) / 2;
     const texts = rows.map((text, i) => {
@@ -417,12 +443,12 @@ const arrange = {
   },
 
   // Each row a step further in, beside a stair
-  steps(rows, width) {
-    const step = Math.min(90, 300 / rows.length);
-    const size = Math.min(230, ...rows.map((text, i) => (960 - i * step) / width(text, i)));
+  steps(rows, width, lineOf, strong) {
+    const step = Math.min(90, 300 / rows.length), natural = rows.map((text, i) => (960 - i * step) / width(text, i));
+    const sizes = calm(natural.map((_, i) => Math.min(strong ? 300 : 230, ...natural.filter((_, j) => !strong || strong[j] === strong[i]))), strong);
     let y = 20, stair = `M12 ${n1(y)}`;
     const texts = rows.map((text, i) => {
-      const top = y;
+      const top = y, size = sizes[i];
       y += size * ROW + 22;
       stair += `V${n1(y - 8)}${i < rows.length - 1 ? `h${n1(step)}` : 'H1000'}`;
       return { text, size, x: 40 + i * step, y: top, i };
@@ -431,13 +457,14 @@ const arrange = {
   },
 
   // The longest word, very large, between the rest
-  big(rows, width) {
-    const chief = longestAlone(rows, width);
+  big(rows, width, lineOf, strong) {
+    const chief = longestAlone(rows, width, strong);
     if (chief < 0) return null;
     const large = Math.min(1000 / width(rows[chief], chief), 360);
+    const sizes = calm(rows.map((text, i) => i === chief ? large : Math.min(large * 0.46, 900 / width(text, i))), strong);
     let y = 10, art = '';
     const texts = rows.map((text, i) => {
-      const size = i === chief ? large : Math.min(large * 0.46, 900 / width(text, i));
+      const size = sizes[i];
       if (i === chief) {
         art += beadRule(y + 22);
         y += 44;
@@ -455,8 +482,8 @@ const arrange = {
   },
 
   // The first word very large. The rest hangs from it, beside a heavy line
-  first(rows, width) {
-    if (!standsAlone(rows, width, 0)) return null;
+  first(rows, width, lineOf, strong) {
+    if (!standsAlone(rows, width, 0, strong) || strong?.includes(true, 1)) return null;
     const large = Math.min(1000 / width(rows[0], 0), 420), rest = rows.slice(1);
     const size = Math.min(large * 0.44, ...rest.map((text, i) => 900 / width(text, i + 1)));
     const end = width(rows[0], 0) * large, top = large * ROW + 26;
@@ -470,10 +497,10 @@ const arrange = {
   },
 
   // A word from the middle very large. What comes before is at its left, what comes after at its right
-  middle(rows, width) {
-    const inner = rows.map((_, i) => i).filter(i => i && i < rows.length - 1 && standsAlone(rows, width, i));
+  middle(rows, width, lineOf, strong) {
+    const inner = rows.map((_, i) => i).filter(i => i && i < rows.length - 1 && standsAlone(rows, width, i, strong));
     const chief = inner.sort((a, b) => width(rows[b], b) - width(rows[a], a))[0];
-    if (!chief) return null;
+    if (!chief || (strong && longestAlone(rows, width, strong) < 0)) return null;
     const large = Math.min(1000 / width(rows[chief], chief), 400);
     const small = Math.min(large * 0.46, ...rows.map((text, i) => i === chief ? Infinity : 860 / width(text, i)));
     let y = 0, art = '';
@@ -489,9 +516,9 @@ const arrange = {
   },
 
   // The rest leads down to the last word, very large on heavy lines
-  last(rows, width) {
+  last(rows, width, lineOf, strong) {
     const end = rows.length - 1;
-    if (!standsAlone(rows, width, end)) return null;
+    if (!standsAlone(rows, width, end, strong) || (strong && strong.indexOf(true) < end)) return null;
     const large = Math.min(1000 / width(rows[end], end), 420), w = width(rows[end], end) * large;
     const rest = rows.slice(0, end), size = Math.min(large * 0.44, ...rest.map((text, i) => 960 / width(text, i)));
     const top = rest.length * size * ROW, height = top + large * ROW + 60;
@@ -505,13 +532,14 @@ const arrange = {
   },
 
   // The longest word on a folded ribbon
-  ribbon(rows, width) {
-    const chief = longestAlone(rows, width);
+  ribbon(rows, width, lineOf, strong) {
+    const chief = longestAlone(rows, width, strong);
     if (chief < 0) return null;
     const large = Math.min(760 / width(rows[chief], chief), 300);
+    const sizes = calm(rows.map((text, i) => i === chief ? large : Math.min(large * 0.72, 900 / width(text, i), 230)), strong);
     let y = 10, art = '';
     const texts = rows.map((text, i) => {
-      const size = i === chief ? large : Math.min(large * 0.72, 900 / width(text, i), 230);
+      const size = sizes[i];
       const w = width(text, i) * size, x = (1000 - w) / 2;
       if (i !== chief) {
         y += size * ROW;
@@ -530,11 +558,12 @@ const arrange = {
   },
 
   // Every row on a strip of cut paper
-  paper(rows, width, lineOf) {
+  paper(rows, width, lineOf, strong) {
     const natural = rows.map((text, i) => 900 / width(text, i)), most = Math.min(Math.min(...natural) * 1.9, 330);
+    const sizes = calm(natural.map(size => Math.min(size, most)), strong);
     let y = 6, art = '';
     const texts = rows.map((text, i) => {
-      const size = Math.min(natural[i], most), w = width(text, i) * size, high = size * ROW + 26;
+      const size = sizes[i], w = width(text, i) * size, high = size * ROW + 26;
       const lean = [0, 14, -10, 8, -14, 10, -6][i % 7], x = Math.max(50, Math.min(950 - w, (1000 - w) / 2 + (w < 760 ? lean * 5 : 0)));
       const [a, b] = [x - 46, x + w + 46], up = i % 2 ? 12 : 0, down = i % 2 ? 0 : 12;
       art += `<path class="sheet-${lineOf(i) + 1}" d="M${n1(a + up)} ${n1(y + up)}L${n1(b - down)} ${n1(y + down)}L${n1(b)} ${n1(y + high - up)}L${n1(a)} ${n1(y + high - down)}Z"/>`;
@@ -546,11 +575,12 @@ const arrange = {
   },
 
   // One line runs from row to row, round their ends, and curls up at both of its own
-  loops(rows, width) {
+  loops(rows, width, lineOf, strong) {
     const natural = rows.map((text, i) => 780 / width(text, i)), most = Math.min(Math.min(...natural) * 1.9, 320);
+    const sizes = calm(natural.map(size => Math.min(size, most)), strong);
     let y = 70;
     const texts = rows.map((text, i) => {
-      const size = Math.min(natural[i], most), top = y;
+      const size = sizes[i], top = y;
       y += size * ROW + 16;
       return { text, size, x: (1000 - width(text, i) * size) / 2, y: top, i };
     });
@@ -571,11 +601,12 @@ const arrange = {
   },
 
   // Rising to the right, between heavy lines
-  slant(rows, width) {
+  slant(rows, width, lineOf, strong) {
     let y = 40, art = '<path stroke-width="9" d="M0 8H1000"/><path d="M0 26H1000"/>';
     const most = Math.min(...rows.map((text, i) => 1000 / width(text, i))) * 2.3;
+    const sizes = calm(rows.map((text, i) => Math.min(1000 / width(text, i), most, 340)), strong);
     const texts = rows.map((text, i) => {
-      const size = Math.min(1000 / width(text, i), most, 340), top = y;
+      const size = sizes[i], top = y;
       const w = width(text, i) * size, x = i % 2 ? 1000 - w : 0;
       if (w < 850) art += i % 2 ? dotted(4, 1000 - w - 40, y + size * ROW / 2) : dotted(w + 40, 996, y + size * ROW / 2);
       y += size * ROW;
@@ -588,12 +619,14 @@ export const layouts = Object.keys(arrange);
 
 // Chooses the rows whose letters cover most of the room. width(words, line) is how wide words of a
 // line of the kural are. Returns the board, 1000 wide, with scale to make it fit. Its texts have
-// their line, as all words of a line are in one style. Only the big word (chief) has its own colour
+// their line, as all words of a line are in one style. Only the big word (chief) has its own colour.
+// Where some words have a star, see runsOf, they are the big ones, in every layout
 export function lettering(layout, lines, width, room) {
   let best;
   for (const rows of rowsOf(lines)) {
+    const marks = rows.map(row => row.strong), strong = new Set(marks).size > 1 ? marks : undefined;
     const widthIn = (text, i) => width(text, rows[i].line);
-    const board = arrange[layout](rows.map(row => row.text), widthIn, (i) => rows[i].line);
+    const board = arrange[layout](rows.map(row => row.text), widthIn, (i) => rows[i].line, strong);
     if (!board) continue;
     const turn = Math.abs(board.turn || 0) * Math.PI / 180; // a slanted board needs more room
     const wide = 1000 * Math.cos(turn) + board.height * Math.sin(turn), high = board.height * Math.cos(turn) + 1000 * Math.sin(turn);
@@ -602,7 +635,7 @@ export function lettering(layout, lines, width, room) {
     const score = scale * scale * (board.texts.reduce((sum, { text, size, i }) => sum + widthIn(text, i) * size * size, 0) + 400 * least * least);
     if (!best || score > best.score) best = { turn: 0, ...board, texts: board.texts.map(text => ({ ...text, line: rows[text.i].line })), scale, score };
   }
-  return best || lettering(layout === 'big' ? 'block' : 'big', lines, width, room); // when no word there is long enough to be the big one
+  return best || lettering(layout === 'big' ? 'block' : 'big', lines, width, room); // when no word there can be the big one
 }
 
 /* ---------- Soft shapes and lines ---------- */

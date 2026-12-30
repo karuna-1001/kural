@@ -457,10 +457,21 @@
           {
             "name": "words",
             "in": "query",
-            "description": "Only these words large, by their place in the kural: a number or a range, such as 1-2. The whole kural is then small at the bottom, and there is no explanation",
+            "description": "Only these words large, by their place in the kural: a number or a range, such as 1-2. The whole kural is then small at the bottom, and there is an explanation only if explanation is given",
             "schema": {
               "type": "string",
               "example": "1-2"
+            }
+          },
+          {
+            "name": "whole",
+            "in": "query",
+            "description": "1 shows the whole kural in its place, with the words given in words bigger than the others. It has the usual explanation and small traditional spelling. Only together with words",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
             }
           },
           {
@@ -498,7 +509,7 @@
           {
             "name": "small",
             "in": "query",
-            "description": "none leaves out the kural in its traditional spelling, small beside the QR code. Not used with words, as the whole kural stands there then",
+            "description": "none leaves out the kural in its traditional spelling, small beside the QR code. With words but without whole this changes nothing, as the whole kural stands there then",
             "schema": {
               "type": "string",
               "enum": [

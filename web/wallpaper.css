@@ -13,6 +13,8 @@
   font-family: var(--kural); font-stretch: 85%; white-space: nowrap;
 }
 .verse span { display: block; }
+/* Words chosen to be bigger than the others, on the same baseline. app.js has their size */
+.verse b { font-weight: inherit; }
 /* Second line set in, as kurals are printed */
 .verse span + span { padding-inline-start: 1.6em; }
 .wall .verse, .about { position: relative; top: var(--shift, 0px); z-index: 1; margin: 0; }
@@ -97,6 +99,10 @@
 .extras .under { font: 600 1.45em/1.5 var(--plain); font-stretch: 85%; }
 .under span { display: block; color: var(--first); }
 .under span + span { padding-inline-start: 1.6em; color: var(--second); }
+/* Pope's whole verse under its chosen words, which stand out in it */
+.extras .under.all { font-size: 1.25em; }
+.under.all span { color: inherit; }
+.under.all b { font-weight: 700; color: var(--first); }
 .extras .under + p { margin-top: .3em; }
 .extras cite { font-style: normal; font-size: .85em; white-space: nowrap; opacity: .85; }
 .extras cite::before { content: "("; }
@@ -121,7 +127,6 @@
 .whole .note.note { margin-top: .15em; font-size: .72em; font-weight: 500; opacity: .85; }
 .whole span { display: block; }
 .whole b { font-weight: 700; color: var(--first); }
-.partial .extras { display: none; }
 .wall.partial .verse { font-size: calc(min(7cqw, 13cqh) * var(--fit, 1)); }
 .wall.partial .verse.single { font-size: calc(min(10cqw, 20cqh) * var(--fit, 1)); }
 .wall.partial:is([data-bg="mandala"], [data-bg="kumkum"]) .verse { margin-block: auto; }

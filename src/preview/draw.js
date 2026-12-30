@@ -29,8 +29,8 @@ const font = {
 };
 
 // These are browser modules without imports, so they run here once their exports are plain
-const { wallpapers, lookOf, onEink, pictures, picturesOf, allPictures, placedArt, placeIn, places, placesOf, spaced, faded, lettering, layouts, tints, sizes, kuralOn, flowerDot } = new Function(
-  `${web('wallpapers.js').replace(/^export /gm, '')}\nreturn { wallpapers, lookOf, onEink, pictures, picturesOf, allPictures, placedArt, placeIn, places, placesOf, spaced, faded, lettering, layouts, tints, sizes, kuralOn, flowerDot };`)();
+const { wallpapers, lookOf, onEink, pictures, picturesOf, allPictures, placedArt, placeIn, places, placesOf, spaced, faded, lettering, layouts, tints, sizes, kuralOn, flowerDot, bigger, runsOf } = new Function(
+  `${web('wallpapers.js').replace(/^export /gm, '')}\nreturn { wallpapers, lookOf, onEink, pictures, picturesOf, allPictures, placedArt, placeIn, places, placesOf, spaced, faded, lettering, layouts, tints, sizes, kuralOn, flowerDot, bigger, runsOf };`)();
 for (const file of fs.readdirSync(path.join(__dirname, '../../web/art'))) pictures[path.basename(file, '.svg')] = web(`art/${file}`);
 const { qrPicture } = new Function(`${web('qr.js').replace(/^export /gm, '')}\nreturn { qrPicture };`)();
 const { meaningOf } = new Function(`${web('commentary.js').replace(/^export /gm, '')}\nreturn { meaningOf };`)();
@@ -186,9 +186,23 @@ const lettersOf = (words) => Array.from(letters.segment(words.normalize('NFC')),
   if (!(segment in widths)) throw new Error(`No width for “${segment}” in “${words}”`);
   return segment;
 });
-const widthOf = (words, size) => lettersOf(words).reduce((sum, letter) => sum + widths[letter], 0) * size / UNITS;
+const lengthOf = (words, size) => lettersOf(words).reduce((sum, letter) => sum + widths[letter], 0) * size / UNITS;
+// Words with a star are bigger, see runsOf in web/wallpapers.js
+const isMixed = (words) => words.includes('*');
+const widthOf = (words, size) => !isMixed(words) ? lengthOf(words, size)
+  : runsOf(words).reduce((sum, { text, strong }, i) => sum + (i ? lengthOf(' ', size) : 0) + lengthOf(text, strong ? size * bigger : size), 0);
+// How much higher than usual a row is
+const heightOf = (words) => isMixed(words) ? bigger : 1;
 // rim: a colour round the letters, which keeps line art clear of them
 function textAt(words, x, y, size, fill, rim) {
+  if (isMixed(words)) {
+    let at = x;
+    return runsOf(words).map(({ text, strong }) => {
+      const own = strong ? size * bigger : size, run = textAt(text, at, y, own, fill, rim);
+      at += lengthOf(text, own) + lengthOf(' ', size);
+      return run;
+    }).join('');
+  }
   let at = x;
   const text = `<g font-size="${size}">${lettersOf(words).map(letter => {
     const text = letter === ' ' ? '' : `<text x="${at.toFixed(2)}" y="${y}">${esc(letter)}</text>`;
@@ -363,7 +377,7 @@ function explainedPoster(lines, labelIn, layout, vars, explanation, foot) {
 // Greys are for e-ink: black on white, as in wallpaper.css, and nothing behind the words
 const GREY = { '--wall': '#fff', '--first': '#000', '--second': '#555', '--field': '#000', '--line-art': '#555', '--figure': '#000', '--sun': '#fff' };
 
-// explanation: { text, by }, under the label. title: at the top in the middle, in parts that can have a row each. lines: the large words, one or two lines. label: the small ones under them. part: smaller still, the paal and iyal.
+// explanation: { text, by }, under the label. title: at the top in the middle, in parts that can have a row each. lines: the large words, one or two lines. label: the small ones under them; words with a star are bigger than the others. part: smaller still, the paal and iyal.
 // link, small, note: the QR code's address, the small kural and what it is, see baseAt. partial: only some words are large.
 // seed: gives the look, of which art and tint can be set. width, height: in pixels
 function drawSvg({ title, lines, label, part, partial, link, small, note, explanation, seed, art, tint, layout, place, grey, width, height }) {
@@ -394,8 +408,17 @@ function drawSvg({ title, lines, label, part, partial, link, small, note, explan
   // A few words are larger than a whole kural
   const most = partial ? (lines.length === 1 ? Math.min(HEIGHT * 0.2, WIDTH * 0.1) : Math.min(HEIGHT * 0.13, WIDTH * 0.07)) / 60 : lines.length === 1 ? 1.6 : 1;
   let size = 60 * Math.min(most, (WIDTH - 2 * MARGIN) / block);
-  let rows = lines.map((text, i) => ({ text, x: i * INDENT * size, y: i * 1.5 * size, i }));
-  let verseHeight = lines.length * size * 1.5;
+  // Each line in one row. y is the top of a row
+  let rows, verseHeight;
+  const setRows = () => {
+    verseHeight = 0;
+    rows = lines.map((text, i) => {
+      const y = verseHeight;
+      verseHeight += 1.5 * size * heightOf(text);
+      return { text, x: i * INDENT * size, y, i };
+    });
+  };
+  setRows();
   const centred = ['mandala', 'kumkum'].includes(look.art);
   let gap = HEIGHT * { lotus: 0.08, valluvar: 0.05 }[look.art] || HEIGHT * 0.04;
   const clear = title ? titleEnd() : 0;
@@ -426,12 +449,12 @@ function drawSvg({ title, lines, label, part, partial, link, small, note, explan
       let wrapped = wrap(lines, size);
       // Letters a little smaller where that saves a line of the kural from a third row
       for (const usual = size; size > usual * 0.7 && wrapped.some(line => line.length > 2);) wrapped = wrap(lines, size *= 0.96);
-      let y = 0;
+      verseHeight = 0;
       rows = wrapped.flatMap((parts, i) => parts.map((text, j) => {
-        y += j ? 1.4 * size : i ? 1.75 * size : 0;
+        const y = verseHeight + (i && !j ? 0.35 * size : 0);
+        verseHeight = y + 1.4 * size * heightOf(text);
         return { text, x: 0, y, i };
       }));
-      verseHeight = y + 1.4 * size;
       block = Math.max(across, ...rows.map(({ text }) => widthOf(text, size))) * 60 / size;
       if (size < 12 || (verseHeight + below <= room && rows.every(({ text }) => widthOf(text, size) <= WIDTH - 2 * MARGIN))) break;
     }
@@ -439,10 +462,9 @@ function drawSvg({ title, lines, label, part, partial, link, small, note, explan
     const largest = size;
     for (; ; size *= 0.95) {
       explainAt(size / largest);
-      verseHeight = lines.length * size * 1.5;
+      setRows();
       if (size < 12 || highest + verseHeight + gap + labelHeight + below <= Math.min(HEIGHT * 0.95, HEIGHT - foot)) break;
     }
-    rows = lines.map((text, i) => ({ text, x: i * INDENT * size, y: i * 1.5 * size, i }));
   }
   const total = verseHeight + gap + labelHeight + below;
   let top = TALL && !valluvar && !label.length ? Math.max(clear, (clear + lowest - total) / 2) : PHONE && !valluvar ? Math.max(highest, (highest + lowest - total) / 2) : centred ? Math.max(explanation ? highest : clear, (HEIGHT + clear - total) / 2) : highest;
@@ -461,7 +483,7 @@ function drawSvg({ title, lines, label, part, partial, link, small, note, explan
   const labelTop = top + verseHeight + gap;
   const labelLeft = TALL ? start : explained && !centred ? side : centred ? (WIDTH - sign.width) / 2 : atEnd ? WIDTH - MARGIN - sign.width : MARGIN;
   const words = look.art === 'letters' ? poster(lines, labelIn, look.layout, vars, explanation, foot) : rows.map(({ text, x, y, i }) =>
-    textAt(text, start + x, top + y + baseline * size, size, vars[i ? '--second' : '--first'])).join('') +
+    textAt(text, start + x, top + y + baseline * size * heightOf(text), size, vars[i ? '--second' : '--first'])).join('') +
     (explained ? explanationAt(explained, side, top + verseHeight + gap + labelHeight + lead, vars) : '') +
     sign.at(labelLeft, labelTop, TALL || (explained && !centred) ? 0 : centred ? 0.5 : atEnd ? 1 : 0);
 
@@ -506,7 +528,11 @@ function drawPlaced({ title, lines, partial, link, small, note, explanation, see
     rows = parts.flatMap((texts, i) => {
       if (i) kural += BETWEEN * size;
       if (i === lines.length - 1) second = kural;
-      return texts.map((text) => { kural += LEAD * size; return { text, y: kural - LEAD * size, i }; });
+      return texts.map((text) => {
+        const y = kural;
+        kural += LEAD * size * heightOf(text);
+        return { text, y, i };
+      });
     });
     if (explanation) explained = explain(explanation, side ? Math.min(column, WIDTH * 0.5) : column, explainedSize() * Math.max(PHONE ? 0.72 : 0.6, fit));
     space = spaced(floor - start, kural, explained ? explained.height : 0, HEIGHT);
@@ -523,7 +549,7 @@ function drawPlaced({ title, lines, partial, link, small, note, explanation, see
   return `<style>${picturesOf(look.art).length ? paintRules(paint) : `${paintRules(pale)}.picture.picture{fill:${vars['--second']}${grey ? ';fill-opacity:1' : ''}}`}</style><rect width="100%" height="100%" fill="${ground}"/>
     <g class="wall" data-bg="${look.art}"${look.alt ? ' data-alt=""' : ''}>${placedArt(look, seed, { width: WIDTH, height: HEIGHT, floor, low: space.edge - HEIGHT * 0.015, tall, ...beside, head: top, above: start, verse: from, left })}</g>
     ${titleAt(vars['--field'], undefined, { left, top, column })}
-    ${rows.map(({ text, y, i }) => textAt(text, left, from + y + 0.95 * size, size, vars[i ? '--second' : '--first'])).join('')}
+    ${rows.map(({ text, y, i }) => textAt(text, left, from + y + 0.95 * size * heightOf(text), size, vars[i ? '--second' : '--first'])).join('')}
     ${explained ? explanationAt(explained, left, verseEnd + space.between, vars, null) : ''}
     ${baseAt({ link, small, note }, HEIGHT - edge, vars, look, false, { left, right: left + column, ink: !look.band ? vars['--field'] : dark ? vars['--second'] : ground })}`;
 }
