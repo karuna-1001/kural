@@ -1518,7 +1518,7 @@ const greyFilter = (levels) => {
 
 // The four and three feet of a kural's lines, as on the icon
 const mark = `<svg class="mark" viewBox="0 0 43 20" aria-hidden="true">${[0, 11, 22, 33, 0, 11, 22].map((x, i) => `<rect x="${x}" y="${i < 4 ? 0 : 11}" width="9" height="8" rx="1.6"/>`).join('')}</svg>`;
-const sourcesHtml = () => `${t.sources} <a href="https://ta.wikisource.org/wiki/திருக்குறள்_பரிமேலழகர்_உரை">${t.wikisource}</a>, <a href="https://www.projectmadurai.org/">Project Madurai</a>`;
+const sourcesHtml = () => `${t.sources} <a href="https://ta.wikisource.org/wiki/திருக்குறள்_பரிமேலழகர்_உரை">${t.wikisource}</a>, <a href="https://www.projectmadurai.org/">Project Madurai</a>. ${t.music} <a href="https://archive.org/details/LR_kIravANI">${t.veenaBy}</a>`;
 
 function drawFrame() {
   document.body.insertAdjacentHTML('beforeend', `<svg class="sr" aria-hidden="true">${greys.map(greyFilter).join('')}</svg><div class="workshop" aria-hidden="true"></div>`);

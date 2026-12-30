@@ -1,5 +1,5 @@
 // Autoplay: one kural after another fills the screen, with a calm sound. app.js draws the kurals
-import { pauseSound, resumeSound, setVolume, soundNames, startSound, stopSound } from './sounds.js';
+import { fetchMusic, pauseSound, resumeSound, setVolume, soundNames, startSound, stopSound } from './sounds.js';
 
 const TOTAL = 1330, PER_CHAPTER = 10;
 const FADE = 8; // the seconds in which the sound dies away at the end
@@ -29,6 +29,7 @@ export function followerOf(number, order, random = Math.random) {
 
 // Asks how to play. begin(chosen) is called straight from the press, as the sound needs one
 export function askPlay({ t, icons, holder, begin }) {
+  fetchMusic();
   const chosen = chosenPlay(), dialog = document.createElement('dialog');
   dialog.className = 'sheet asking';
   dialog.setAttribute('aria-labelledby', 'asking');

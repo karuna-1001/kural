@@ -136,6 +136,8 @@
   "explanation": "Meaning",
   "fillScreen": "Fill window",
   "sources": "Texts:",
+  "music": "Veena:",
+  "veenaBy": "L. Ramakrishnan (CC0)",
   "wikisource": "Tamil Wikisource (CC BY-SA 4.0)",
   "eink": "E-ink (shades of grey)",
   "colour": "Colour",
@@ -238,5 +240,5 @@
   "worksWaiting": "The meaning is on its way…",
   "worksMissing": "The meaning could not be loaded. Check your internet connection.",
   "autoplay": "Autoplay",
-  "play": { "play": "Play", "start": "Start", "pause": "Pause", "resume": "Go on", "stop": "Stop", "volume": "Volume", "order": "Order", "orders": { "next": "One after another", "random": "Random", "chapter": "This adhikaram" }, "stay": "Each kural stays", "stays": { "15": "15 seconds", "30": "30 seconds", "60": "1 minute" }, "sound": "Calm sound", "sounds": { "tanpura": "Tanpura", "rain": "Rain", "stream": "Stream", "bell": "Temple bell", "none": "No sound" }, "move": "Movement", "moves": { "gentle": "Gentle", "still": "Still" }, "until": "How long", "untils": { "15": "15 minutes", "30": "30 minutes", "60": "1 hour", "0": "Until I stop it" }}
+  "play": { "play": "Play", "start": "Start", "pause": "Pause", "resume": "Go on", "stop": "Stop", "volume": "Volume", "order": "Order", "orders": { "next": "One after another", "random": "Random", "chapter": "This adhikaram" }, "stay": "Each kural stays", "stays": { "15": "15 seconds", "30": "30 seconds", "60": "1 minute" }, "sound": "Calm music or sound", "sounds": { "kiravani": "Veena: Kiravani", "reethigowlai": "Veena: Reethigowlai", "rain": "Rain", "stream": "Stream", "none": "No sound" }, "move": "Movement", "moves": { "gentle": "Gentle", "still": "Still" }, "until": "How long", "untils": { "15": "15 minutes", "30": "30 minutes", "60": "1 hour", "0": "Until I stop it" }}
 }

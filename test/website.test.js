@@ -164,6 +164,12 @@ describe('autoplay', () => {
     expect(any).not.toContain(5);
   });
 
+  test('has a small file for every piece of music', () => {
+    const music = soundNames.filter(name => !['rain', 'stream', 'none'].includes(name));
+    expect(music.length).toBeGreaterThan(0);
+    for (const name of music) expect(fs.statSync(path.join(__dirname, `../web/sounds/${name}.mp3`)).size).toBeLessThan(600 * 1024);
+  });
+
   test('has a name in both languages for every sound', () => {
     for (const lang of ['ta', 'en']) expect(Object.keys(require(`../web/messages/${lang}.json`).play.sounds).sort()).toEqual([...soundNames].sort());
   });

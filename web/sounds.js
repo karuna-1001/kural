@@ -1,5 +1,9 @@
-// Calm sounds for autoplay, made here and not from recordings, so they need no files, no licence and no internet.
-// Each is a loop without a seam: whatever rings on past its end goes on at its start
+// Calm music and sounds for autoplay, each a loop. The veena is cut from recordings by L. Ramakrishnan which are free for any
+// use (CC0): archive.org/details/LR_kIravANI and shrInilotpalanayike. Each cut begins and ends in a pause of the music.
+const recorded = ['kiravani', 'reethigowlai'];
+
+// Rain and stream are made here, so they need no files and no internet. They have no seam: whatever rings on past the end goes
+// on at the start
 const RATE = 22050;
 
 // The same numbers every time, so a sound is always the same
@@ -31,16 +35,6 @@ function hush(length, pitch, random) {
 }
 
 const makers = {
-  // Four strings one after another. Their high tones come a little after the low ones, which gives the tanpura its buzz
-  tanpura() {
-    const loop = new Float32Array(RATE * 6.4);
-    for (const [at, pitch, loudness] of [[0, 103.8, 0.8], [1.5, 138.6, 0.75], [2.8, 138.9, 0.75], [4.1, 69.3, 1]]) {
-      for (let tone = 1; tone <= 30 && tone * pitch < 4200; tone++) {
-        ring(loop, at, { pitch: pitch * tone, loudness: loudness / tone ** 0.95, fade: 3.2 / (1 + tone * 0.09), swell: 0.02 + tone * 0.022, seconds: 6 });
-      }
-    }
-    return loop;
-  },
   rain() {
     const random = randomFrom(7), length = RATE * 12;
     const all = hush(length, 5200, random), low = hush(length, 420, random), deep = hush(length, 160, random);
@@ -59,54 +53,74 @@ const makers = {
       ring(loop, random() * 12, { pitch, rise: pitch * (2 + random() * 5), loudness: 0.03 + random() ** 2 * 0.13, fade: 0.03 + random() * 0.04, swell: 0.008, seconds: 0.16 });
     }
     return loop;
-  },
-  // A temple bell every 14 seconds
-  bell() {
-    const loop = new Float32Array(RATE * 14);
-    for (const [ratio, loudness, fade] of [[0.5, 0.5, 5], [1, 1, 4.2], [1.004, 0.5, 4], [1.19, 0.45, 3], [1.5, 0.3, 2.2], [2, 0.5, 2.4], [2.52, 0.22, 1.4], [3.01, 0.18, 1], [4.17, 0.1, 0.6]]) {
-      ring(loop, 0.4, { pitch: 294 * ratio, loudness, fade, swell: 0.006, seconds: 13 });
-    }
-    return loop;
   }
 };
-export const soundNames = ['tanpura', 'rain', 'stream', 'bell', 'none'];
+export const soundNames = [...recorded, ...Object.keys(makers), 'none'];
 
 // One is as loud as another, and none is so loud that it crackles
-const LOUDNESS = { tanpura: 0.13, rain: 0.09, stream: 0.09, bell: 0.1 };
-export function soundOf(name) {
+const LOUDNESS = 0.09;
+function soundOf(name) {
   const loop = makers[name]();
   let sum = 0, peak = 0;
   for (const value of loop) {
     sum += value * value;
     peak = Math.max(peak, Math.abs(value));
   }
-  const scale = Math.min(LOUDNESS[name] / Math.sqrt(sum / loop.length), 0.95 / peak);
+  const scale = Math.min(LOUDNESS / Math.sqrt(sum / loop.length), 0.95 / peak);
   return loop.map(value => value * scale);
 }
 
 /* ---------- Playing ---------- */
 
-let context, gain, source;
-const buffers = new Map();
+let context, gain, source, started;
+const files = new Map(), buffers = new Map();
 const volumeOf = (level) => level ** 2; // the ear hears it so
 
-// Browsers allow a sound only straight after a press, so this is called from one, before anything else is awaited
-export function startSound(name, level) {
+// Fetches the music before it is asked for, so that it starts at once
+export function fetchMusic() {
+  for (const name of recorded) {
+    if (files.has(name)) continue;
+    files.set(name, fetch(`/sounds/${name}.mp3`).then(response => response.ok ? response.arrayBuffer() : Promise.reject(new Error(response.status))));
+    files.get(name).catch(() => files.delete(name)); // to be tried again the next time
+  }
+}
+
+function made(name) {
+  const loop = soundOf(name), buffer = context.createBuffer(1, loop.length, RATE);
+  buffer.copyToChannel(loop, 0);
+  return buffer;
+}
+async function bufferOf(name) {
+  if (!recorded.includes(name)) return made(name);
+  fetchMusic();
+  return context.decodeAudioData((await files.get(name)).slice(0));
+}
+
+// Browsers allow a sound only straight after a press, so this is called from one, and wakes the sound before anything is awaited
+export async function startSound(name, level) {
   stopSound(0);
   if (name === 'none') return;
   if (navigator.audioSession) navigator.audioSession.type = 'playback'; // on an iPhone, also with the ringer off
   context ??= new AudioContext();
   context.resume();
-  if (!buffers.has(name)) {
-    const loop = soundOf(name), buffer = context.createBuffer(1, loop.length, RATE);
-    buffer.copyToChannel(loop, 0);
-    buffers.set(name, buffer);
+  const mine = started = gain = context.createGain();
+  mine.gain.value = volumeOf(level);
+  mine.connect(context.destination);
+  let buffer = buffers.get(name);
+  if (!buffer) {
+    try {
+      buffers.set(name, buffer = await bufferOf(name));
+    } catch {
+      buffer = made('stream'); // no internet, and the music has not been here before
+    }
   }
-  gain = context.createGain();
-  gain.gain.setValueAtTime(0, context.currentTime);
-  gain.gain.linearRampToValueAtTime(volumeOf(level), context.currentTime + 2.5);
-  source = Object.assign(context.createBufferSource(), { buffer: buffers.get(name), loop: true });
-  source.connect(gain).connect(context.destination);
+  if (started !== mine) return; // stopped before it was here
+  // It comes in slowly, apart from the volume, which may be changed meanwhile
+  const entry = context.createGain();
+  entry.gain.setValueAtTime(0, context.currentTime);
+  entry.gain.linearRampToValueAtTime(1, context.currentTime + 2.5);
+  source = Object.assign(context.createBufferSource(), { buffer, loop: true });
+  source.connect(entry).connect(mine);
   source.start();
 }
 function slide(level, seconds) {
@@ -120,6 +134,7 @@ export const setVolume = (level) => slide(volumeOf(level), 0.2);
 export const pauseSound = () => context?.suspend();
 export const resumeSound = () => context?.resume();
 export function stopSound(seconds = 1) {
+  started = null;
   if (!source) return;
   slide(0, seconds);
   source.stop(context.currentTime + seconds + 0.05);

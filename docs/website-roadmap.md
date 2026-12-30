@@ -27,7 +27,7 @@ Ideas agreed for the website's interface. The rest of the roadmap is in [TODO.md
 - [x] Order: one after another, random, or the ten of this adhikaram
 - [x] How long each kural stays: 15 seconds, 30 seconds or 1 minute
 - [x] Gentle movement: the first line, then the second, then the explanation; the picture drifts slowly. Never letter by letter, as that breaks how Tamil letters join. None on e-ink, or where the device asks for less movement
-- [x] Calm sounds: tanpura, rain, stream, bell or none, with their own volume. They are made in the browser, which needs no files or licences and works offline
+- [x] Calm music and sounds: two veena loops of under a minute (Kiravani, Reethigowlai), rain, stream or none, with their own volume. The veena is cut from recordings by L. Ramakrishnan that are free for any use (CC0); the two loops are small enough to be kept in git (`web/sounds/`). Rain and stream are made in the browser
 - [x] Stop after 15 minutes, 30 minutes, 1 hour or never, with the sound fading out
 - [x] Keep the screen on while it plays, where the browser allows it
 - [x] The choices are remembered
