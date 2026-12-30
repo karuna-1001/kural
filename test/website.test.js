@@ -27,6 +27,38 @@ describe('website', () => {
     for (const file of files) expect((await request.get(file)).status).toBe(200);
   });
 
+  test('every drawing a wallpaper asks for is there, and small', async () => {
+    const { allPictures: names } = require('../src/preview/draw');
+    expect(names.length).toBeGreaterThan(50);
+    for (const name of names) {
+      const res = await request.get(`/art/${name}.svg`);
+      expect([name, res.status, res.type]).toEqual([name, 200, 'image/svg+xml']);
+      expect(res.body.length).toBeLessThan(80000);
+      expect(res.body.toString()).not.toMatch(/#[0-9a-f]{3}|fill=|stroke=/i); // its colours are the wallpaper's
+    }
+    expect(fs.readdirSync(path.join(__dirname, '../web/art')).sort()).toEqual(names.map(name => `${name}.svg`).sort());
+  });
+
+  test('the style guide shows every drawing, once', async () => {
+    const { text } = await request.get('/style-guide.html');
+    expect(text).toContain('src="/style-guide.js"');
+    const source = (await request.get('/style-guide.js')).text, list = source.slice(source.indexOf('const drawings ='), source.indexOf('const roles ='));
+    const shown = [...list.matchAll(/\['([a-z0-9-]+)', '[^']*[\u0b80-\u0bff]/g)].map(([, name]) => `${name}.svg`);
+    expect(shown.sort()).toEqual(fs.readdirSync(path.join(__dirname, '../web/art')).sort());
+    const files = source.match(/^const files = .*$/m)[0]; // it has gaps where a drawing was taken out
+    expect(new Function(`${list}\n${files}\nreturn files;`)().map(name => `${name}.svg`).sort()).toEqual(shown);
+  });
+
+  test('every text of the style guide has its Tamil', async () => {
+    const [source, page] = await Promise.all(['.js', '.html'].map(async end => (await request.get(`/style-guide${end}`)).text));
+    const tamil = require('../web/messages/guide-ta.json'), lists = source.slice(source.indexOf('const drawings ='), source.indexOf('// The language is'));
+    const { drawings, unused, dropped, roles } = new Function(`${lists}; return { drawings, unused, dropped, roles };`)();
+    const texts = [...drawings.flatMap(([title, text]) => [title, text]), ...unused.filter(Boolean).flat(), ...dropped.flat(), ...Object.values(roles),
+      ...[...source.matchAll(/(?:say|add)\('([^']+)'/g)].map(m => m[1]), ...[...source.matchAll(/add\('[^']+', '([^']+)'/g)].map(m => m[1]), ...[...page.matchAll(/data-say>([^<]+)</g)].map(m => m[1])];
+    expect(texts.length).toBeGreaterThan(100);
+    expect(texts.filter(text => !/[\u0b80-\u0bff]/.test(tamil[text]))).toEqual([]);
+  });
+
   test('unknown addresses still get a JSON 404', async () => {
     const res = await request.get('/api/nothing');
     expect(res.status).toBe(404);
@@ -57,15 +89,15 @@ describe('shared links', () => {
     expect(text).not.toContain('<script>x');
   });
 
-  // 28 kurals in a row have the 28 drawings, 56 later in their other arrangement, and 1282 has the longest line
-  test.each(['home', 'adhikaram/133', 'kural/1282', ...Array.from({ length: 28 }, (_, i) => [i + 1, i + 57]).flat().map(n => `kural/${n}`)])('draws %s', async (picture) => {
+  // 41 kurals in a row have the 41 drawings, 82 later in their other arrangement, and 1282 has the longest line
+  test.each(['home', 'adhikaram/133', 'kural/1282', ...Array.from({ length: 41 }, (_, i) => [i + 1, i + 83]).flat().map(n => `kural/${n}`)])('draws %s', async (picture) => {
     const res = await request.get(`/preview/${picture}.png`);
     expect([res.status, res.type]).toEqual([200, 'image/png']);
     expect([res.body.readUInt32BE(16), res.body.readUInt32BE(20)]).toEqual([1200, 630]);
   });
 
-  // The lettering comes every 28th kural, each time in the next of its eleven layouts
-  test.each(Array.from({ length: 11 }, (_, i) => 15 + 28 * i))('draws the lettering of kural %i', async (number) => {
+  // The lettering comes every 37th kural, each time in the next of its eleven layouts
+  test.each(Array.from({ length: 11 }, (_, i) => 15 + 41 * i))('draws the lettering of kural %i', async (number) => {
     expect((await request.get(`/preview/kural/${number}.png`)).type).toBe('image/png');
   });
 
@@ -102,9 +134,9 @@ describe('shared links', () => {
     const hash = (text) => require('crypto').createHash('sha256').update(qrOf(text).map(row => row.map(Number).join('')).join('\n')).digest('hex').slice(0, 16);
     expect(qrOf('https://kural-psi.vercel.app/kural/391')).toHaveLength(29);
     expect(qrOf('https://kural-psi.vercel.app/kural/1330?qr')).toHaveLength(29); // the key makes the code no denser
-    expect(hash('https://kural-psi.vercel.app/kural/391')).toBe('4738a23267844656');
-    expect(hash('https://kural-psi.vercel.app/kural/1330?words=t1-7')).toBe('5ecbacdb4e4d69dd');
-    expect(() => qrOf('x'.repeat(107))).toThrow('too long');
+    expect(hash('https://kural-psi.vercel.app/kural/391')).toBe('c2581a1c0f4454b8');
+    expect(hash('https://kural-psi.vercel.app/kural/1330?words=t1-7')).toBe('b020b1cb2640be0a');
+    expect(() => qrOf('x'.repeat(135))).toThrow('too long');
   });
 
   test('there is no picture of a kural that does not exist', async () => {
@@ -118,6 +150,29 @@ test('the Tamil and English interface have the same texts, with the same blanks 
     ? (value.match(/\{\w+\}/g) || []).sort()
     : Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, outline(inner)]));
   expect(outline(require('../web/messages/en.json'))).toEqual(outline(require('../web/messages/ta.json')));
+});
+
+describe('autoplay', () => {
+  const source = ['sounds.js', 'play.js'].map(file => fs.readFileSync(path.join(__dirname, '../web', file), 'utf8').replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
+  const { followerOf, soundNames } = new Function(`${source}; return { followerOf, soundNames };`)();
+
+  test('goes to the next kural, round the chapter, or to any other', () => {
+    expect([1, 1330].map(n => followerOf(n, 'next'))).toEqual([2, 1]);
+    expect([391, 400, 1330].map(n => followerOf(n, 'chapter'))).toEqual([392, 391, 1321]);
+    const any = Array.from({ length: 1329 }, (_, i) => followerOf(5, 'random', () => i / 1329 + 1e-9));
+    expect(new Set(any).size).toBe(1329);
+    expect(any).not.toContain(5);
+  });
+
+  test('has a small file for every piece of music', () => {
+    const music = soundNames.filter(name => !['rain', 'stream', 'none'].includes(name));
+    expect(music.length).toBeGreaterThan(0);
+    for (const name of music) expect(fs.statSync(path.join(__dirname, `../web/sounds/${name}.mp3`)).size).toBeLessThan(600 * 1024);
+  });
+
+  test('has a name in both languages for every sound', () => {
+    for (const lang of ['ta', 'en']) expect(Object.keys(require(`../web/messages/${lang}.json`).play.sounds).sort()).toEqual([...soundNames].sort());
+  });
 });
 
 test('GET /api/chapters nests all 133 chapters in order', async () => {

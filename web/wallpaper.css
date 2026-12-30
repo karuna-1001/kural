@@ -5,6 +5,7 @@
 .stage { position: relative; container-type: size; contain: layout; overflow: hidden; }
 .scene { display: contents; }
 .wall {
+  --code: max(4.5rem, 11.2cqmin); /* the width of the QR code: 72px on a phone, 92px on a tablet, 100px on a computer */
   position: absolute; inset: 0; overflow: hidden; background: var(--wall);
   display: flex; flex-direction: column; justify-content: center; gap: 4cqh; padding: 9cqh 7cqw;
 }
@@ -12,9 +13,11 @@
   font-family: var(--kural); font-stretch: 85%; white-space: nowrap;
 }
 .verse span { display: block; }
+/* Words chosen to be bigger than the others, on the same baseline. app.js has their size */
+.verse b { font-weight: inherit; }
 /* Second line set in, as kurals are printed */
 .verse span + span { padding-inline-start: 1.6em; }
-.wall .verse, .about { position: relative; z-index: 1; margin: 0; }
+.wall .verse, .about { position: relative; top: var(--shift, 0px); z-index: 1; margin: 0; }
 .wall .verse { z-index: 2; } /* the patch behind the explanation does not fade it */
 .wall .verse { max-width: 100%; font-size: calc(min(5cqw, 12cqh) * var(--fit, 1)); font-weight: 700; line-height: 1.5; }
 .wall .verse[lang="en"] { font-stretch: 75%; }
@@ -43,6 +46,14 @@
 [data-tint="palm"] { --wall: #e2d3b4; --first: #3d2a17; --second: #6b4b29; --field: #573d23; --line-art: #927650; --bloom: #a8543a; --green: #717b4a; --sun: #c98a3c; --wash: #cbb07e; }
 [data-tint="kumkum"] { --wall: #9d1a24; --first: #ffcf73; --second: #ffecc4; --field: #ffd98a; --line-art: #e3ac55; --bloom: #e8a94e; --green: #b9863f; --sun: #f0b64a; --wash: #c43a3a; --shade: #000; --figure: #4d0a10; --mist: #e3ac55; }
 [data-tint="night"] { --wall: #18253f; --first: #f3d489; --second: #f8ebc8; --field: #dcc894; --line-art: #8595bd; --bloom: #d98ba4; --green: #3f7a78; --sun: #f1d79a; --wash: #33466f; --shade: #000; --figure: #101a30; --mist: #8595bd; }
+[data-tint="lotus"] { --wall: #f6dfe3; --first: #84103c; --second: #b03060; --field: #83304f; --line-art: #b9778c; --bloom: #d8487a; --green: #4f8a6c; --sun: #f0a35c; --wash: #f0b3c3; }
+[data-tint="sea"] { --wall: #cfe3df; --first: #07404a; --second: #176a72; --field: #185660; --line-art: #5f9499; --bloom: #d9705c; --green: #2f8070; --sun: #ecb950; --wash: #9dcbc8; }
+[data-tint="terracotta"] { --wall: #f1d6c4; --first: #6b2110; --second: #9c3f20; --field: #77361f; --line-art: #b07a5f; --bloom: #c94f3a; --green: #6f8154; --sun: #e58a3a; --wash: #e6ad8c; }
+[data-tint="violet"] { --wall: #dfd9ec; --first: #38206e; --second: #6343a3; --field: #4c3585; --line-art: #8a7ab3; --bloom: #a94fa0; --green: #4d8279; --sun: #ecb055; --wash: #bfb0e0; }
+[data-tint="pearl"] { --wall: #eeedea; --first: #23262e; --second: #565b69; --field: #43474f; --line-art: #83868d; --bloom: #b0566a; --green: #557d72; --sun: #d9a04e; --wash: #cfd3dc; }
+[data-tint="peacock"] { --wall: #07434f; --first: #f6cf78; --second: #f4ecd0; --field: #ecd79c; --line-art: #6fb0b0; --bloom: #e0907c; --green: #46a08a; --sun: #efc065; --wash: #146a78; --shade: #000; --figure: #032a33; --mist: #6fb0b0; }
+[data-tint="emerald"] { --wall: #123f2a; --first: #f5cf74; --second: #f3ecc9; --field: #e6d596; --line-art: #82ae86; --bloom: #e09a7c; --green: #5fa26c; --sun: #efc25f; --wash: #2a6842; --shade: #000; --figure: #0a271a; --mist: #82ae86; }
+[data-tint="granite"] { --wall: #2b2a2e; --first: #f2c879; --second: #f3e9d6; --field: #dccdb0; --line-art: #a0988c; --bloom: #d98d78; --green: #7d9678; --sun: #e9b765; --wash: #55505a; --shade: #000; --figure: #18171a; --mist: #a0988c; }
 
 /* Typefaces to choose from; Anek Tamil is the usual one */
 [data-font="serif"] { --kural: "Noto Serif Tamil", serif; }
@@ -66,22 +77,21 @@
 [data-shadow="soft"] { --cast: 0 .05em .14em rgb(0 0 0 / .42); }
 [data-shadow="solid"] { --cast: .055em .055em 0 color-mix(in srgb, var(--shade, var(--line-art)) 55%, var(--wall)); }
 [data-shadow="glow"] { --cast: 0 0 .1em #fff, 0 0 .4em #fff, 0 0 .7em var(--sun); }
-[data-shadow="glow"]:is([data-tint="kumkum"], [data-tint="night"]) { --cast: 0 0 .25em var(--shade), 0 0 .5em var(--sun); }
+[data-shadow="glow"]:is([data-tint="kumkum"], [data-tint="night"], [data-tint="peacock"], [data-tint="emerald"], [data-tint="granite"]) { --cast: 0 0 .25em var(--shade), 0 0 .5em var(--sun); }
 :is(.verse, .poster .row, .couplets p, .decade h1) { text-shadow: var(--cast, none); }
 
-/* Added commentary and translations, on a soft patch of the ground so the art stays behind them.
+/* Added commentary and translations. Small letters have a rim of the ground round them, so they stay clear over art.
    --patch is the ground as it looks with paper grain or a gradient on it */
+:is(.title, .extras, .whole) { --halo: var(--patch, var(--wall)); text-shadow: 0 0 .12em var(--halo), 0 0 .2em var(--halo), 0 0 .3em var(--halo), 0 0 .4em var(--halo), 0 0 .55em var(--halo); }
 .detailed .about { max-width: min(64cqw, 60rem); }
 .detailed .extras {
   text-align: start; color: var(--label, var(--field));
-  font-size: max(.8rem, calc(clamp(1rem, 1.45cqw, 1.7rem) * var(--fit, 1))); line-height: 1.6;
+  font-size: max(.8rem, calc(clamp(1rem, 1.65cqw, 2rem) * var(--fit, 1))); line-height: 1.6;
 }
-:is(.title, .detailed .extras, .couplets, .decade h1)::before {
+:is(.couplets, .decade h1)::before {
   content: ""; position: absolute; inset: -1.5rem; z-index: -1; filter: blur(.7rem);
   background: color-mix(in srgb, var(--patch, var(--wall)) var(--cover, 78%), transparent);
 }
-.title::before { inset: -.2rem -1rem; }
-[data-bg="valluvar"] .extras::before { bottom: 0; left: 0; }
 .extras { position: relative; isolation: isolate; }
 .extras p { margin: 0; }
 .extras p + p { margin-top: .8em; }
@@ -89,6 +99,10 @@
 .extras .under { font: 600 1.45em/1.5 var(--plain); font-stretch: 85%; }
 .under span { display: block; color: var(--first); }
 .under span + span { padding-inline-start: 1.6em; color: var(--second); }
+/* Pope's whole verse under its chosen words, which stand out in it */
+.extras .under.all { font-size: 1.25em; }
+.under.all span { color: inherit; }
+.under.all b { font-weight: 700; color: var(--first); }
 .extras .under + p { margin-top: .3em; }
 .extras cite { font-style: normal; font-size: .85em; white-space: nowrap; opacity: .85; }
 .extras cite::before { content: "("; }
@@ -100,9 +114,9 @@
    height in --foot. The code is always dark on light, or scanners would miss it */
 .base { position: absolute; z-index: 2; left: max(.75rem, 3.5cqmin); bottom: max(.75rem, 3.5cqmin); display: flex; align-items: center; gap: max(.8rem, 2.4cqmin); }
 [data-bg="valluvar"] .base { bottom: calc(var(--edge) * 2 + 1.5cqmin); }
-.qr { flex: none; position: relative; z-index: 1; width: max(4.5rem, 14cqmin); --tile: var(--wall); --ink: var(--first); }
+.qr { flex: none; position: relative; z-index: 1; width: var(--code); --tile: var(--wall); --ink: var(--first); }
 .long .base { display: none; }
-:is([data-tint="kumkum"], [data-tint="night"]) .qr { --tile: var(--second); --ink: var(--wall); }
+:is([data-tint="kumkum"], [data-tint="night"], [data-tint="peacock"], [data-tint="emerald"], [data-tint="granite"]) .qr { --tile: var(--second); --ink: var(--wall); }
 [data-grey]:not([data-grey="colour"]) .qr { --tile: #fff; --ink: #000; }
 .qr .tile { fill: var(--tile); }
 .qr .ink { fill: var(--ink); }
@@ -113,8 +127,6 @@
 .whole .note.note { margin-top: .15em; font-size: .72em; font-weight: 500; opacity: .85; }
 .whole span { display: block; }
 .whole b { font-weight: 700; color: var(--first); }
-.whole::before { content: ""; position: absolute; inset: -.8rem; z-index: -1; filter: blur(.7rem); background: color-mix(in srgb, var(--patch, var(--wall)) 78%, transparent); }
-.partial .extras { display: none; }
 .wall.partial .verse { font-size: calc(min(7cqw, 13cqh) * var(--fit, 1)); }
 .wall.partial .verse.single { font-size: calc(min(10cqw, 20cqh) * var(--fit, 1)); }
 .wall.partial:is([data-bg="mandala"], [data-bg="kumkum"]) .verse { margin-block: auto; }
@@ -277,8 +289,8 @@
 .two { display: none; }
 [data-alt] .two { display: block; }
 [data-alt] .one { display: none; }
-.wall:is([data-bg="gopuram"], [data-bg="palmyra"], [data-bg="silk"], [data-bg="tiles"], [data-bg="padi"], [data-bg="sungudi"], [data-bg="olai"], [data-bg="kumari"], [data-bg="thinai"], [data-bg="thanjavur"], [data-bg="mat"], [data-bg="kolam"], [data-bg="lamp"], [data-bg="mango"], [data-bg="vine"], [data-bg="annam"], [data-bg="hills"], [data-bg="contour"], [data-bg="shapes"], [data-bg="flora"], [data-bg="rings"]) { justify-content: flex-start; padding-top: 11cqh; }
-:is([data-bg="gopuram"], [data-bg="palmyra"], [data-bg="silk"], [data-bg="tiles"], [data-bg="padi"], [data-bg="sungudi"], [data-bg="olai"], [data-bg="kumari"], [data-bg="thinai"], [data-bg="thanjavur"], [data-bg="mat"], [data-bg="kolam"], [data-bg="lamp"], [data-bg="mango"], [data-bg="vine"], [data-bg="annam"], [data-bg="hills"], [data-bg="contour"], [data-bg="shapes"], [data-bg="flora"], [data-bg="rings"]).detailed .about { max-width: 58cqw; }
+.wall:is([data-bg="gopuram"], [data-bg="palmyra"], [data-bg="silk"], [data-bg="tiles"], [data-bg="padi"], [data-bg="sungudi"], [data-bg="pongal"], [data-bg="bull"], [data-bg="kalasam"], [data-bg="music"], [data-bg="dancer"], [data-bg="car"], [data-bg="elephants"], [data-bg="lattice"], [data-bg="olai"], [data-bg="kumari"], [data-bg="thinai"], [data-bg="thanjavur"], [data-bg="mat"], [data-bg="kolam"], [data-bg="lamp"], [data-bg="mango"], [data-bg="vine"], [data-bg="annam"], [data-bg="hills"], [data-bg="contour"], [data-bg="shapes"], [data-bg="flora"], [data-bg="rings"]) { justify-content: flex-start; padding-top: 11cqh; }
+:is([data-bg="gopuram"], [data-bg="palmyra"], [data-bg="silk"], [data-bg="tiles"], [data-bg="padi"], [data-bg="sungudi"], [data-bg="pongal"], [data-bg="bull"], [data-bg="kalasam"], [data-bg="music"], [data-bg="dancer"], [data-bg="car"], [data-bg="elephants"], [data-bg="lattice"], [data-bg="olai"], [data-bg="kumari"], [data-bg="thinai"], [data-bg="thanjavur"], [data-bg="mat"], [data-bg="kolam"], [data-bg="lamp"], [data-bg="mango"], [data-bg="vine"], [data-bg="annam"], [data-bg="hills"], [data-bg="contour"], [data-bg="shapes"], [data-bg="flora"], [data-bg="rings"]).detailed .about { max-width: 58cqw; }
 
 /* கோபுரம், பனை: a temple tower or palmyra palms before the sun */
 .orb { width: 34cqh; right: 24cqw; bottom: 15cqh; fill: var(--sun); opacity: .8; }
@@ -314,20 +326,22 @@
 .pulli { fill: none; stroke: var(--line-art); stroke-width: 2.8; stroke-linecap: round; }
 .pulli .solid { fill: var(--second); stroke: none; }
 .pulli.k1 { height: 80cqh; right: 0; bottom: -20cqh; }
+.detailed .scene .pulli.k1 { height: 62cqh; bottom: -14cqh; }
+.detailed .scene .pulli.k2 { right: 62cqh; }
 .pulli.k2 { height: 34cqh; right: 84cqh; bottom: -10cqh; opacity: .55; }
-.pulli.band { height: 25cqh; left: -10cqh; bottom: 3cqh; }
+.pulli.band { height: 13cqh; left: -4cqh; bottom: 0; }
 
 /* குத்துவிளக்கு: a brass lamp, or a row of clay lamps */
 .lamps { fill: none; stroke: var(--field); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 .lamps.one { height: 58cqh; right: 10cqw; bottom: 4cqh; }
-.lamps.two { height: 17cqh; left: -12cqh; bottom: 4cqh; }
+.lamps.two { height: 13cqh; left: -10cqh; bottom: 1cqh; }
 .lamps .solid { fill: var(--field); stroke: none; }
 .brass { fill: color-mix(in srgb, var(--sun) 30%, var(--wall)); }
 .clay { fill: color-mix(in srgb, var(--bloom) 34%, var(--wall)); }
 .flame { fill: var(--sun); }
 
 /* மாங்காய், கொடி, அன்னம்: line ornaments with a little colour */
-:is(.mangoes, .creeper, .pair, .knot, .corner) { fill: none; stroke: var(--field); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+:is(.mangoes, .creeper, .corner) { fill: none; stroke: var(--field); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 :is(.mangoes, .creeper, .corner) .solid { fill: var(--field); stroke: none; }
 .scallop { fill: color-mix(in srgb, var(--wash) 60%, var(--wall)); }
 .body { fill: color-mix(in srgb, var(--wash) 32%, var(--wall)); }
@@ -337,20 +351,12 @@
 .blade { fill: color-mix(in srgb, var(--green) 42%, var(--wall)); }
 .vine { stroke-width: 4; }
 .mangoes.one { height: 60cqh; right: 0; bottom: -2cqh; }
-.mangoes.two { height: 19cqh; left: -8cqh; bottom: 3cqh; }
-.creeper.one { height: 34cqh; left: -8cqh; bottom: 2cqh; }
+.mangoes.two { height: 13cqh; left: -8cqh; bottom: 0; }
+.creeper.one { height: 13cqh; left: -8cqh; bottom: 0; }
 .creeper.two { width: min(11cqh, 6.2cqw); top: -4cqh; }
 .creeper.side-1 { left: .4cqw; }
 .creeper.side-2 { right: .4cqw; }
-.pair, .knot { stroke: var(--line-art); stroke-width: 2.2; }
-:is(.pair, .knot) .solid { fill: var(--second); stroke: none; }
-.feather { fill: color-mix(in srgb, var(--wash) 45%, var(--wall)); }
-.pair.one { height: 60cqh; right: 6cqw; bottom: 2cqh; }
-.knot.one { height: 34cqh; right: 66cqh; bottom: -8cqh; opacity: .55; }
-.pair.two { height: 40cqh; right: 3cqw; bottom: 2cqh; }
-.detailed .scene :is(.mangoes.one, .pair.one) { height: 44cqh; }
-.detailed .scene :is(.mangoes.two, .creeper.one) { height: 15cqh; }
-.detailed .scene .pair.two { height: 33cqh; }
+.detailed .scene .mangoes.one { height: 44cqh; }
 
 /* குன்றுகள்: soft hills, with the sun behind them in the second arrangement */
 .hills { height: 62cqh; left: -30cqh; bottom: 0; }
@@ -447,6 +453,10 @@
 /* பட்டு, ஓடு, பாய்: a silk sari's border, floor tiles and a woven mat's edge along the bottom, with the code above */
 .strip { height: min(13cqh, 24cqw); left: 0; bottom: 0; }
 :is([data-bg="silk"], [data-bg="tiles"], [data-bg="mat"]) .base { bottom: calc(min(13cqh, 24cqw) + 2.5cqmin); }
+/* and so do rows of kolams, lamps, mangoes or flowers on a wide screen. On a tall one they are over the code */
+@container (min-aspect-ratio: 1001/1000) {
+  :is([data-bg="kolam"], [data-bg="lamp"], [data-bg="mango"])[data-alt]:not(.placed) .base, [data-bg="vine"]:not([data-alt], .placed) .base { bottom: calc(13cqh + 2.5cqmin); }
+}
 .field-art { height: 100cqh; right: 0; top: 0; fill: none; stroke: var(--line-art); }
 .sari { fill: var(--figure, var(--first)); stroke: none; }
 .deep { fill: color-mix(in srgb, var(--bloom) 70%, var(--figure, var(--first))); stroke: none; }
@@ -479,21 +489,7 @@
 .olai.stand { height: 46cqh; }
 .olai.two { height: 66cqh; right: 2cqw; bottom: 0; }
 
-/* குமரி: the sun rising from the sea behind Valluvar's statue */
-.dawn { width: 90cqh; right: -6cqh; bottom: -28cqh; }
-.halo-1 { stop-color: var(--sun); stop-opacity: .75; }
-.halo-2 { stop-color: var(--sun); stop-opacity: 0; }
-.disc { fill: var(--sun); }
-.sea { height: 18cqh; left: 0; bottom: 0; }
-.water-1 { stop-color: color-mix(in srgb, var(--line-art) 62%, var(--wall)); }
-.water-2 { stop-color: color-mix(in srgb, var(--field) 68%, var(--wall)); }
 .wave { fill: none; stroke: var(--mist, #fff); stroke-width: 2; stroke-opacity: .5; }
-.rock { fill: var(--figure, var(--first)); }
-.statue.stand { height: 52cqh; right: 13cqw; bottom: 9cqh; }
-.statue.two { height: 26cqh; right: 8cqw; bottom: 11cqh; }
-.boats { height: 15cqh; right: 34cqw; bottom: 9cqh; }
-[data-bg="kumari"][data-alt] .dawn { right: 24cqw; }
-[data-bg="kumari"][data-alt] .boats { height: 20cqh; right: 30cqw; }
 
 /* ஐந்திணை: mountain, forest, field, dry land and sea */
 .lands { height: 48cqh; left: -10cqh; bottom: 0; stroke-linecap: round; }
@@ -506,24 +502,29 @@
 .sprouts { fill: none; stroke: color-mix(in srgb, var(--green) 80%, var(--wall)); stroke-width: 3; }
 [data-bg="thinai"][data-alt] .lands { left: -90cqh; }
 
-/* தஞ்சை ஓவியம்: a gold arch with stones round a lotus */
-.arch { stroke: none; }
-.arch .niche { fill: color-mix(in srgb, var(--wash) 60%, var(--wall)); }
-.arch .gold { fill: url(#gold); stroke: var(--figure, var(--field)); stroke-width: 1.6; }
-.stone-1 { fill: var(--bloom); }
-.stone-2 { fill: var(--green); }
-.pearl { fill: #fff; }
-.arch.two { height: 96cqh; right: -12cqh; bottom: -34cqh; }
-.detailed .scene :is(.steps.two, .arch.two) { height: 78cqh; }
+/* தஞ்சை ஓவியம்: arches with stones round a lotus, in thin lines of one colour */
+.arch { fill: none; stroke: color-mix(in srgb, var(--second) 42%, var(--wall)); stroke-width: 3; stroke-linejoin: round; }
+.arch .petal { fill: var(--wall); }
+.arch.stand { height: 50cqh; right: 8cqw; bottom: 5cqh; }
+.arch.two { height: 30cqh; right: 6cqw; bottom: 5cqh; }
+.detailed .scene .arch.stand { height: min(44cqh, 30cqw); }
+.detailed .scene .steps.two { height: 78cqh; }
 .detailed .scene .olai.two { height: 50cqh; }
-.detailed .scene :is(.olai.stand, .statue.stand) { height: 42cqh; }
+.detailed .scene .olai.stand { height: 42cqh; }
 .detailed .scene .lands { height: 40cqh; }
+
+/* The drawings of web/art have one shape and no colour: here they are mixed into the ground, so the kural comes first */
+/* The colour of the kural's second line, see-through, so that it takes on the ground behind it */
+.picture { stroke: none; fill: var(--second); fill-opacity: .3; }
+.picture.paler { fill-opacity: .24; }
+.picture.border { fill-opacity: .55; }
+.picture.corner-piece { fill-opacity: .45; }
 
 /* Mirrored. The label moves to the side the art has left */
 .wall[data-flip]:not([data-bg="valluvar"]) .scene { display: block; position: absolute; inset: 0; transform: scaleX(-1); }
 @container (min-aspect-ratio: 1001/1000) {
   [data-bg="lotus"][data-flip] .about { align-self: flex-start; }
-  :is([data-bg="pond"], [data-bg="sandal"], [data-bg="gopuram"], [data-bg="palmyra"], [data-bg="silk"], [data-bg="tiles"], [data-bg="padi"], [data-bg="sungudi"], [data-bg="olai"], [data-bg="kumari"], [data-bg="thinai"], [data-bg="thanjavur"], [data-bg="mat"], [data-bg="kolam"], [data-bg="lamp"], [data-bg="mango"], [data-bg="vine"], [data-bg="annam"], [data-bg="hills"], [data-bg="contour"], [data-bg="shapes"], [data-bg="flora"], [data-bg="rings"])[data-flip] .about { align-self: flex-end; }
+  :is([data-bg="pond"], [data-bg="sandal"], [data-bg="gopuram"], [data-bg="palmyra"], [data-bg="silk"], [data-bg="tiles"], [data-bg="padi"], [data-bg="sungudi"], [data-bg="pongal"], [data-bg="bull"], [data-bg="kalasam"], [data-bg="music"], [data-bg="dancer"], [data-bg="car"], [data-bg="elephants"], [data-bg="lattice"], [data-bg="olai"], [data-bg="kumari"], [data-bg="thinai"], [data-bg="thanjavur"], [data-bg="mat"], [data-bg="kolam"], [data-bg="lamp"], [data-bg="mango"], [data-bg="vine"], [data-bg="annam"], [data-bg="hills"], [data-bg="contour"], [data-bg="shapes"], [data-bg="flora"], [data-bg="rings"])[data-flip] .about { align-self: flex-end; }
   .wall[data-bg="valluvar"][data-flip] { grid-template-columns: 1fr auto; }
   [data-bg="valluvar"][data-flip] .art { grid-area: 2 / 2; height: calc(100% + var(--sink, 0px)); margin-bottom: calc(-1 * var(--sink, 0px)); }
   [data-bg="valluvar"][data-flip] .about { grid-area: 2 / 1; justify-self: start; }
@@ -604,16 +605,12 @@
   :is([data-bg="gopuram"], [data-bg="palmyra"])[data-alt] .birds { right: 60cqw; bottom: 42cqh; }
   .detailed .scene :is(.towers, .grove, .stand, .lamps.one) { height: min(26cqh, 60cqw); }
   .detailed .scene :is(.towers.two, .grove.two) { height: min(20cqh, 34cqw); }
-  .detailed .scene :is(.lamps.one, .pair.one) { height: min(21cqh, 60cqw); }
+  .detailed .scene .lamps.one { height: min(21cqh, 60cqw); }
   .detailed .scene .orb { width: min(18cqh, 40cqw); bottom: 8cqh; right: 30cqw; }
   .mangoes.one { height: min(42cqh, 78cqw); }
   .mangoes.two { height: 13cqh; }
   .creeper.one { height: 24cqh; }
-  .pair.one { height: min(34cqh, 84cqw); right: 12cqw; }
-  .knot.one { display: none; }
-  .pair.two { height: min(26cqh, 34cqw); }
   .detailed .scene .mangoes.one { height: min(26cqh, 60cqw); }
-  .detailed .scene .pair.two { height: min(18cqh, 32cqw); }
   .detailed .scene :is(.mangoes.two, .creeper.one) { height: 11cqh; }
   .hills { height: 44cqh; }
   .field-art { top: 42cqh; } /* under the kural */
@@ -621,21 +618,14 @@
   .ties { top: 34cqh; }
   .steps.stand { height: min(44cqh, 88cqw); right: 4cqw; }
   .detailed .scene .steps.two { height: 50cqh; }
-  .detailed .scene .arch.two { height: 38cqh; }
   .detailed .scene.scene .olai.stand { height: 21cqh; }
   .detailed .scene.scene .olai.two { height: 27cqh; }
-  .detailed .scene .statue.stand { height: 34cqh; }
-  .detailed .scene .dawn { width: 70cqw; bottom: -20cqw; }
   .steps.two { height: min(70cqh, 130cqw); right: -30cqw; bottom: -8cqh; }
   .olai.stand { height: min(28cqh, 58cqw); }
   .olai.two { height: min(40cqh, 80cqw); }
-  .dawn { width: 100cqw; right: -8cqw; bottom: -20cqw; }
-  .sea { height: 11cqh; }
-  .statue.stand { height: min(36cqh, 74cqw); right: 16cqw; bottom: 6cqh; }
-  .statue.two { height: min(18cqh, 40cqw); bottom: 7cqh; }
-  .boats { height: min(9cqh, 18cqw); right: 56cqw; bottom: 6cqh; }
   .lands { height: 32cqh; }
-  .arch.two { height: min(44cqh, 84cqw); right: 8cqw; bottom: 2cqh; }
+  .arch.stand, .detailed .scene .arch.stand { height: min(19cqh, 30cqw); bottom: 3cqh; }
+  .arch.two, .detailed .scene .arch.two { height: min(16cqh, 36cqw); right: 5cqw; bottom: 3cqh; }
   [data-bg="hills"][data-alt] .orb { width: min(40cqw, 24cqh); right: 14cqw; bottom: 26cqh; }
   .wall[data-bg="hills"][data-alt] .hills { height: 36cqh; left: -80cqh; }
   [data-bg="shapes"] .b1 { width: 84cqw; left: -36cqw; top: -30cqw; }
@@ -662,10 +652,11 @@
   .detailed .scene :is(.meadow, .bouquet) { height: min(26cqh, 60cqw); }
   .poster { width: 88cqw; height: calc(76cqh * var(--fit, 1)); }
   .corner { width: 26cqw; }
+  .detailed .corner.c2 { width: 15cqw; right: 0; bottom: 9.5cqh; opacity: .6; }
   .wall[data-bg="letters"].detailed { display: flex; gap: 2cqh; }
   .detailed .poster { width: 88cqw; height: calc(52cqh * var(--fit, 1)); }
-  .pulli.k1 { height: min(56cqh, 104cqw); right: -24cqw; bottom: -10cqh; }
-  .pulli.k2 { height: 52cqw; right: 74cqw; bottom: 22cqh; }
+  :is(.pulli.k1, .detailed .scene .pulli.k1) { height: min(56cqh, 104cqw); right: -24cqw; bottom: -10cqh; }
+  :is(.pulli.k2, .detailed .scene .pulli.k2) { height: 52cqw; right: 74cqw; bottom: 22cqh; }
   .pulli.band { height: 18cqh; }
 
   .wall[data-bg="valluvar"] { grid-template: auto auto minmax(0, 1fr) / 1fr; padding-top: 11cqh; }
@@ -689,23 +680,21 @@
   .wall.wall.wall[data-bg="valluvar"]:not(.decade) .verse { font-size: calc(min(10.5cqw, 6.2cqh) * var(--fit, 1)); }
   .detailed.detailed .extras { font-size: max(.8rem, calc(clamp(1rem, 4cqw, 1.7rem) * var(--fit, 1))); }
   /* The art is under the text, and smaller */
-  .detailed .scene.scene .steps.two { height: 34cqh; }
-  .detailed .scene.scene .arch.two { height: min(22cqh, 50cqw); right: 25cqw; }
+  .detailed .scene.scene .steps.two { height: 27cqh; right: -22cqw; }
+  .detailed .scene.scene .arch.two { height: min(11cqh, 30cqw); right: 5cqw; bottom: 1cqh; }
   .detailed .scene.scene .olai.two { height: 20cqh; }
   .detailed .scene.scene .lands { height: 19cqh; }
-  .detailed .scene.scene .dawn { width: 70cqw; bottom: -14cqw; }
-  .detailed .scene.scene .statue.two { height: 11cqh; }
-  .detailed .scene.scene .sea { height: 7cqh; }
-  .detailed .scene.scene :is(.statue.stand, .boats, .statue.two) { bottom: 3.5cqh; }
-  .detailed .scene.scene :is(.towers, .grove, .stand, .lamps.one, .mangoes.one, .pair.one, .meadow, .bouquet) { height: min(18cqh, 60cqw); }
-  .detailed .scene.scene :is(.towers.two, .grove.two, .pair.two) { height: min(15cqh, 34cqw); }
+  .detailed .scene.scene :is(.towers, .grove, .stand, .lamps.one, .mangoes.one, .meadow, .bouquet) { height: min(14cqh, 60cqw); }
+  .detailed .scene.scene .stand { bottom: 1cqh; }
+  .detailed .scene.scene .pulli.band { height: 12cqh; }
+  .detailed .scene.scene :is(.towers.two, .grove.two) { height: min(15cqh, 34cqw); }
   .detailed .scene.scene .orb { width: min(13cqh, 34cqw); bottom: 5cqh; }
   .detailed .scene.scene .pond { height: 26cqh; }
   .detailed .scene.scene .blooms { width: min(60cqw, 27cqh); }
   .wall.detailed[data-alt] .scene.scene .blooms { left: -16cqw; bottom: -5cqh; width: min(84cqw, 38cqh); }
   .wall.detailed[data-alt] .scene.scene .bouquet { right: -9cqw; bottom: -3cqh; height: min(24cqh, 66cqw); }
   .wall.detailed[data-bg="pond"][data-alt] .scene.scene .sun { width: 14cqh; bottom: 5cqh; }
-  .detailed .scene.scene .k1 { height: 34cqh; bottom: -13cqh; }
+  .detailed .scene.scene .k1 { height: 28cqh; bottom: -12cqh; }
   .detailed .scene.scene :is(.birds, .k2, .mist-2) { display: none; }
 }
 /* A long one has room for the art below */
@@ -732,7 +721,7 @@
 }
 .wall.decade.decade[data-bg="valluvar"] { padding-bottom: calc(var(--edge) * 2.2); }
 /* The name starts where the kurals do, with the numbers small in the margin */
-.decade.decade.decade .about { position: relative; z-index: 2; align-self: stretch; justify-self: auto; max-width: none; margin: 0 0 0 var(--numbers); padding-inline-end: calc(max(4.5rem, 14cqmin) + .8rem); }
+.decade.decade.decade .about { position: relative; z-index: 2; align-self: stretch; justify-self: auto; max-width: none; margin: 0 0 0 var(--numbers); padding-inline-end: calc(var(--code) + .8rem); }
 /* The code is in the top corner, below the buttons where they are, so that the kurals have all the height */
 .decade.decade.decade .base { inset: max(.75rem, 3.5cqmin) max(.75rem, 3.5cqmin) auto auto; }
 .view:not(.bare) > .stage .decade.decade.decade .base { top: 4.25rem; }
@@ -767,94 +756,92 @@
 /* No room left for Valluvar: keep only the line art */
 .tiny .valluvar, .tiny .sun { display: none; }
 
+/* ---------- Scenes ----------
+   app.js puts their words in the middle, and web/wallpapers.js draws their art to fit: placedArt().
+   :not(#_) puts these before the rules of the open wallpaper, and keeps them from src/preview/draw.js, which has its own numbers */
+.wall {
+  --band: var(--figure, var(--field)); --band-edge: var(--sun);
+  --faded-first: color-mix(in srgb, var(--first) 36%, var(--wall));
+  --faded-second: color-mix(in srgb, var(--second) 36%, var(--wall));
+  --faded-field: color-mix(in srgb, var(--field) 36%, var(--wall));
+  --faded-line-art: color-mix(in srgb, var(--line-art) 36%, var(--wall));
+  --faded-bloom: color-mix(in srgb, var(--bloom) 36%, var(--wall));
+  --faded-green: color-mix(in srgb, var(--green) 36%, var(--wall));
+  --faded-green-edge: color-mix(in srgb, var(--green-edge) 36%, var(--wall));
+  --faded-sun: color-mix(in srgb, var(--sun) 36%, var(--wall));
+  --faded-wash: color-mix(in srgb, var(--wash) 36%, var(--wall));
+  --faded-figure: color-mix(in srgb, var(--figure) 36%, var(--wall));
+  --faded-mist: color-mix(in srgb, var(--mist) 36%, var(--wall));
+}
+/* Art drawn in many colours has them mixed into the ground there, as faded in wallpapers.js lists */
+.faded {
+  --first: var(--faded-first);
+  --second: var(--faded-second);
+  --field: var(--faded-field);
+  --line-art: var(--faded-line-art);
+  --bloom: var(--faded-bloom);
+  --green: var(--faded-green);
+  --green-edge: var(--faded-green-edge);
+  --sun: var(--faded-sun);
+  --wash: var(--faded-wash);
+  --figure: var(--faded-figure);
+ 
+  --mist: var(--faded-mist);
+}
+.placing { inset: 0; width: 100%; height: 100%; }
+.faded .orb { opacity: .5; }
+.ground-1 { stop-color: var(--wall); }
+.ground-2 { stop-color: color-mix(in srgb, var(--wash) 58%, var(--wall)); }
+.ground-3 { stop-color: color-mix(in srgb, var(--sun) 20%, var(--wall)); }
+.ground-4 { stop-color: color-mix(in srgb, var(--bloom) 18%, var(--wall)); }
+.band { fill: var(--band); }
+.band-edge { fill: var(--band-edge); fill-opacity: .8; }
+.placed:not(#_) {
+  --start: max(5.5cqw, .9rem);
+  display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 0; padding-inline: var(--start); background: var(--wall); --patch: var(--wall);
+}
+.placed:not(#_)::before, .placed:not(#_)::after { display: none; }
+.placed:not(#_) .scene { display: block; position: absolute; inset: 0; overflow: hidden; transform: none; }
+.placed:not(#_) .title { left: var(--start); translate: none; text-align: start; }
+.placed:not(#_) .title.rows > span { margin-inline: 0; }
+.placed.side:not(#_) .title { top: 4.6cqh; }
+.view:not(.bare) > .stage .placed.side:not(#_) .title { top: 4.2rem; }
+.view.bare > .stage .placed:not(#_, .side) .title { top: 3.2rem; } /* under the arrow */
+.view.bare > .stage .placed.side:not(#_) { --start: max(5.5cqw, 3.4rem); }
+.placed:not(#_) .verse {
+  max-width: 100%; margin: 0; white-space: normal; font-size: calc(min(var(--large), var(--highest)) * var(--fit, 1)); line-height: 1.35; font-stretch: 85%;
+  --large: 11.5cqw; --highest: 7cqh;
+}
+.placed.side:not(#_) .verse { --large: 5.6cqw; --highest: 11cqh; }
+.placed.side:not(#_) .verse { white-space: nowrap; width: 100%; }
+.placed.partial:not(#_) .verse { --large: 16cqw; --highest: 9cqh; }
+.placed.partial.side:not(#_) .verse { --large: 8cqw; --highest: 15cqh; }
+.placed:not(#_) .verse span { text-wrap: balance; }
+.placed.side:not(#_) .verse span { text-wrap: nowrap; }
+.placed:not(#_) .verse span + span { padding: .12em 0 0; }
+.placed:not(#_) .about { align-self: flex-start; max-width: 100%; margin: var(--between, 0px) 0 0; }
+.placed.side:not(#_) .about { max-width: 50cqw; }
+.placed:not(#_) .extras { text-align: start; color: var(--field); font-size: max(.8rem, calc(clamp(1rem, 4cqw, 1.7rem) * var(--fit, 1))); line-height: 1.6; }
+.placed.side:not(#_) .extras { font-size: max(.8rem, calc(clamp(1rem, 1.7cqw, 2.1rem) * var(--fit, 1))); }
+.placed:not(#_) .base { left: var(--start); bottom: max(.6rem, 2.4cqmin); }
+.placed:not(#_) :is(.title, .extras, .whole) { --halo: transparent; }
+.placed[data-band]:not(#_) .whole { color: var(--wall); }
+.placed[data-band]:not(#_) .whole b { color: inherit; text-decoration: underline .08em; text-underline-offset: .25em; }
+.placed[data-band]:is([data-tint="kumkum"], [data-tint="night"], [data-tint="peacock"], [data-tint="emerald"], [data-tint="granite"]):not(#_) .whole { color: var(--second); }
+.placed:not(#_, .side) :is(.title, .whole) { font-size: clamp(1rem, 2.6cqw, 2rem); }
+
 /* ---------- E-ink ----------
-   Each background is recoloured with greys the screen has, so lines stay solid, and the filter
-   (in app.js) then leaves exactly 2, 4 or 16 levels. --tone is the fill for shaded parts */
-[data-grey="2"] .stage { filter: url(#grey-2); }
+   Black words on white, with nothing behind them: onEink() in wallpapers.js. The filter (in app.js) then leaves exactly 4 or 16 levels */
 [data-grey="4"] .stage { filter: url(#grey-4); }
 [data-grey="16"] .stage { filter: url(#grey-16); }
-[data-grey="2"] { --lines: #000; --soft: #000; --tone: #fff; --dark-tone: #000; }
-[data-grey="4"] { --lines: #aaa; --soft: #555; --tone: #aaa; --dark-tone: #555; }
-[data-grey="16"] { --lines: #777; --soft: #444; --tone: #bbb; --dark-tone: #666; }
-:is([data-grey="2"], [data-grey="4"], [data-grey="16"]) {
-  .wall.wall { --wall: #fff; --patch: #fff; --cover: 100%; --first: #000; --second: var(--soft); --field: #000; --line-art: var(--lines); background: var(--wall); }
-  .wall.wall.wall { background: var(--wall); }
-  /* The dark colour sets give white lines on black */
-  .wall:is([data-tint="kumkum"], [data-tint="night"]):is([data-bg="mandala"], [data-bg="kumkum"], [data-bg="sandal"], [data-bg="kolam"], [data-bg="letters"]) {
-    --wall: #000; --patch: #000; --first: #fff; --second: #fff; --field: #fff; --line-art: #fff; --soft: #fff;
-    .wash { display: none; }
-  }
-  .wall:not([data-bg="valluvar"])::before { content: none; }
-  .wall { --cast: none; }
-  /* A rim of the ground keeps the letters clear of the line art */
-  .verse, h1, .title { -webkit-text-stroke: .2em var(--wall); paint-order: stroke fill; }
+:is([data-grey="4"], [data-grey="16"]) .wall.wall.wall {
+  --wall: #fff; --patch: #fff; --first: #000; --second: #555; --field: #000; --line-art: #555; --figure: #000; --sun: #fff; --cast: none; background: #fff;
+  &::before, &::after { content: none; }
   .extras cite { opacity: 1; }
-  .drops.drops { fill: var(--soft); opacity: 1; }
-  .wash.wash { fill: #ddd; opacity: .5; }
-  .mist.mist { stroke: var(--lines); opacity: 1; }
-  .lotus.lotus path { stroke: #000; }
-  .lotus.lotus .pale { fill: #fff; }
-  .lotus.lotus .mid { fill: var(--tone); }
-  .lotus.lotus .deep { fill: var(--dark-tone); }
-  .lotus.lotus .vein { fill: none; stroke: var(--soft); opacity: 1; }
-  .pond .leaf { fill: var(--tone); stroke: #000; }
-  .pond .leaf-under { fill: #fff; stroke: #000; }
-  .pond .leaf-vein, .stem-edge { stroke: #000; }
-  .stem { stroke: var(--tone); }
-  .lotus.lotus .stem-fill { fill: var(--dark-tone); }
-  .wall.wall .scene > .sun { background: var(--dark-tone); }
-  .kolam path { stroke: var(--lines); opacity: 1; }
-  .kolam circle { fill: var(--lines); opacity: 1; }
-  .art .sun { fill: var(--tone); }
-  .valluvar { --figure: #000; stroke: #000; --skin: #fff; --cloth: #fff; --leaf: #fff; }
-  .wall.wall:is([data-bg="gopuram"], [data-bg="palmyra"], [data-bg="silk"], [data-bg="tiles"], [data-bg="padi"], [data-bg="sungudi"], [data-bg="olai"], [data-bg="kumari"], [data-bg="thinai"], [data-bg="thanjavur"], [data-bg="mat"], [data-bg="lamp"], [data-bg="mango"], [data-bg="vine"], [data-bg="annam"], [data-bg="hills"], [data-bg="contour"], [data-bg="shapes"], [data-bg="flora"], [data-bg="rings"]) { --sun: var(--tone); --green: var(--dark-tone); --bloom: var(--dark-tone); --green-edge: #000; --figure: #000; }
-  .wall .land .far { fill: var(--wall); stroke: var(--lines); }
-  .wall .land .near { fill: var(--tone); stroke: #000; }
-  .orb { stroke: #000; }
-  .wall .cover, .halo { display: none; }
-  .wall .strip { stroke: #000; }
-  .wall :is(.palm-leaf, .niche, .land-1, .land-3, .land-5, .tile-1) { fill: var(--wall); stroke: #000; stroke-width: 2; }
-  .wall :is(.land-2, .land-4, .sea path) { fill: var(--tone); stroke: #000; }
-  .wall .wave { fill: none; stroke: #000; }
-  .wall .weave { display: none; }
-  .wall .ties path { fill: var(--lines); fill-opacity: 1; }
-  .towers, .birds, .lamps { stroke: #000; }
-  .orb.orb, .birds.birds, .pulli.pulli, .grove .rib { opacity: 1; }
-  .birds { stroke-width: 4; }
-  .flame { fill: var(--wall); }
-  :is(.brass, .clay, .frond, .trunk, .scallop, .body, .petals path, .heart, .blade, .feather) { fill: var(--wall); }
-  :is(.pair, .knot, .corner) { stroke: var(--field); opacity: 1; }
-  .wall[data-bg="letters"] { --pop: var(--second); }
   .couplets b { color: var(--first); }
-  .valluvar .ink { fill: #000; }
-  .valluvar :is(.fold, .shine) { opacity: 1; }
-  .wall[data-bg="valluvar"]::after { background: linear-gradient(#000 30%, #fff 0 42%, #000 0); }
 }
-:is([data-grey="2"], [data-grey="4"]) :is(.mandala.mandala.mandala.mandala, .mandala .faint) { opacity: 1; }
-:is([data-grey="2"], [data-grey="4"]) .wash { display: none; }
-[data-grey="4"] .wall:is([data-tint="kumkum"], [data-tint="night"]):is([data-bg="mandala"], [data-bg="kumkum"], [data-bg="sandal"], [data-bg="kolam"], [data-bg="letters"]) { --second: #aaa; --line-art: #aaa; }
-[data-grey="16"] .wall:is([data-tint="kumkum"], [data-tint="night"]):is([data-bg="mandala"], [data-bg="kumkum"], [data-bg="sandal"], [data-bg="kolam"], [data-bg="letters"]) { --second: #bbb; --line-art: #999; }
-/* With nothing but black and white, the sun is an outline so Valluvar stays clear */
-[data-grey="2"] .art .sun { stroke: #000; stroke-width: 1.5; }
-/* and thin lines are drawn thicker, or they would break up */
-[data-grey="2"] :is(.mangoes, .creeper, .lamps, .corner, .towers) { stroke-width: 2.8; }
-[data-grey="2"] .grove { stroke-width: 4.5; }
-[data-grey="2"] .grove .rib { stroke-width: 2; }
-/* Behind ten kurals the flowers would be cut to pieces, so they move up beside the name */
-:is([data-grey="2"], [data-grey="4"], [data-grey="16"]) .wall.wall.decade {
-  .blooms { left: 2cqw; top: 0; bottom: auto; width: 14cqh; }
-  .scene :is(.towers, .grove, .stand, .lamps, .k1, .mangoes, .pair) { right: 3cqw; top: 1.5cqh; bottom: auto; height: 13cqh; }
-  :is(.orb, .land, .birds, .k2, .drops, .knot, .creeper) { display: none; }
-  .pond { top: 0; bottom: auto; height: 14cqh; }
-  .wash { display: none; }
-}
-:is([data-grey="2"], [data-grey="4"], [data-grey="16"]) .wall.wall.detailed {
-  .blooms { left: 2cqw; bottom: 0; width: 24cqh; }
-  .scene :is(.towers, .grove, .stand, .lamps.one, .mangoes.one, .pair) { height: min(26cqh, 48cqw); }
-  .k1 { height: 40cqh; bottom: -14cqh; }
-  :is(.orb, .birds, .k2, .knot) { display: none; }
-  .pond { height: min(22cqh, 48cqw); }
-}
+/* Not inside the rule above, as src/preview/draw.js would take it for every picture */
+:is([data-grey="4"], [data-grey="16"]) .wall .picture { fill-opacity: 1; }
 
 /* In a saved picture the number and the names are smaller beside the kural than on the page */
 .shot .title, .shot .whole { font-size: clamp(.95rem, 1.6cqw, 1.6rem); }

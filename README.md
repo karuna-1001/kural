@@ -152,23 +152,32 @@ English at the top; its text is in `web/messages/`. The kurals stay in Tamil in 
 The header has a theme for the website: as the device is, light, dark, palm leaf or midnight.
 
 The wallpaper art is drawn in `web/wallpapers.js`; its colour sets and places are in
-`web/wallpaper.css`. Each kural's number picks its mix of art, colours and place, so a
+`web/wallpaper.css`. The style guide, at `/style-guide.html`, shows every design element by category, each with a number to
+name it by. It is drawn from the same code, so it is always up to date; a new drawing needs a line in `web/style-guide.js`.
+A wallpaper has one of two arrangements: open, with the words over the whole ground; or a scene, with a large pale figure behind
+the words, one of five plain or gradient grounds, and a chained border, corners or a divider. In both the kural and its
+explanation are in the middle, between the names at the top and the code. `placedArt` and `spaced` in `web/wallpapers.js` lay out a scene for the website and the server alike. Ten
+kurals on a page are always open. On e-ink, in 4 or 16 shades, nothing is behind the words, but borders, corners and the band stay. The line drawings in `web/art` were made from pictures free to use with
+`scripts/trace-art.js`, which needs the VectorCraft app and ImageMagick. They have one shape and no
+colour, which the wallpaper gives them; a page loads only the few it shows. Each kural's number picks its mix of art, colours and arrangement, so a
 kural looks the same to everyone. The pulli kolam is worked out from that number too, so each kural has its own. The buttons on the wallpaper are in a bar over it: the kural before and after
 at the left, and at the right a random kural, sharing, filling the window and the settings. Where it fills the window, two
 more use the whole screen and hide the bar. At the top of the settings four named buttons show the whole chapter, the
 meaning and the QR code or not, and give a new look: another background, colours, lettering layout and typeface. Below them
-are lists to choose the words to set large, the background, colours, typeface, text shadow, lettering
+are lists to choose the words to set large, the background, arrangement, colours, typeface, text shadow, lettering
 layout and e-ink greys. Parimelazhagar's commentary is under the kural until another choice is made. It quotes the kural before
 each meaning, and `web/commentary.js` leaves those quotes out; the API still gives his whole text.
 The 1886 English translations can be there too, or G.U. Pope's English verse in large letters with the Tamil kural under it.
 
 Every wallpaper has a QR code that opens its kural or chapter on the website: at the bottom left, or in the
 top right corner where there are ten kurals. Beside a kural's code the kural is
-small in its traditional spelling with a line that says so, or whole when only some of its words are large. The code holds only the
+small in its traditional spelling with a line that says so, or whole when only some of its words are on the wallpaper. The code holds only the
 address, with `?qr` at its end: who scans it first sees only the filled wallpaper, and the arrow in its corner brings
 the buttons. `web/qr.js` makes it without a library. With `?words=1-2` after a kural's address only its
 first two words are large, and the whole kural is small at the bottom; `t` before the numbers counts
-in the traditional spelling and `e` in Pope's English.
+in the traditional spelling and `e` in Pope's English. With `?words=1-2&whole=1`, a checkbox in the settings, the whole kural
+keeps its place and those words are bigger than the others. Both can have the explanations. The whole of Pope's verse stands
+under its chosen words, as only Tamil is beside the code.
 
 When a link is shared, WhatsApp and others show the kural's wallpaper with its title. The server
 draws that picture at `/preview/kural/{number}.png` and `/preview/adhikaram/{number}.png`
@@ -250,8 +259,11 @@ Returns a PNG picture of a kural with its number, chapter, iyal, paal and one ex
 | `kural` | `today` (default; the date is India's), `random`, or a number from 1 to 1330 |
 | `size` | `computer` (default), `laptop`, `ultrawide`, `large`, `phone`, `tablet`, `kindle`, `story`, `square`, `tall`, `wide` |
 | `width`, `height` | A size of your own, instead of `size`: 200 to 3840 pixels a side |
-| `colour` | `sandal`, `turmeric`, `leaf`, `indigo`, `dusk`, `palm`, `kumkum`, `night`, or `grey` for 16 greys (e-ink) |
+| `colour` | `sandal`, `turmeric`, `leaf`, `indigo`, `dusk`, `palm`, `kumkum`, `night`, `lotus`, `sea`, `terracotta`, `violet`, `pearl`, `peacock`, `emerald`, `granite`, or `grey` for e-ink: black on white in 16 greys, with nothing behind the words |
 | `background` | Any art of the website, such as `lotus` or `gopuram`. The full list is in `/api-docs` |
+| `place` | `open` or `scene`: where the art is. Not every background has both. In grey pictures this and `layout` change nothing, and `background` only changes the border |
+| `words` | Only these words large, such as `2` or `1-2`, with the whole kural small at the bottom. There is an explanation only if `explanation` is given |
+| `whole` | `1`, together with `words`: the whole kural in its place, with those words bigger than the others |
 | `explanation` | `parimelazhagar` (default, Tamil), `drewlazarus` (English meaning), `gupope` (English verse) or `none` |
 | `small` | `none` leaves out the kural in its traditional spelling, small beside the QR code |
 | `download` | `1` to save the file instead of showing it |
